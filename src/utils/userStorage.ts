@@ -1,5 +1,5 @@
 // IMPORTS
-import type { UserWithCompany } from "@/response-types/authResponseType";
+import type { OwnUser } from "@/response-types/authResponseType";
 
 // CONSTANTS
 const USER_STORAGE_KEY = "hg-ops-user";
@@ -8,7 +8,7 @@ const USER_STORAGE_KEY = "hg-ops-user";
 // NOTE: anyone can edit this stored copy, so use it for display only. The server decides what a user may do.
 
 // FUNCTION
-export const saveStoredUser = (user: UserWithCompany) => {
+export const saveStoredUser = (user: OwnUser) => {
   try {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
   } catch (error) {

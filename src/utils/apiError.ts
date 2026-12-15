@@ -2,8 +2,10 @@
 import { isAxiosError } from "axios";
 
 import { toast } from "@/components/ui/toast";
-import type { ApiErrorResponse } from "@/response-types/authResponseType";
-import type { ValidationErrorItem } from "@/response-types/companyResponseTypes";
+import type {
+  ApiErrorResponse,
+  ValidationErrorData,
+} from "@/response-types/authResponseType";
 
 // CONSTANTS
 const FALLBACK_TITLE = "Something went wrong";
@@ -20,7 +22,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isErrorBody = (body: unknown): body is ApiErrorResponse =>
   isRecord(body) && typeof body.message === "string";
 
-const isValidationItem = (item: unknown): item is ValidationErrorItem =>
+const isValidationItem = (
+  item: unknown,
+): item is ValidationErrorData["errors"][number] =>
   isRecord(item) && typeof item.message === "string";
 
 const isEmpty = (value: unknown) =>

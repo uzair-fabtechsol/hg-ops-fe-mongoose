@@ -1,8 +1,6 @@
 // IMPORTS
 import { axiosClient } from "@/lib/axios";
 import type {
-  AdminSignupRequestBody,
-  AdminSignupResponse,
   GetMeResponse,
   LogoutResponse,
   RotateTokenResponse,
@@ -13,17 +11,6 @@ import type {
 // TYPES
 // Axios throws on an error status, so a request that returns always has the success shape
 type Success<Response> = Extract<Response, { status: "success" }>;
-
-// NOTE: POST /auth/signup/admin
-// FUNCTION
-export const signupAdmin = async (body: AdminSignupRequestBody) => {
-  const response = await axiosClient.post<Success<AdminSignupResponse>>(
-    "/auth/signup/admin",
-    body,
-  );
-
-  return response.data;
-};
 
 // NOTE: POST /auth/signin. The tokens arrive as cookies, not in the response body.
 // FUNCTION

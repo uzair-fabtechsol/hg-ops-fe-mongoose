@@ -19,12 +19,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const ROTATE_TOKEN_URL = "/auth/rotate-token";
 
 // A 401 from these does not mean the access token expired, for example a wrong password
-const NO_REFRESH_URLS = [
-  "/auth/signin",
-  "/auth/signup/admin",
-  "/auth/logout",
-  ROTATE_TOKEN_URL,
-];
+const NO_REFRESH_URLS = ["/auth/signin", "/auth/logout", ROTATE_TOKEN_URL];
 
 const ROTATE_LOCK_NAME = "hg-ops-rotate-token";
 

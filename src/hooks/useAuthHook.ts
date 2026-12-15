@@ -4,13 +4,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
 import { ROLE_HOME_PATHS } from "@/constants/auth";
-import {
-  getMe,
-  logout,
-  rotateToken,
-  signin,
-  signupAdmin,
-} from "@/services/authService";
+import { getMe, logout, rotateToken, signin } from "@/services/authService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
 import { removeStoredUser, saveStoredUser } from "@/utils/userStorage";
@@ -23,7 +17,6 @@ type MeCache = Awaited<ReturnType<typeof getMe>>;
 // Every auth key lives here, so any other code reuses it from this object
 export const AUTH_KEYS = {
   all: ["auth"],
-  signupAdmin: ["auth", "signupAdmin"],
   signin: ["auth", "signin"],
   rotateToken: ["auth", "rotateToken"],
   logout: ["auth", "logout"],
@@ -51,19 +44,6 @@ export const useGetMe = ({ enabled = true } = {}) => {
 
   return query;
 };
-
-// FUNCTION
-export const useSignupAdmin = () =>
-  useMutation({
-    mutationKey: AUTH_KEYS.signupAdmin,
-    mutationFn: signupAdmin,
-    onSuccess: (response) => {
-      handleApiSuccess(response);
-    },
-    onError: (error) => {
-      handleApiError(error);
-    },
-  });
 
 // FUNCTION
 export const useSignin = () => {
