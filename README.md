@@ -75,3 +75,4 @@ export default defineConfig([
 ```
 # hg-ops-fe
 # hg-ops-fe
+# hg-ops-fe-mongoose
