@@ -96,10 +96,12 @@ const UserDialog = ({ open, onClose }: UserDialogProps) => {
   );
 
   const companyOptions =
-    companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-      value: id,
-      label: registeredBusinessName,
-    })) ?? [];
+    companies.data?.data.companies.map(
+      ({ _id: id, registeredBusinessName }) => ({
+        value: id,
+        label: registeredBusinessName,
+      }),
+    ) ?? [];
 
   const {
     mutate: createUser,

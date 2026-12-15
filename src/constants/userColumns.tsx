@@ -1,7 +1,7 @@
 // IMPORTS
 import StatusBadge from "@/components/common/StatusBadge";
 import { EMPTY_VALUE } from "@/constants/ui";
-import type { UserWithCompany } from "@/response-types/userResponseType";
+import type { User } from "@/response-types/userResponseType";
 import type { AppTableColumn } from "@/types/ui";
 import {
   camelToTitleCase,
@@ -11,7 +11,7 @@ import {
 } from "@/utils/format";
 
 // NOTE: a column without render shows a dash when the API leaves the field out
-export const USER_COLUMNS: AppTableColumn<UserWithCompany>[] = [
+export const USER_COLUMNS: AppTableColumn<User>[] = [
   {
     key: "fullName",
     label: "Full name",

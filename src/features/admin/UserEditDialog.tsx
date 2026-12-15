@@ -18,7 +18,7 @@ import { useGetCompanies } from "@/hooks/useCompanyHook";
 import { useUpdateUser } from "@/hooks/useUserHook";
 import type {
   UpdateUserRequestBody,
-  UserWithCompany,
+  User,
 } from "@/response-types/userResponseType";
 import type { UserEditDialogProps, UserEditValues } from "@/types/admin";
 
@@ -26,7 +26,7 @@ import type { UserEditDialogProps, UserEditValues } from "@/types/admin";
 // The API takes only what changed
 const getUpdateBody = (
   body: UpdateUserRequestBody,
-  user: UserWithCompany,
+  user: User,
 ): UpdateUserRequestBody => {
   const update: UpdateUserRequestBody = {};
 
@@ -36,7 +36,7 @@ const getUpdateBody = (
   }
   if (
     body.companyId !== undefined &&
-    body.companyId !== user.companyDetails?.id
+    body.companyId !== user.companyDetails?._id
   ) {
     update.companyId = body.companyId;
   }
@@ -62,7 +62,7 @@ const UserEditDialog = ({ user, open, onClose }: UserEditDialogProps) => {
     defaultValues: {
       fullName: user.fullName,
       email: user.email ?? "",
-      companyId: companyDetails?.id ?? "",
+      companyId: companyDetails?._id ?? "",
     },
   });
 
@@ -77,14 +77,16 @@ const UserEditDialog = ({ user, open, onClose }: UserEditDialogProps) => {
     { enabled: needsCompany },
   );
   const companyOptions =
-    companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-      value: id,
-      label: registeredBusinessName,
-    })) ?? [];
+    companies.data?.data.companies.map(
+      ({ _id: id, registeredBusinessName }) => ({
+        value: id,
+        label: registeredBusinessName,
+      }),
+    ) ?? [];
   const initialCompanies = companyDetails
     ? [
         {
-          value: companyDetails.id,
+          value: companyDetails._id,
           label: companyDetails.registeredBusinessName,
         },
       ]
@@ -107,7 +109,7 @@ const UserEditDialog = ({ user, open, onClose }: UserEditDialogProps) => {
       return;
     }
 
-    updateUser({ userId: user.id, body: update }, { onSuccess: onClose });
+    updateUser({ userId: user._id, body: update }, { onSuccess: onClose });
   };
 
   // JSX

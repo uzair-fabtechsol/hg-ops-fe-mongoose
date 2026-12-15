@@ -51,7 +51,7 @@ const AuditLogTab = () => {
     search: actorSearch || undefined,
   });
   const actorItems = (actors.data?.data.users ?? []).map(
-    ({ id, fullName }) => ({ itemLabel: fullName, itemValue: id }),
+    ({ _id: id, fullName }) => ({ itemLabel: fullName, itemValue: id }),
   );
 
   const {

@@ -122,7 +122,7 @@ const ClientsTab = () => {
       label: "Companies",
       render: ({ companyDetails }) => (
         <div className="flex flex-col">
-          {companyDetails.map(({ id, registeredBusinessName }) => (
+          {companyDetails.map(({ _id: id, registeredBusinessName }) => (
             <span key={id}>{registeredBusinessName}</span>
           ))}
         </div>
@@ -143,7 +143,9 @@ const ClientsTab = () => {
       label: "Actions",
       align: "right",
       // NOTE: rows are keyed by position, so the menu is keyed by client to keep an open dialog with its own client
-      render: (client) => <ClientActionsMenu key={client.id} client={client} />,
+      render: (client) => (
+        <ClientActionsMenu key={client._id} client={client} />
+      ),
     },
   ];
 

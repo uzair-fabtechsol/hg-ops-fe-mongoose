@@ -4,7 +4,7 @@ import type {
   CompanyStatus,
   CompanyType,
   CreateCompanyRequestBody,
-} from "@/response-types/companyResponseTypes";
+} from "@/response-types/companyResponseType";
 import type { CompanyValues } from "@/types/admin";
 
 // CONSTANTS

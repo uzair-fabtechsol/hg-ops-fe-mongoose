@@ -118,7 +118,7 @@ const PriorityRulesTab = () => {
             <CardGrid columns={3}>
               {priorityRules.map((priorityRule) => (
                 <PriorityRuleCard
-                  key={priorityRule.id}
+                  key={priorityRule._id}
                   priorityRule={priorityRule}
                 />
               ))}

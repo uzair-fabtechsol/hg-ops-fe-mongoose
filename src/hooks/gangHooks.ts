@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetGangsQuery } from "@/response-types/gangResponseType";
+import type { GetGangsQueryParams } from "@/response-types/gangResponseType";
 import {
   createGang,
   deleteGang,
@@ -35,7 +35,7 @@ export const GANG_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetGangs = (
-  query: GetGangsQuery = {},
+  query: GetGangsQueryParams = {},
   {
     enabled = true,
     fetchAllPages = false,

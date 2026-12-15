@@ -25,7 +25,7 @@ import type { AppDropDownMenuItem } from "@/types/ui";
 // CMP
 const UserActionsMenu = ({ user }: UserActionsMenuProps) => {
   // VARS
-  const { id, fullName, accountStatus, role, isInspector } = user;
+  const { _id: id, fullName, accountStatus, role, isInspector } = user;
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);

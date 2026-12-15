@@ -31,7 +31,7 @@ import { useGetCompanies } from "@/hooks/useCompanyHook";
 import { useGetSorLines } from "@/hooks/useSorLineHook";
 import type {
   SorLineUnit,
-  SorLineWithCompany,
+  SorLine,
 } from "@/response-types/sorLineResponseType";
 import type { SorLineStatusFilter, SorLineUnitFilter } from "@/types/admin";
 import type { AppTableColumn } from "@/types/ui";
@@ -59,7 +59,7 @@ const SorCatalogueTab = () => {
     search: companySearch || undefined,
   });
   const companyItems = (companies.data?.data.companies ?? []).map(
-    ({ id, registeredBusinessName }) => ({
+    ({ _id: id, registeredBusinessName }) => ({
       itemLabel: registeredBusinessName,
       itemValue: id,
     }),
@@ -110,7 +110,7 @@ const SorCatalogueTab = () => {
     setCompanyPage(1);
   };
 
-  const columns: AppTableColumn<SorLineWithCompany>[] = [
+  const columns: AppTableColumn<SorLine>[] = [
     { key: "code", label: "Code" },
     { key: "description", label: "Description" },
     {
@@ -146,7 +146,7 @@ const SorCatalogueTab = () => {
       align: "right",
       // NOTE: rows are keyed by position, so the menu is keyed by SOR line to keep an open dialog with its own SOR line
       render: (sorLine) => (
-        <SorLineActionsMenu key={sorLine.id} sorLine={sorLine} />
+        <SorLineActionsMenu key={sorLine._id} sorLine={sorLine} />
       ),
     },
   ];

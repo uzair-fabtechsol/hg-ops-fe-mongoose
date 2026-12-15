@@ -5,7 +5,7 @@ import type {
   CreateContractResponse,
   DeleteContractResponse,
   GetContractDetailsResponse,
-  GetContractsQuery,
+  GetContractsQueryParams,
   GetContractsResponse,
   UpdateContractRequestBody,
   UpdateContractResponse,
@@ -28,7 +28,7 @@ export const createContract = async (body: CreateContractRequestBody) => {
 
 // NOTE: GET /contracts. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getContracts = async (query: GetContractsQuery) => {
+export const getContracts = async (query: GetContractsQueryParams) => {
   const response = await axiosClient.get<Success<GetContractsResponse>>(
     "/contracts",
     { params: query },

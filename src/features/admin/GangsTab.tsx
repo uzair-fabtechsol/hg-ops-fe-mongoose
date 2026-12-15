@@ -67,7 +67,7 @@ const GangsTab = () => {
     search: companySearch || undefined,
   });
   const companyItems = (companies.data?.data.companies ?? []).map(
-    ({ id, registeredBusinessName }) => ({
+    ({ _id: id, registeredBusinessName }) => ({
       itemLabel: registeredBusinessName,
       itemValue: id,
     }),
@@ -177,7 +177,7 @@ const GangsTab = () => {
           <div className={cn(isLoadingPage && "opacity-60")}>
             <CardGrid columns={3}>
               {gangs.map((gang) => (
-                <GangCard key={gang.id} gang={gang} />
+                <GangCard key={gang._id} gang={gang} />
               ))}
             </CardGrid>
           </div>

@@ -13,7 +13,7 @@ import type { ContractActionsMenuProps } from "@/types/admin";
 // CMP
 const ContractActionsMenu = ({ contract }: ContractActionsMenuProps) => {
   // VARS
-  const { id, reference } = contract;
+  const { _id: id, reference } = contract;
   const navigate = useNavigate();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);

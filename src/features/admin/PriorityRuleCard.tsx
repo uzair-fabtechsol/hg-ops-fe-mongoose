@@ -16,7 +16,7 @@ import PriorityRuleUpsertDialog from "./PriorityRuleUpsertDialog";
 // CMP
 const PriorityRuleCard = ({ priorityRule }: PriorityRuleCardProps) => {
   // VARS
-  const { id, title, description, targetDays } = priorityRule;
+  const { _id: id, title, description, targetDays } = priorityRule;
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { mutate: deletePriorityRule, isPending: isDeleting } =

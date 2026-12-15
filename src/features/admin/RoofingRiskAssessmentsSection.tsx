@@ -132,7 +132,7 @@ const RoofingRiskAssessmentsSection = () => {
           <CardGrid columns={3}>
             {roofingRiskAssessments.map((roofingRiskAssessment) => (
               <RoofingRiskAssessmentCard
-                key={roofingRiskAssessment.id}
+                key={roofingRiskAssessment._id}
                 roofingRiskAssessment={roofingRiskAssessment}
                 onUpdate={handleOpenUpdateDialog}
                 onListChanged={handleListChanged}

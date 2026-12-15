@@ -9,7 +9,7 @@ import type {
   GetCompanyDetailsResponse,
   UpdateCompanyRequestBody,
   UpdateCompanyResponse,
-} from "@/response-types/companyResponseTypes";
+} from "@/response-types/companyResponseType";
 
 // TYPES
 // Axios throws on an error status, so a request that returns always has the success shape

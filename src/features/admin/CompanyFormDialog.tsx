@@ -15,7 +15,7 @@ import {
   COMPANY_TYPE_OPTIONS,
 } from "@/constants/company";
 import { useCreateCompany, useUpdateCompany } from "@/hooks/useCompanyHook";
-import type { CreateCompanyRequestBody } from "@/response-types/companyResponseTypes";
+import type { CreateCompanyRequestBody } from "@/response-types/companyResponseType";
 import type { CompanyFormDialogProps, CompanyValues } from "@/types/admin";
 
 // Form to create or edit a company
@@ -33,7 +33,8 @@ const CompanyFormDialog = ({
     ({ value }) =>
       !companies.some(
         (existingCompany) =>
-          existingCompany.type === value && existingCompany.id !== company?.id,
+          existingCompany.type === value &&
+          existingCompany._id !== company?._id,
       ),
   );
   const defaultValues: CompanyValues = company
@@ -102,7 +103,7 @@ const CompanyFormDialog = ({
       if (isNumberCleared || isVatNumberCleared || isPhoneCleared) return;
 
       updateCompany(
-        { companyId: company.id, body },
+        { companyId: company._id, body },
         { onSuccess: handleSaved },
       );
       return;

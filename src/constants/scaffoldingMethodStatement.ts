@@ -4,7 +4,7 @@ import { z } from "zod";
 import { ALL_FILTER } from "@/constants/user";
 import type {
   ScaffoldingMethodStatement,
-  ScaffoldingMethodStatementActivityType,
+  ScaffoldingActivityType as ScaffoldingMethodStatementActivityType,
 } from "@/response-types/scaffoldingMethodStatementResponseType";
 import type {
   ScaffoldingMethodStatementActivityFilter,

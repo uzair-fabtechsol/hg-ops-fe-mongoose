@@ -1,6 +1,12 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, House, Info, UserRoundCheck, UserRoundX } from "lucide-react";
+import {
+  CalendarDays,
+  House,
+  Info,
+  UserRoundCheck,
+  UserRoundX,
+} from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -35,7 +41,7 @@ import {
 import { useUpdateGangLeaderCover } from "@/hooks/gangHooks";
 import { useGetUsers } from "@/hooks/useUserHook";
 import type { GangAssignment } from "@/response-types/gangResponseType";
-import type { UserWithCompany } from "@/response-types/userResponseType";
+import type { User } from "@/response-types/userResponseType";
 import type {
   LeaderCoverDialogProps,
   LeaderCoverOutput,
@@ -77,16 +83,16 @@ const getFormValues = ({
     coverStartDate: coverStartDate?.slice(0, 10) ?? today,
     // An end date that has passed cannot be sent again
     coverEndDate: endDate < today ? "" : endDate,
-    coverUserId: coverUserDetails?.id ?? "",
+    coverUserId: coverUserDetails?._id ?? "",
   };
 };
 
 const toUserOption = ({
-  id,
+  _id: id,
   fullName,
   employeeId,
   email,
-}: UserWithCompany): FormCardOption => ({
+}: User): FormCardOption => ({
   value: id,
   label: fullName,
   description: employeeId ? `Employee ID ${employeeId}` : (email ?? "–"),
@@ -113,10 +119,17 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
     values: getFormValues(gang.gangLeader),
   });
 
-  const [coverStatus, coverStartDate, coverEndDate, coverUserId, coverReason] = useWatch({
-    control,
-    name: ["coverStatus", "coverStartDate", "coverEndDate", "coverUserId", "coverReason"],
-  });
+  const [coverStatus, coverStartDate, coverEndDate, coverUserId, coverReason] =
+    useWatch({
+      control,
+      name: [
+        "coverStatus",
+        "coverStartDate",
+        "coverEndDate",
+        "coverUserId",
+        "coverReason",
+      ],
+    });
   const isPresent = coverStatus === "present";
   const isCovered = coverStatus === "covered";
   const isAway = !isPresent;
@@ -126,15 +139,15 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
 
   // The IDs of the leader and all current members — they cannot cover the leader
   const ineligibleIds = new Set([
-    gang.gangLeader.userDetails?.id,
-    ...gang.gangMembers.map((m) => m.userDetails?.id),
+    gang.gangLeader.userDetails?._id,
+    ...gang.gangMembers.map((m) => m.userDetails?._id),
   ]);
 
   const [usersPage, setUsersPage] = useState(1);
   const users = useGetUsers(
     {
       roles: GANG_OPERATIVE_ROLES[gang.type],
-      companyId: gang.companyDetails?.id,
+      companyId: gang.companyDetails?._id,
       accountStatus: "active",
       page: usersPage,
       limit: GANG_USERS_PER_PAGE,
@@ -143,7 +156,7 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
   );
   // Filter out the leader and all current gang members
   const coverOptions = (users.data?.data.users ?? [])
-    .filter(({ id }) => !ineligibleIds.has(id))
+    .filter(({ _id: id }) => !ineligibleIds.has(id))
     .map(toUserOption);
   const usersPageCount = users.data?.data.pagination.totalPages ?? 1;
 
@@ -154,7 +167,13 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
   const selectedCoverOptions = chosenCoverOption
     ? [chosenCoverOption]
     : coverUserId
-      ? [{ value: coverUserId, label: gang.gangLeader.coverUserDetails?.fullName ?? coverUserId, description: "" }]
+      ? [
+          {
+            value: coverUserId,
+            label: gang.gangLeader.coverUserDetails?.fullName ?? coverUserId,
+            description: "",
+          },
+        ]
       : [];
 
   const { mutate: updateLeaderCover, isPending } = useUpdateGangLeaderCover();
@@ -175,10 +194,7 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
   };
 
   const handleValidSubmit = (body: LeaderCoverOutput) => {
-    updateLeaderCover(
-      { gangId: gang.id, body },
-      { onSuccess: handleClose },
-    );
+    updateLeaderCover({ gangId: gang._id, body }, { onSuccess: handleClose });
   };
 
   // The next opening starts again with the saved cover on the first step
@@ -362,7 +378,10 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
                     <ItemTitle>Cover status</ItemTitle>
                     <ItemDescription>
                       <StatusBadge
-                        label={coverStatus.charAt(0).toUpperCase() + coverStatus.slice(1)}
+                        label={
+                          coverStatus.charAt(0).toUpperCase() +
+                          coverStatus.slice(1)
+                        }
                         tone={
                           coverStatus === "covered"
                             ? "warning"
@@ -381,7 +400,9 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
                       <ItemContent>
                         <ItemTitle>Start date</ItemTitle>
                         <ItemDescription>
-                          {coverStartDate ? formatUtcDate(`${coverStartDate}T00:00:00Z`) : "–"}
+                          {coverStartDate
+                            ? formatUtcDate(`${coverStartDate}T00:00:00Z`)
+                            : "–"}
                         </ItemDescription>
                       </ItemContent>
                     </Item>
@@ -400,9 +421,7 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
                     <Item variant="outline">
                       <ItemContent>
                         <ItemTitle>Reason</ItemTitle>
-                        <ItemDescription>
-                          {coverReason || "–"}
-                        </ItemDescription>
+                        <ItemDescription>{coverReason || "–"}</ItemDescription>
                       </ItemContent>
                     </Item>
                   </>
@@ -411,7 +430,9 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
             </SectionCard>
 
             <SectionCard
-              title={coverStatus === "covered" ? "Cover operative" : "Gang leader"}
+              title={
+                coverStatus === "covered" ? "Cover operative" : "Gang leader"
+              }
               icon={coverStatus === "covered" ? UserRoundCheck : UserRoundX}
             >
               {coverStatus === "covered" && selectedCoverOptions[0] ? (
@@ -437,7 +458,9 @@ const LeaderCoverDialog = ({ gang, open, onClose }: LeaderCoverDialogProps) => {
                   <ItemMedia>
                     <Avatar size="lg">
                       <AvatarFallback className="bg-primary text-primary-foreground">
-                        {getInitials(gang.gangLeader.userDetails?.fullName ?? "?")}
+                        {getInitials(
+                          gang.gangLeader.userDetails?.fullName ?? "?",
+                        )}
                       </AvatarFallback>
                     </Avatar>
                   </ItemMedia>

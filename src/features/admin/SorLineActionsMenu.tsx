@@ -14,7 +14,7 @@ import type { AppDropDownMenuItem } from "@/types/ui";
 // CMP
 const SorLineActionsMenu = ({ sorLine }: SorLineActionsMenuProps) => {
   // VARS
-  const { id, code, status } = sorLine;
+  const { _id: id, code, status } = sorLine;
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);

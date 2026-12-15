@@ -39,7 +39,7 @@ const GangUpdateDialog = ({ gang, open, onClose }: GangUpdateDialogProps) => {
 
   const handleValidSubmit = (body: GangUpdateValues) => {
     updateGang(
-      { gangId: gang.id, body },
+      { gangId: gang._id, body },
       // After a failure the dialog stays open, so the user can try again
       { onSuccess: handleClose },
     );

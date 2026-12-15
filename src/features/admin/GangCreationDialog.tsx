@@ -29,7 +29,7 @@ import { useGetRoofingGangSetting } from "@/hooks/useRoofingGangSettingHook";
 import { useGetScaffoldingGangSetting } from "@/hooks/useScaffoldingGangSettingHook";
 import { useGetUsers } from "@/hooks/useUserHook";
 import { cn } from "@/lib/utils";
-import type { UserWithCompany } from "@/response-types/userResponseType";
+import type { User } from "@/response-types/userResponseType";
 import type {
   GangCreationDialogProps,
   GangCreationProblem,
@@ -49,11 +49,11 @@ const getOptionLabel = (
 ) => options.find((option) => option.value === value)?.label ?? value;
 
 const toUserOption = ({
-  id,
+  _id: id,
   fullName,
   employeeId,
   email,
-}: UserWithCompany): FormCardOption => ({
+}: User): FormCardOption => ({
   value: id,
   label: fullName,
   description: employeeId ? `Employee ID ${employeeId}` : (email ?? "–"),
@@ -180,10 +180,12 @@ const GangCreationDialog = ({ open, onClose }: GangCreationDialogProps) => {
   );
   const companyOptions = companies.isPlaceholderData
     ? []
-    : (companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-        value: id,
-        label: registeredBusinessName,
-      })) ?? []);
+    : (companies.data?.data.companies.map(
+        ({ _id: id, registeredBusinessName }) => ({
+          value: id,
+          label: registeredBusinessName,
+        }),
+      ) ?? []);
 
   // The leader and the members are chosen from the same list: the active operatives of the company who fit the gang type
   const [usersPage, setUsersPage] = useState(1);

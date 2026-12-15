@@ -68,7 +68,7 @@ const RoofingMethodStatementUpsertDialog = ({
       // NOTE: null clears the description on the server
       update(
         {
-          roofingMethodStatementId: roofingMethodStatement.id,
+          roofingMethodStatementId: roofingMethodStatement._id,
           body: { ...values, description: description || null },
         },
         { onSuccess: onSaved },

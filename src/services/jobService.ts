@@ -8,7 +8,7 @@ import type {
   DeleteJobResponse,
   GetJobDetailsResponse,
   GetJobStatsResponse,
-  GetJobsQuery,
+  GetJobsQueryParams,
   GetJobsResponse,
   UpdateJobRequestBody,
   UpdateJobResponse,
@@ -31,7 +31,7 @@ export const createJob = async (body: CreateJobRequestBody) => {
 
 // NOTE: GET /jobs. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getJobs = async (query: GetJobsQuery) => {
+export const getJobs = async (query: GetJobsQueryParams) => {
   const response = await axiosClient.get<Success<GetJobsResponse>>("/jobs", {
     params: query,
   });

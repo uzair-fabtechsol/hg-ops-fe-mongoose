@@ -142,7 +142,7 @@ const VariationRulesTab = () => {
             <CardGrid columns={3}>
               {variationRules.map((variationRule) => (
                 <VariationRuleCard
-                  key={variationRule.id}
+                  key={variationRule._id}
                   variationRule={variationRule}
                   onUpdate={handleOpenUpdateDialog}
                   onStatusChanged={handleStatusChanged}

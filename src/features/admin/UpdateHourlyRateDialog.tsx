@@ -29,7 +29,7 @@ const UpdateHourlyRateDialog = ({
   onClose,
 }: UpdateHourlyRateDialogProps) => {
   // VARS
-  const { id, fullName, hourlyRateInPence } = user;
+  const { _id: id, fullName, hourlyRateInPence } = user;
 
   const {
     control,

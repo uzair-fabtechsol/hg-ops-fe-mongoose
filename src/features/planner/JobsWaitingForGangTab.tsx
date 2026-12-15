@@ -50,7 +50,7 @@ const JobsWaitingForGangTab = () => {
       label: "Actions",
       align: "right",
       // NOTE: the table keys its rows by position, so the key here stops one job's open dialog passing to another
-      render: (job) => <JobActionsMenu key={job.id} job={job} />,
+      render: (job) => <JobActionsMenu key={job._id} job={job} />,
     },
   ];
 

@@ -50,11 +50,11 @@ const PlanningJobMapTab = () => {
     () => (isShowingPreviousJobs ? [] : (jobsResponse?.data.jobs ?? [])),
     [isShowingPreviousJobs, jobsResponse],
   );
-  const selectedJob = jobs.find((job) => job.id === selectedJobId);
+  const selectedJob = jobs.find((job) => job._id === selectedJobId);
   const mapMarkers = useMemo(
     () =>
       jobs.map((job) => ({
-        id: job.id,
+        id: job._id,
         location: job.location,
         color: JOB_MAP_STATUS_COLORS[job.status],
       })),
@@ -178,7 +178,10 @@ const PlanningJobMapTab = () => {
                         {selectedJob.location.lng.toFixed(5)}
                       </p>
                     </div>
-                    <AppButton to={`/planner/jobs/${selectedJob.id}`} size="sm">
+                    <AppButton
+                      to={`/planner/jobs/${selectedJob._id}`}
+                      size="sm"
+                    >
                       Open job
                     </AppButton>
                   </div>

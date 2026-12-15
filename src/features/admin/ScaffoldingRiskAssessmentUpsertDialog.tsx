@@ -70,7 +70,7 @@ const ScaffoldingRiskAssessmentUpsertDialog = ({
       // NOTE: null clears the help text on the server
       update(
         {
-          scaffoldingRiskAssessmentId: scaffoldingRiskAssessment.id,
+          scaffoldingRiskAssessmentId: scaffoldingRiskAssessment._id,
           body: { ...values, helpText: helpText || null },
         },
         { onSuccess: onSaved },

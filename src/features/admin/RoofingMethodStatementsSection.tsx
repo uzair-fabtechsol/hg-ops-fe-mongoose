@@ -132,7 +132,7 @@ const RoofingMethodStatementsSection = () => {
           <CardGrid columns={3}>
             {roofingMethodStatements.map((roofingMethodStatement) => (
               <RoofingMethodStatementCard
-                key={roofingMethodStatement.id}
+                key={roofingMethodStatement._id}
                 roofingMethodStatement={roofingMethodStatement}
                 onUpdate={handleOpenUpdateDialog}
                 onListChanged={handleListChanged}

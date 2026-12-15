@@ -57,7 +57,7 @@ const VariationRuleUpsertDialog = ({
   const handleValidSubmit = (values: VariationRuleValues) => {
     if (variationRule) {
       updateVariationRule(
-        { variationRuleId: variationRule.id, body: values },
+        { variationRuleId: variationRule._id, body: values },
         { onSuccess: onSaved },
       );
       return;

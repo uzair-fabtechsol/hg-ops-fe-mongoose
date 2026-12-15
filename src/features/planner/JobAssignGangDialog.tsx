@@ -21,11 +21,12 @@ const JobAssignGangDialog = ({
   const gangsQuery = useGetGangs(
     {
       type: job.jobType,
-      companyId: job.companyDetails.id,
+      companyId: job.companyDetails?._id,
       status: "active",
       limit: 100,
     },
-    { enabled: open, fetchAllPages: true },
+    // NOTE: without the job's company the list would hold every company's gangs, so it is not fetched
+    { enabled: open && Boolean(job.companyDetails), fetchAllPages: true },
   );
   const gangs = gangsQuery.data?.data.gangs ?? [];
   const { mutate: assignGang, isPending: isAssigning } = useAssignGangToJob();
@@ -35,7 +36,7 @@ const JobAssignGangDialog = ({
     if (!selectedGangId) return;
 
     assignGang(
-      { jobId: job.id, body: { gangId: selectedGangId } },
+      { jobId: job._id, body: { gangId: selectedGangId } },
       { onSuccess: onClose },
     );
   };
@@ -77,11 +78,11 @@ const JobAssignGangDialog = ({
       {!gangsQuery.isPending && !gangsQuery.isError && gangs.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
           {gangs.map((gang) => {
-            const isSelected = selectedGangId === gang.id;
+            const isSelected = selectedGangId === gang._id;
 
             return (
               <AppButton
-                key={gang.id}
+                key={gang._id}
                 type="button"
                 size="sm"
                 variant="default"
@@ -91,7 +92,7 @@ const JobAssignGangDialog = ({
                   "h-auto min-h-20 w-full justify-start whitespace-normal rounded-md p-3 text-left",
                   isSelected && "ring-2 ring-ring ring-offset-2",
                 )}
-                onClick={() => setSelectedGangId(gang.id)}
+                onClick={() => setSelectedGangId(gang._id)}
               >
                 <span className="flex flex-col items-start gap-1">
                   <span className="font-semibold">{gang.gangCode}</span>

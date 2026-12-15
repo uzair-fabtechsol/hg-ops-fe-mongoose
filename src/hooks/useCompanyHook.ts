@@ -9,7 +9,7 @@ import {
 import { CLIENT_KEYS } from "@/hooks/clientHooks";
 import { GANG_KEYS } from "@/hooks/gangHooks";
 import { USER_KEYS } from "@/hooks/useUserHook";
-import type { GetCompaniesQueryParams } from "@/response-types/companyResponseTypes";
+import type { GetCompaniesQueryParams } from "@/response-types/companyResponseType";
 import {
   createCompany,
   deleteCompany,

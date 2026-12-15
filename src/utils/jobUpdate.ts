@@ -15,12 +15,12 @@ const toInputValue = (date: string | null) => date?.slice(0, 10) ?? "";
 export const getJobValues = (job: Job): JobValues => ({
   jobType: job.jobType,
   connectReference: job.connectReference ?? "",
-  companyId: job.companyDetails.id,
-  clientId: job.clientDetails.id,
-  contractId: job.contractDetails?.id ?? "",
+  companyId: job.companyDetails?._id ?? "",
+  clientId: job.clientDetails?._id ?? "",
+  contractId: job.contractDetails?._id ?? "",
   address: job.address,
   location: job.location,
-  priorityRuleId: job.priorityRuleDetails.id,
+  priorityRuleId: job.priorityRuleDetails?._id ?? "",
   clientDueDate: toInputValue(job.clientDueDate),
   plannedDueDate: toInputValue(job.plannedDueDate),
   fixedPrice:

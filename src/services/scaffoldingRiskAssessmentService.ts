@@ -4,7 +4,7 @@ import type {
   CreateScaffoldingRiskAssessmentRequestBody,
   CreateScaffoldingRiskAssessmentResponse,
   DeleteScaffoldingRiskAssessmentResponse,
-  GetScaffoldingRiskAssessmentsQuery,
+  GetScaffoldingRiskAssessmentsQueryParams,
   GetScaffoldingRiskAssessmentsResponse,
   UpdateScaffoldingRiskAssessmentRequestBody,
   UpdateScaffoldingRiskAssessmentResponse,
@@ -35,7 +35,7 @@ export const createScaffoldingRiskAssessment = async (
 // NOTE: GET /scaffolding-risk-assessments. Axios leaves out the query values that are undefined.
 // FUNCTION
 export const getScaffoldingRiskAssessments = async (
-  query: GetScaffoldingRiskAssessmentsQuery,
+  query: GetScaffoldingRiskAssessmentsQueryParams,
 ) => {
   const response = await axiosClient.get<
     Success<GetScaffoldingRiskAssessmentsResponse>

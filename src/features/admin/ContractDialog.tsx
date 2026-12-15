@@ -31,16 +31,14 @@ import type { ContractDialogProps, ContractValues } from "@/types/admin";
 
 // HELPER FUNCTIONS
 // The SOR lines the contract was copied from. A copy whose SOR line no longer exists has no ID.
-const getSorLineIds = ({ contractSorLineDetails }: Contract) =>
-  contractSorLineDetails.flatMap(
-    ({ sorLineDetails }) => sorLineDetails?.id ?? [],
-  );
+const getSorLineIds = ({ sorLines }: Contract) =>
+  sorLines.flatMap(({ sorLineDetails }) => sorLineDetails?._id ?? []);
 
 const getFormValues = (contract: Contract): ContractValues => ({
   reference: contract.reference,
   description: contract.description,
-  companyId: contract.companyDetails.id,
-  clientId: contract.clientDetails.id,
+  companyId: contract.companyDetails?._id ?? "",
+  clientId: contract.clientDetails?._id ?? "",
   // NOTE: the API sends 00:00 UTC of the day, and a date input takes YYYY-MM-DD
   startDate: contract.startDate.slice(0, 10),
   endDate: contract.endDate.slice(0, 10),
@@ -82,7 +80,7 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
   // VARS
   const isEditing = contract !== undefined;
   // NOTE: changing the list would remove these copies, because they have no ID to send
-  const hasOrphanedSorLines = contract?.contractSorLineDetails.some(
+  const hasOrphanedSorLines = contract?.sorLines.some(
     ({ sorLineDetails }) => !sorLineDetails,
   );
   const {
@@ -106,10 +104,12 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     search: companySearch || undefined,
   });
   const companyOptions =
-    companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-      value: id,
-      label: registeredBusinessName,
-    })) ?? [];
+    companies.data?.data.companies.map(
+      ({ _id: id, registeredBusinessName }) => ({
+        value: id,
+        label: registeredBusinessName,
+      }),
+    ) ?? [];
 
   const [clientSearch, setClientSearch] = useState("");
   const [clientPage, setClientPage] = useState(1);
@@ -119,7 +119,7 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     search: clientSearch || undefined,
   });
   const clientOptions =
-    clients.data?.data.clients.map(({ id, fullName }) => ({
+    clients.data?.data.clients.map(({ _id: id, fullName }) => ({
       value: id,
       label: fullName,
     })) ?? [];
@@ -137,34 +137,33 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     { enabled: Boolean(companyId) },
   );
   const sorLineOptions =
-    sorLines.data?.data.sorLines.map(({ id, code, description }) => ({
+    sorLines.data?.data.sorLines.map(({ _id: id, code, description }) => ({
       value: id,
       label: `${code} · ${description}`,
     })) ?? [];
 
   // The chosen values are named even when the current page does not list them
-  const initialCompanies = contract
+  const initialCompanies = contract?.companyDetails
     ? [
         {
-          value: contract.companyDetails.id,
+          value: contract.companyDetails._id,
           label: contract.companyDetails.registeredBusinessName,
         },
       ]
     : [];
-  const initialClients = contract
+  const initialClients = contract?.clientDetails
     ? [
         {
-          value: contract.clientDetails.id,
+          value: contract.clientDetails._id,
           label: contract.clientDetails.fullName,
         },
       ]
     : [];
   const initialSorLines =
-    contract?.contractSorLineDetails.flatMap(
-      ({ code, description, sorLineDetails }) =>
-        sorLineDetails
-          ? { value: sorLineDetails.id, label: `${code} · ${description}` }
-          : [],
+    contract?.sorLines.flatMap(({ code, description, sorLineDetails }) =>
+      sorLineDetails
+        ? { value: sorLineDetails._id, label: `${code} · ${description}` }
+        : [],
     ) ?? [];
 
   const { mutate: createContract, isPending: isCreating } = useCreateContract();
@@ -208,7 +207,7 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     }
 
     updateContract(
-      { contractId: contract.id, body: update },
+      { contractId: contract._id, body: update },
       { onSuccess: onClose },
     );
   };

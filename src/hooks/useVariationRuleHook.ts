@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetVariationRulesQuery } from "@/response-types/variationRuleResponseType";
+import type { GetVariationRulesQueryParams } from "@/response-types/variationRuleResponseType";
 import {
   createVariationRule,
   deleteVariationRule,
@@ -30,7 +30,9 @@ export const VARIATION_RULE_KEYS = {
 
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
-export const useGetVariationRules = (query: GetVariationRulesQuery = {}) =>
+export const useGetVariationRules = (
+  query: GetVariationRulesQueryParams = {},
+) =>
   useQuery({
     queryKey: [...VARIATION_RULE_KEYS.list, query],
     queryFn: () => getVariationRules(query),

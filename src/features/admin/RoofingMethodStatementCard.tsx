@@ -22,7 +22,13 @@ const RoofingMethodStatementCard = ({
   onListChanged,
 }: RoofingMethodStatementCardProps) => {
   // VARS
-  const { id, stepOrder, title, description, status } = roofingMethodStatement;
+  const {
+    _id: id,
+    stepOrder,
+    title,
+    description,
+    status,
+  } = roofingMethodStatement;
   const isActive = status === "active";
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);

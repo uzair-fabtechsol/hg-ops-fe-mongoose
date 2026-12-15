@@ -21,26 +21,26 @@ import { useGetCompanies } from "@/hooks/useCompanyHook";
 import { useCreateSorLine, useUpdateSorLine } from "@/hooks/useSorLineHook";
 import type {
   CreateSorLineRequestBody,
-  SorLineWithCompany,
+  SorLine,
   UpdateSorLineRequestBody,
 } from "@/response-types/sorLineResponseType";
 import type { SorLineDialogProps, SorLineValues } from "@/types/admin";
 import { penceToPounds } from "@/utils/format";
 
 // HELPER FUNCTIONS
-const getFormValues = (sorLine: SorLineWithCompany): SorLineValues => ({
+const getFormValues = (sorLine: SorLine): SorLineValues => ({
   code: sorLine.code,
   description: sorLine.description,
   unit: sorLine.unit,
   rate: penceToPounds(sorLine.rateInPence).toFixed(2),
   status: sorLine.status,
-  companyId: sorLine.companyDetails?.id ?? "",
+  companyId: sorLine.companyDetails?._id ?? "",
 });
 
 // The update API takes only what changed
 const getUpdateBody = (
   body: CreateSorLineRequestBody,
-  sorLine: SorLineWithCompany,
+  sorLine: SorLine,
 ): UpdateSorLineRequestBody => {
   const update: UpdateSorLineRequestBody = {};
 
@@ -54,7 +54,7 @@ const getUpdateBody = (
     update.rate = body.rate;
   }
   if (body.status !== sorLine.status) update.status = body.status;
-  if (body.companyId !== sorLine.companyDetails?.id) {
+  if (body.companyId !== sorLine.companyDetails?._id) {
     update.companyId = body.companyId;
   }
 
@@ -86,14 +86,16 @@ const SorLineDialog = ({ open, onClose, sorLine }: SorLineDialogProps) => {
     search: companySearch || undefined,
   });
   const companyOptions =
-    companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-      value: id,
-      label: registeredBusinessName,
-    })) ?? [];
+    companies.data?.data.companies.map(
+      ({ _id: id, registeredBusinessName }) => ({
+        value: id,
+        label: registeredBusinessName,
+      }),
+    ) ?? [];
   const initialCompanies = sorLine?.companyDetails
     ? [
         {
-          value: sorLine.companyDetails.id,
+          value: sorLine.companyDetails._id,
           label: sorLine.companyDetails.registeredBusinessName,
         },
       ]
@@ -124,7 +126,7 @@ const SorLineDialog = ({ open, onClose, sorLine }: SorLineDialogProps) => {
     }
 
     updateSorLine(
-      { sorLineId: sorLine.id, body: update },
+      { sorLineId: sorLine._id, body: update },
       { onSuccess: onClose },
     );
   };

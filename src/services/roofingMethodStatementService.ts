@@ -4,7 +4,7 @@ import type {
   CreateRoofingMethodStatementRequestBody,
   CreateRoofingMethodStatementResponse,
   DeleteRoofingMethodStatementResponse,
-  GetRoofingMethodStatementsQuery,
+  GetRoofingMethodStatementsQueryParams,
   GetRoofingMethodStatementsResponse,
   UpdateRoofingMethodStatementRequestBody,
   UpdateRoofingMethodStatementResponse,
@@ -35,7 +35,7 @@ export const createRoofingMethodStatement = async (
 // NOTE: GET /roofing-method-statements. Axios leaves out the query values that are undefined.
 // FUNCTION
 export const getRoofingMethodStatements = async (
-  query: GetRoofingMethodStatementsQuery,
+  query: GetRoofingMethodStatementsQueryParams,
 ) => {
   const response = await axiosClient.get<
     Success<GetRoofingMethodStatementsResponse>

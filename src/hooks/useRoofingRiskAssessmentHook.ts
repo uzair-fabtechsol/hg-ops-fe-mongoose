@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetRoofingRiskAssessmentsQuery } from "@/response-types/roofingRiskAssessmentResponseType";
+import type { GetRoofingRiskAssessmentsQueryParams } from "@/response-types/roofingRiskAssessmentResponseType";
 import {
   createRoofingRiskAssessment,
   deleteRoofingRiskAssessment,
@@ -29,7 +29,7 @@ export const ROOFING_RISK_ASSESSMENT_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetRoofingRiskAssessments = (
-  query: GetRoofingRiskAssessmentsQuery = {},
+  query: GetRoofingRiskAssessmentsQueryParams = {},
 ) =>
   useQuery({
     queryKey: [...ROOFING_RISK_ASSESSMENT_KEYS.list, query],

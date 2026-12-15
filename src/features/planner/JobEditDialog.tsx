@@ -68,7 +68,7 @@ const JobEditDialog = ({ job, onClose }: JobEditDialogProps) => {
     }
 
     updateJob(
-      { jobId: job.id, body: { ...update, reason: reason || undefined } },
+      { jobId: job._id, body: { ...update, reason: reason || undefined } },
       { onSuccess: onClose },
     );
   };

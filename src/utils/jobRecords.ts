@@ -1,7 +1,7 @@
 // IMPORTS
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { Client } from "@/response-types/clientResponseType";
-import type { Company } from "@/response-types/companyResponseTypes";
+import type { Company } from "@/response-types/companyResponseType";
 import type { Contract } from "@/response-types/contractResponseType";
 import type { PriorityRule } from "@/response-types/priorityRuleResponseType";
 import type { RecordDetails } from "@/types/planner";
@@ -95,15 +95,24 @@ export const getContractRecord = (contract: Contract): RecordDetails => ({
         ...getDateItems(contract),
       ],
     },
-    {
-      heading: `Company: ${contract.companyDetails.registeredBusinessName}`,
-      items: getCompanyItems(contract.companyDetails),
-    },
-    {
-      heading: `Client: ${contract.clientDetails.fullName}`,
-      items: getClientItems(contract.clientDetails),
-    },
-    ...contract.contractSorLineDetails.map((line) => ({
+    // NOTE: the API sends null when a linked record no longer exists, so its section is left out
+    ...(contract.companyDetails
+      ? [
+          {
+            heading: `Company: ${contract.companyDetails.registeredBusinessName}`,
+            items: getCompanyItems(contract.companyDetails),
+          },
+        ]
+      : []),
+    ...(contract.clientDetails
+      ? [
+          {
+            heading: `Client: ${contract.clientDetails.fullName}`,
+            items: getClientItems(contract.clientDetails),
+          },
+        ]
+      : []),
+    ...contract.sorLines.map((line) => ({
       heading: `SOR line: ${line.code}`,
       items: [
         { label: "Description", value: line.description },

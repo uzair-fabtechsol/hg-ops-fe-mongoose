@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetClientsQuery } from "@/response-types/clientResponseType";
+import type { GetClientsQueryParams } from "@/response-types/clientResponseType";
 import {
   createClient,
   deleteClient,
@@ -33,7 +33,7 @@ export const CLIENT_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetClients = (
-  query: GetClientsQuery = {},
+  query: GetClientsQueryParams = {},
   { enabled = true } = {},
 ) =>
   useQuery({

@@ -5,7 +5,7 @@ import type {
   CreateUserResponse,
   DeleteUserResponse,
   GetUserDetailsResponse,
-  GetUsersQuery,
+  GetUsersQueryParams,
   GetUsersResponse,
   GetUsersStatsOverviewResponse,
   UpdateUserAccountStatusRequestBody,
@@ -41,7 +41,7 @@ export const createUser = async (body: CreateUserRequestBody) => {
 
 // NOTE: GET /users. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getUsers = async (query: GetUsersQuery) => {
+export const getUsers = async (query: GetUsersQueryParams) => {
   const response = await axiosClient.get<Success<GetUsersResponse>>("/users", {
     params: query,
   });

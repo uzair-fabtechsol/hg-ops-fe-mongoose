@@ -156,7 +156,7 @@ const ScaffoldingRiskAssessmentsSection = () => {
           <CardGrid columns={3}>
             {scaffoldingRiskAssessments.map((scaffoldingRiskAssessment) => (
               <ScaffoldingRiskAssessmentCard
-                key={scaffoldingRiskAssessment.id}
+                key={scaffoldingRiskAssessment._id}
                 scaffoldingRiskAssessment={scaffoldingRiskAssessment}
                 onUpdate={handleOpenUpdateDialog}
                 onListChanged={handleListChanged}

@@ -4,7 +4,7 @@ import type {
   CreateScaffoldingMethodStatementRequestBody,
   CreateScaffoldingMethodStatementResponse,
   DeleteScaffoldingMethodStatementResponse,
-  GetScaffoldingMethodStatementsQuery,
+  GetScaffoldingMethodStatementsQueryParams,
   GetScaffoldingMethodStatementsResponse,
   UpdateScaffoldingMethodStatementRequestBody,
   UpdateScaffoldingMethodStatementResponse,
@@ -35,7 +35,7 @@ export const createScaffoldingMethodStatement = async (
 // NOTE: GET /scaffolding-method-statements. Axios leaves out the query values that are undefined.
 // FUNCTION
 export const getScaffoldingMethodStatements = async (
-  query: GetScaffoldingMethodStatementsQuery,
+  query: GetScaffoldingMethodStatementsQueryParams,
 ) => {
   const response = await axiosClient.get<
     Success<GetScaffoldingMethodStatementsResponse>

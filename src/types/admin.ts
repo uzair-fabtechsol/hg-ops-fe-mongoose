@@ -1,16 +1,16 @@
 import type {
   CreateGangRequestBody,
   Gang,
-  GangAbsence,
   GangAssignment,
-  GangAssignmentCoverStatus,
+  GangCoverStatus,
   GangMemberChangeHistory,
   GangStatus,
+  UpdateGangCoverRequestBody,
 } from "@/response-types/gangResponseType";
 import type {
+  User,
   UserAccountStatus,
   UserRole,
-  UserWithCompany,
 } from "@/response-types/userResponseType";
 import type {
   Client,
@@ -22,7 +22,7 @@ import type {
   Company,
   CompanyStatus,
   CompanyType,
-} from "@/response-types/companyResponseTypes";
+} from "@/response-types/companyResponseType";
 import type {
   Contract,
   ContractStatus,
@@ -36,12 +36,12 @@ import type {
 } from "@/response-types/scaffoldingRiskAssessmentResponseType";
 import type {
   ScaffoldingMethodStatement,
-  ScaffoldingMethodStatementActivityType,
+  ScaffoldingActivityType as ScaffoldingMethodStatementActivityType,
 } from "@/response-types/scaffoldingMethodStatementResponseType";
 import type {
   SorLineStatus,
   SorLineUnit,
-  SorLineWithCompany,
+  SorLine,
 } from "@/response-types/sorLineResponseType";
 import type { VariationRule } from "@/response-types/variationRuleResponseType";
 import type { FormCardOption, StatusBadgeItem } from "@/types/ui";
@@ -137,7 +137,7 @@ export type GangRosterProps = {
 
 // What the leader cover form holds
 export type LeaderCoverValues = {
-  coverStatus: GangAssignmentCoverStatus;
+  coverStatus: GangCoverStatus;
   coverReason: string;
   // Dates as YYYY-MM-DD, empty when not chosen
   coverStartDate: string;
@@ -147,10 +147,7 @@ export type LeaderCoverValues = {
 };
 
 // What the leader cover form gives on submit
-export type LeaderCoverOutput =
-  | { coverStatus: "present" }
-  | (GangAbsence & { coverStatus: "covered"; coverUserId: string })
-  | (GangAbsence & { coverStatus: "uncovered" });
+export type LeaderCoverOutput = UpdateGangCoverRequestBody;
 
 export type LeaderCoverDialogProps = {
   gang: Gang;
@@ -447,11 +444,11 @@ export type UsersTableProps = {
   // Lists only users with these roles, and offers only these in the role filter. Without it, every role.
   allowedRoles?: UserRole[];
   // What the actions column shows for each user. Without it, the account status menu.
-  renderActions?: (user: UserWithCompany) => ReactNode;
+  renderActions?: (user: User) => ReactNode;
   // The keys of the columns to leave out, for example "email" when the listed roles have none
   hiddenColumns?: string[];
   // Shows details of one user beside the table: the chosen one, or the first listed while the chosen one is not listed
-  renderSelectedUser?: (user: UserWithCompany) => ReactNode;
+  renderSelectedUser?: (user: User) => ReactNode;
   selectedUserId?: string;
   // Lists only the users who are inspectors
   onlyInspectors?: boolean;
@@ -460,7 +457,7 @@ export type UsersTableProps = {
 };
 
 export type InspectorActionsMenuProps = {
-  user: UserWithCompany;
+  user: User;
 };
 
 export type AllFilter = "all";
@@ -482,28 +479,28 @@ export type UserEditValues = {
 };
 
 export type UserEditDialogProps = {
-  user: UserWithCompany;
+  user: User;
   open: boolean;
   onClose: () => void;
 };
 
 export type UserActionsMenuProps = {
-  user: UserWithCompany;
+  user: User;
 };
 
 export type OperativeActionsMenuProps = {
-  user: UserWithCompany;
+  user: User;
   onShowHistory: () => void;
 };
 
 export type UpdateHourlyRateDialogProps = {
-  user: UserWithCompany;
+  user: User;
   open: boolean;
   onClose: () => void;
 };
 
 export type RateHistoryCardProps = {
-  user: UserWithCompany;
+  user: User;
 };
 
 export type GangSettingValues = {
@@ -758,9 +755,9 @@ export type SorLineDialogProps = {
   open: boolean;
   onClose: () => void;
   // The SOR line to edit. Without it, the form creates one.
-  sorLine?: SorLineWithCompany;
+  sorLine?: SorLine;
 };
 
 export type SorLineActionsMenuProps = {
-  sorLine: SorLineWithCompany;
+  sorLine: SorLine;
 };

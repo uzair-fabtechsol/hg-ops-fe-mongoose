@@ -4,7 +4,7 @@ import type {
   CreateSorLineRequestBody,
   CreateSorLineResponse,
   DeleteSorLineResponse,
-  GetSorLinesQuery,
+  GetSorLinesQueryParams,
   GetSorLinesResponse,
   UpdateSorLineRequestBody,
   UpdateSorLineResponse,
@@ -33,7 +33,7 @@ export const createSorLine = async (body: CreateSorLineRequestBody) => {
 
 // NOTE: GET /sor-lines. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getSorLines = async (query: GetSorLinesQuery) => {
+export const getSorLines = async (query: GetSorLinesQueryParams) => {
   const response = await axiosClient.get<Success<GetSorLinesResponse>>(
     "/sor-lines",
     { params: query },

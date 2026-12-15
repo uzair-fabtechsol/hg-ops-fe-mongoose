@@ -1,6 +1,12 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, House, Info, UserRoundCheck, UserRoundX } from "lucide-react";
+import {
+  CalendarDays,
+  House,
+  Info,
+  UserRoundCheck,
+  UserRoundX,
+} from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -35,7 +41,7 @@ import {
 import { useUpdateGangMemberCover } from "@/hooks/gangHooks";
 import { useGetUsers } from "@/hooks/useUserHook";
 import type { GangAssignment } from "@/response-types/gangResponseType";
-import type { UserWithCompany } from "@/response-types/userResponseType";
+import type { User } from "@/response-types/userResponseType";
 import type {
   LeaderCoverOutput,
   LeaderCoverValues,
@@ -74,16 +80,16 @@ const getFormValues = ({
     coverReason: coverReason ?? "",
     coverStartDate: coverStartDate?.slice(0, 10) ?? today,
     coverEndDate: endDate < today ? "" : endDate,
-    coverUserId: coverUserDetails?.id ?? "",
+    coverUserId: coverUserDetails?._id ?? "",
   };
 };
 
 const toUserOption = ({
-  id,
+  _id: id,
   fullName,
   employeeId,
   email,
-}: UserWithCompany): FormCardOption => ({
+}: User): FormCardOption => ({
   value: id,
   label: fullName,
   description: employeeId ? `Employee ID ${employeeId}` : (email ?? "–"),
@@ -133,16 +139,16 @@ const GangMemberCoverDialog = ({
 
   // The member themselves, the leader, and all other members are ineligible as cover
   const ineligibleIds = new Set([
-    member.userDetails?.id,
-    gang.gangLeader.userDetails?.id,
-    ...gang.gangMembers.map((m) => m.userDetails?.id),
+    member.userDetails?._id,
+    gang.gangLeader.userDetails?._id,
+    ...gang.gangMembers.map((m) => m.userDetails?._id),
   ]);
 
   const [usersPage, setUsersPage] = useState(1);
   const users = useGetUsers(
     {
       roles: GANG_OPERATIVE_ROLES[gang.type],
-      companyId: gang.companyDetails?.id,
+      companyId: gang.companyDetails?._id,
       accountStatus: "active",
       page: usersPage,
       limit: GANG_USERS_PER_PAGE,
@@ -150,7 +156,7 @@ const GangMemberCoverDialog = ({
     { enabled: open && isCoverStep && isCovered },
   );
   const coverOptions = (users.data?.data.users ?? [])
-    .filter(({ id }) => !ineligibleIds.has(id))
+    .filter(({ _id: id }) => !ineligibleIds.has(id))
     .map(toUserOption);
   const usersPageCount = users.data?.data.pagination.totalPages ?? 1;
 
@@ -186,7 +192,7 @@ const GangMemberCoverDialog = ({
 
   const handleValidSubmit = (body: LeaderCoverOutput) => {
     updateMemberCover(
-      { gangId: gang.id, memberId: member.userDetails!.id, body },
+      { gangId: gang._id, memberId: member.userDetails!._id, body },
       { onSuccess: handleClose },
     );
   };
@@ -282,11 +288,7 @@ const GangMemberCoverDialog = ({
               <p className="mb-3 text-sm text-muted-foreground">
                 You are choosing cover for this member.
               </p>
-              <GangRoster
-                leader={member}
-                members={[]}
-                showsCoverDetails
-              />
+              <GangRoster leader={member} members={[]} showsCoverDetails />
             </SectionCard>
           </CardGrid>
         )}

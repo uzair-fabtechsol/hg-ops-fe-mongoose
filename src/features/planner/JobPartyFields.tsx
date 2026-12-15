@@ -18,15 +18,15 @@ import RecordDetailsButton from "./RecordDetailsButton";
 
 // HELPER FUNCTIONS
 const toContractRef = ({
-  id,
+  _id: id,
   reference,
   companyDetails,
   clientDetails,
 }: Contract): ContractRef => ({
-  id,
+  _id: id,
   reference,
-  companyId: companyDetails.id,
-  clientId: clientDetails.id,
+  companyId: companyDetails?._id ?? "",
+  clientId: clientDetails?._id ?? "",
 });
 
 // The company, client and contract dropdowns of a job form
@@ -51,7 +51,7 @@ const JobPartyFields = ({
   );
   // A contract whose field was cleared or changed is no longer the chosen one
   const contract =
-    chosenContract?.id === contractId ? chosenContract : undefined;
+    chosenContract?._id === contractId ? chosenContract : undefined;
 
   const [companySearch, setCompanySearch] = useState("");
   const [companyPage, setCompanyPage] = useState(1);
@@ -63,10 +63,12 @@ const JobPartyFields = ({
     type: companyType,
   });
   const companyOptions =
-    companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-      value: id,
-      label: registeredBusinessName,
-    })) ?? [];
+    companies.data?.data.companies.map(
+      ({ _id: id, registeredBusinessName }) => ({
+        value: id,
+        label: registeredBusinessName,
+      }),
+    ) ?? [];
 
   const [clientSearch, setClientSearch] = useState("");
   const [clientPage, setClientPage] = useState(1);
@@ -85,9 +87,9 @@ const JobPartyFields = ({
   const clientOptions =
     clients.data?.data.clients
       .filter(({ companyDetails }) =>
-        companyDetails.some(({ id }) => id === companyId),
+        companyDetails.some(({ _id: id }) => id === companyId),
       )
-      .map(({ id, fullName }) => ({ value: id, label: fullName })) ?? [];
+      .map(({ _id: id, fullName }) => ({ value: id, label: fullName })) ?? [];
 
   // NOTE: a contract must be for the chosen client and company, so it is listed once both are chosen
   const hasContractParties = Boolean(companyId && clientId);
@@ -109,9 +111,9 @@ const JobPartyFields = ({
     contracts.data?.data.contracts
       .filter(
         ({ companyDetails, clientDetails }) =>
-          companyDetails.id === companyId && clientDetails.id === clientId,
+          companyDetails?._id === companyId && clientDetails?._id === clientId,
       )
-      .map(({ id, reference }) => ({ value: id, label: reference })) ?? [];
+      .map(({ _id: id, reference }) => ({ value: id, label: reference })) ?? [];
 
   // A new search starts again from the first page
   const handleCompanySearch = (value: string) => {
@@ -144,7 +146,7 @@ const JobPartyFields = ({
 
   const handleContractChange = (id: string) => {
     const chosen = contracts.data?.data.contracts.find(
-      (item) => item.id === id,
+      (item) => item._id === id,
     );
 
     setChosenContract(chosen && toContractRef(chosen));
@@ -155,12 +157,14 @@ const JobPartyFields = ({
     <>
       <FormSearchSelect
         initialOptions={
-          job && [
-            {
-              value: job.companyDetails.id,
-              label: job.companyDetails.registeredBusinessName,
-            },
-          ]
+          job?.companyDetails
+            ? [
+                {
+                  value: job.companyDetails._id,
+                  label: job.companyDetails.registeredBusinessName,
+                },
+              ]
+            : []
         }
         control={control}
         name="companyId"
@@ -194,12 +198,14 @@ const JobPartyFields = ({
 
       <FormSearchSelect
         initialOptions={
-          job && [
-            {
-              value: job.clientDetails.id,
-              label: job.clientDetails.fullName,
-            },
-          ]
+          job?.clientDetails
+            ? [
+                {
+                  value: job.clientDetails._id,
+                  label: job.clientDetails.fullName,
+                },
+              ]
+            : []
         }
         control={control}
         name="clientId"
@@ -241,7 +247,7 @@ const JobPartyFields = ({
             job?.contractDetails
               ? [
                   {
-                    value: job.contractDetails.id,
+                    value: job.contractDetails._id,
                     label: job.contractDetails.reference,
                   },
                 ]

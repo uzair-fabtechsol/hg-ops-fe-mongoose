@@ -44,7 +44,7 @@ const getFormValues = (client: Client): ClientValues => ({
   sourceDescription: client.source.description ?? "",
   status: client.status,
   notes: client.notes ?? "",
-  companyIds: client.companyDetails.map(({ id }) => id),
+  companyIds: client.companyDetails.map(({ _id: id }) => id),
 });
 
 // The update API takes only what changed
@@ -113,7 +113,7 @@ const ClientFormDialog = ({ open, onClose, client }: ClientFormDialogProps) => {
     client ? getFormValues(client) : CLIENT_FORM_DEFAULT_VALUES,
   );
   const [initialCompanies] = useState(() =>
-    client?.companyDetails.map(({ id, registeredBusinessName }) => ({
+    client?.companyDetails.map(({ _id: id, registeredBusinessName }) => ({
       value: id,
       label: registeredBusinessName,
     })),
@@ -142,10 +142,12 @@ const ClientFormDialog = ({ open, onClose, client }: ClientFormDialogProps) => {
     { enabled: open },
   );
   const companyOptions =
-    companies.data?.data.companies.map(({ id, registeredBusinessName }) => ({
-      value: id,
-      label: registeredBusinessName,
-    })) ?? [];
+    companies.data?.data.companies.map(
+      ({ _id: id, registeredBusinessName }) => ({
+        value: id,
+        label: registeredBusinessName,
+      }),
+    ) ?? [];
 
   const { mutate: createClient, isPending: isCreating } = useCreateClient();
   const { mutate: updateClient, isPending: isUpdating } = useUpdateClient();
@@ -178,7 +180,7 @@ const ClientFormDialog = ({ open, onClose, client }: ClientFormDialogProps) => {
     }
 
     updateClient(
-      { clientId: client.id, body: update },
+      { clientId: client._id, body: update },
       { onSuccess: handleClose },
     );
   };

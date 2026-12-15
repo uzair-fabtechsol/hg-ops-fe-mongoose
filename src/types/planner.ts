@@ -4,7 +4,7 @@ import type {
   JobContract,
   JobLocation,
 } from "@/response-types/jobResponseType";
-import type { CompanyType } from "@/response-types/companyResponseTypes";
+import type { CompanyType } from "@/response-types/companyResponseType";
 import type { ReactNode } from "react";
 import type {
   Job,
@@ -141,7 +141,7 @@ export type JobActionsMenuProps = {
 // What is needed to show and fetch the chosen contract
 export type ContractRef = Pick<
   JobContract,
-  "id" | "reference" | "companyId" | "clientId"
+  "_id" | "reference" | "companyId" | "clientId"
 >;
 
 export type JobPriorityRuleFieldProps = {

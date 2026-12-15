@@ -90,7 +90,7 @@ const PriorityRuleUpsertDialog = ({
     }
 
     updatePriorityRule(
-      { priorityRuleId: priorityRule.id, body: update },
+      { priorityRuleId: priorityRule._id, body: update },
       { onSuccess: onSaved },
     );
   };

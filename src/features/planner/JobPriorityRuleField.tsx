@@ -28,7 +28,7 @@ const JobPriorityRuleField = ({
     search: ruleSearch || undefined,
   });
   const ruleOptions =
-    priorityRules.data?.data.priorityRules.map(({ id, title }) => ({
+    priorityRules.data?.data.priorityRules.map(({ _id: id, title }) => ({
       value: id,
       label: title,
     })) ?? [];
@@ -44,12 +44,14 @@ const JobPriorityRuleField = ({
   return (
     <FormSearchSelect
       initialOptions={
-        job && [
-          {
-            value: job.priorityRuleDetails.id,
-            label: job.priorityRuleDetails.title,
-          },
-        ]
+        job?.priorityRuleDetails
+          ? [
+              {
+                value: job.priorityRuleDetails._id,
+                label: job.priorityRuleDetails.title,
+              },
+            ]
+          : []
       }
       control={control}
       name="priorityRuleId"

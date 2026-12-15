@@ -23,7 +23,7 @@ const RoofingRiskAssessmentCard = ({
 }: RoofingRiskAssessmentCardProps) => {
   // VARS
   const {
-    id,
+    _id: id,
     hazardTitle,
     questionText,
     helpText,

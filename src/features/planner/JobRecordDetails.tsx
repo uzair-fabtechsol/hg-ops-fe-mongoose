@@ -60,28 +60,41 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   // NOTE: a private job has no contract, so the sections are numbered from the list
   const sections = [
     { title: "Job details", items: getJobItems(job) },
-    {
-      title: "Priority rule",
-      items: [
-        { label: "Title", value: priorityRuleDetails.title },
-        { label: "Description", value: priorityRuleDetails.description },
-        { label: "Target days", value: priorityRuleDetails.targetDays },
-      ],
-    },
-    {
-      title: "Company",
-      items: [
-        { label: "Name", value: companyDetails.registeredBusinessName },
-        ...getCompanyItems(companyDetails),
-      ],
-    },
-    {
-      title: "Client",
-      items: [
-        { label: "Name", value: clientDetails.fullName },
-        ...getClientItems(clientDetails),
-      ],
-    },
+    // NOTE: the API sends null when a linked record no longer exists, so its section is left out
+    ...(priorityRuleDetails
+      ? [
+          {
+            title: "Priority rule",
+            items: [
+              { label: "Title", value: priorityRuleDetails.title },
+              { label: "Description", value: priorityRuleDetails.description },
+              { label: "Target days", value: priorityRuleDetails.targetDays },
+            ],
+          },
+        ]
+      : []),
+    ...(companyDetails
+      ? [
+          {
+            title: "Company",
+            items: [
+              { label: "Name", value: companyDetails.registeredBusinessName },
+              ...getCompanyItems(companyDetails),
+            ],
+          },
+        ]
+      : []),
+    ...(clientDetails
+      ? [
+          {
+            title: "Client",
+            items: [
+              { label: "Name", value: clientDetails.fullName },
+              ...getClientItems(clientDetails),
+            ],
+          },
+        ]
+      : []),
     ...(contractDetails
       ? [{ title: "Contract", items: getContractItems(contractDetails) }]
       : []),

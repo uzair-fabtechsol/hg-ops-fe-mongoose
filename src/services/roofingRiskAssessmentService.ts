@@ -4,7 +4,7 @@ import type {
   CreateRoofingRiskAssessmentRequestBody,
   CreateRoofingRiskAssessmentResponse,
   DeleteRoofingRiskAssessmentResponse,
-  GetRoofingRiskAssessmentsQuery,
+  GetRoofingRiskAssessmentsQueryParams,
   GetRoofingRiskAssessmentsResponse,
   UpdateRoofingRiskAssessmentRequestBody,
   UpdateRoofingRiskAssessmentResponse,
@@ -35,7 +35,7 @@ export const createRoofingRiskAssessment = async (
 // NOTE: GET /roofing-risk-assessments. Axios leaves out the query values that are undefined.
 // FUNCTION
 export const getRoofingRiskAssessments = async (
-  query: GetRoofingRiskAssessmentsQuery,
+  query: GetRoofingRiskAssessmentsQueryParams,
 ) => {
   const response = await axiosClient.get<
     Success<GetRoofingRiskAssessmentsResponse>

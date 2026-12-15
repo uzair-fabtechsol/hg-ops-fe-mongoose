@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetContractsQuery } from "@/response-types/contractResponseType";
+import type { GetContractsQueryParams } from "@/response-types/contractResponseType";
 import {
   createContract,
   deleteContract,
@@ -31,7 +31,7 @@ export const CONTRACT_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetContracts = (
-  query: GetContractsQuery = {},
+  query: GetContractsQueryParams = {},
   { enabled = true } = {},
 ) =>
   useQuery({

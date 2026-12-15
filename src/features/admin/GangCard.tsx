@@ -25,7 +25,7 @@ import GangRoster from "./GangRoster";
 const GangCard = ({ gang }: GangCardProps) => {
   // VARS
   const {
-    id,
+    _id: id,
     gangCode,
     gangLeader,
     gangMembers,

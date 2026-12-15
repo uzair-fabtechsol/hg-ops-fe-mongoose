@@ -7,7 +7,7 @@ import type {
   UpdateUserHourlyRateRequestBody,
   UpdateUserRequestBody,
   UserAccountStatus,
-  UserHourlyRateChangeType,
+  UserHourlyRateChange,
   UserRole,
 } from "@/response-types/userResponseType";
 import type {
@@ -51,7 +51,10 @@ export const OPERATIVE_ROLES: UserRole[] = [
 export const INSPECTOR_ROLES: UserRole[] = ["scaffoldingOperative"];
 
 // The dot colour of each kind of rate change in the rate history
-export const RATE_CHANGE_TONES: Record<UserHourlyRateChangeType, StatusTone> = {
+export const RATE_CHANGE_TONES: Record<
+  UserHourlyRateChange["changeType"],
+  StatusTone
+> = {
   initial: "success",
   increased: "success",
   decreased: "danger",

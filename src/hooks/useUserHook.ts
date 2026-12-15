@@ -9,7 +9,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { GANG_KEYS } from "@/hooks/gangHooks";
 import type {
-  GetUsersQuery,
+  GetUsersQueryParams,
   UpdateUserHourlyRateResponse,
 } from "@/response-types/userResponseType";
 import {
@@ -44,7 +44,7 @@ export const USER_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetUsers = (
-  query: GetUsersQuery = {},
+  query: GetUsersQueryParams = {},
   { enabled = true } = {},
 ) =>
   useQuery({

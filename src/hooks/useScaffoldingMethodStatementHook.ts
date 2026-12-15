@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetScaffoldingMethodStatementsQuery } from "@/response-types/scaffoldingMethodStatementResponseType";
+import type { GetScaffoldingMethodStatementsQueryParams } from "@/response-types/scaffoldingMethodStatementResponseType";
 import {
   createScaffoldingMethodStatement,
   deleteScaffoldingMethodStatement,
@@ -29,7 +29,7 @@ export const SCAFFOLDING_METHOD_STATEMENT_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetScaffoldingMethodStatements = (
-  query: GetScaffoldingMethodStatementsQuery = {},
+  query: GetScaffoldingMethodStatementsQueryParams = {},
 ) =>
   useQuery({
     queryKey: [...SCAFFOLDING_METHOD_STATEMENT_KEYS.list, query],

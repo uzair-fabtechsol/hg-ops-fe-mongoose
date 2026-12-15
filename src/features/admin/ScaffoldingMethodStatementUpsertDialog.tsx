@@ -71,7 +71,7 @@ const ScaffoldingMethodStatementUpsertDialog = ({
       // NOTE: null clears the description on the server
       update(
         {
-          scaffoldingMethodStatementId: scaffoldingMethodStatement.id,
+          scaffoldingMethodStatementId: scaffoldingMethodStatement._id,
           body: { ...values, description: description || null },
         },
         { onSuccess: onSaved },

@@ -21,6 +21,8 @@ const toTimelineItem = ({
   const role = position === "lead" ? "Leader" : "Member";
   const from = fromUserDetails?.fullName ?? "Empty position";
   const to = toUserDetails?.fullName ?? "nobody";
+  // NOTE: null when the user who saved the change no longer exists
+  const savedBy = changedByUserDetails?.fullName ?? "a deleted user";
 
   const headings: Record<
     GangMemberChangeHistory["kind"],
@@ -55,7 +57,7 @@ const toTimelineItem = ({
     description: [
       reason,
       period,
-      `Saved by ${changedByUserDetails.fullName} on ${formatDate(createdAt)}`,
+      `Saved by ${savedBy} on ${formatDate(createdAt)}`,
     ]
       .filter(Boolean)
       .join(" · "),

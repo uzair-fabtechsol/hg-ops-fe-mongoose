@@ -158,7 +158,7 @@ const ScaffoldingMethodStatementsSection = () => {
           <CardGrid columns={3}>
             {scaffoldingMethodStatements.map((scaffoldingMethodStatement) => (
               <ScaffoldingMethodStatementCard
-                key={scaffoldingMethodStatement.id}
+                key={scaffoldingMethodStatement._id}
                 scaffoldingMethodStatement={scaffoldingMethodStatement}
                 onUpdate={handleOpenUpdateDialog}
                 onListChanged={handleListChanged}

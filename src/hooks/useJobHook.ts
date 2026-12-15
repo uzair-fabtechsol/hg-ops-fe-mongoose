@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetJobsQuery } from "@/response-types/jobResponseType";
+import type { GetJobsQueryParams } from "@/response-types/jobResponseType";
 import {
   assignGangToJob,
   createJob,
@@ -35,7 +35,7 @@ export const JOB_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetJobs = (
-  query: GetJobsQuery = {},
+  query: GetJobsQueryParams = {},
   {
     enabled = true,
     fetchAllPages = false,

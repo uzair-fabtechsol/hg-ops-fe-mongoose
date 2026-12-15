@@ -12,7 +12,7 @@ import type { AppDropDownMenuItem } from "@/types/ui";
 // CMP
 const InspectorActionsMenu = ({ user }: InspectorActionsMenuProps) => {
   // VARS
-  const { id, fullName } = user;
+  const { _id: id, fullName } = user;
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const { mutate: updateInspectorStatus, isPending } =
     useUpdateUserInspectorStatus();

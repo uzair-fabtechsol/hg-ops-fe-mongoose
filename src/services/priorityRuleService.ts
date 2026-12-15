@@ -5,7 +5,7 @@ import type {
   CreatePriorityRuleResponse,
   DeletePriorityRuleResponse,
   GetPriorityRuleDetailsResponse,
-  GetPriorityRulesQuery,
+  GetPriorityRulesQueryParams,
   GetPriorityRulesResponse,
   UpdatePriorityRuleRequestBody,
   UpdatePriorityRuleResponse,
@@ -30,7 +30,7 @@ export const createPriorityRule = async (
 
 // NOTE: GET /priority-rules. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getPriorityRules = async (query: GetPriorityRulesQuery) => {
+export const getPriorityRules = async (query: GetPriorityRulesQueryParams) => {
   const response = await axiosClient.get<Success<GetPriorityRulesResponse>>(
     "/priority-rules",
     { params: query },

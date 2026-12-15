@@ -24,7 +24,7 @@ const ScaffoldingRiskAssessmentCard = ({
 }: ScaffoldingRiskAssessmentCardProps) => {
   // VARS
   const {
-    id,
+    _id: id,
     activityTypes,
     hazardTitle,
     questionText,

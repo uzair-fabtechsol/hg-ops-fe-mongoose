@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetSorLinesQuery } from "@/response-types/sorLineResponseType";
+import type { GetSorLinesQueryParams } from "@/response-types/sorLineResponseType";
 import {
   createSorLine,
   deleteSorLine,
@@ -29,7 +29,7 @@ export const SOR_LINE_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetSorLines = (
-  query: GetSorLinesQuery = {},
+  query: GetSorLinesQueryParams = {},
   { enabled = true } = {},
 ) =>
   useQuery({

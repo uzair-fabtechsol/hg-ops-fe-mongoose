@@ -22,7 +22,7 @@ const VariationRuleCard = ({
   onStatusChanged,
 }: VariationRuleCardProps) => {
   // VARS
-  const { id, title, description, status } = variationRule;
+  const { _id: id, title, description, status } = variationRule;
   const isActive = status === "active";
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
   const { mutate: updateStatus, isPending: isUpdatingStatus } =

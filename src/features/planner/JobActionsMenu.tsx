@@ -12,7 +12,7 @@ import type { JobActionsMenuProps } from "@/types/planner";
 // CMP
 const JobActionsMenu = ({ job }: JobActionsMenuProps) => {
   // VARS
-  const { id, address, connectReference } = job;
+  const { _id: id, address, connectReference } = job;
   const name = connectReference ?? address;
   const navigate = useNavigate();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);

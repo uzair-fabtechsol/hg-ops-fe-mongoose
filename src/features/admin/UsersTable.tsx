@@ -20,7 +20,7 @@ import { USER_COLUMNS } from "@/constants/userColumns";
 import { useGetCompanies } from "@/hooks/useCompanyHook";
 import { useGetUsers } from "@/hooks/useUserHook";
 import { cn } from "@/lib/utils";
-import type { UserWithCompany } from "@/response-types/userResponseType";
+import type { User } from "@/response-types/userResponseType";
 import type {
   UsersTableProps,
   UserStatusFilter,
@@ -32,8 +32,8 @@ import UserActionsMenu from "./UserActionsMenu";
 
 // HELPER FUNCTIONS
 // NOTE: the table keys its rows by position, so the key here stops one user's open dialog passing to another
-const renderUserActionsMenu = (user: UserWithCompany) => (
-  <UserActionsMenu key={user.id} user={user} />
+const renderUserActionsMenu = (user: User) => (
+  <UserActionsMenu key={user._id} user={user} />
 );
 
 // The searchable, filtered and paged list of users
@@ -80,7 +80,7 @@ const UsersTable = ({
   const users = usersResponse?.data.users ?? [];
   // NOTE: taken from the latest list, so the details change as soon as the list is loaded again
   const selectedUser = renderSelectedUser
-    ? (users.find(({ id }) => id === selectedUserId) ?? users[0])
+    ? (users.find(({ _id: id }) => id === selectedUserId) ?? users[0])
     : undefined;
   const pagination = usersResponse?.data.pagination;
   const companyPagination = companies.data?.data.pagination;
@@ -89,7 +89,7 @@ const UsersTable = ({
   if (!isLoadingPage && page > lastPage) setPage(lastPage);
 
   const companyItems = (companies.data?.data.companies ?? []).map(
-    ({ id, registeredBusinessName }) => ({
+    ({ _id: id, registeredBusinessName }) => ({
       itemLabel: registeredBusinessName,
       itemValue: id,
     }),
@@ -102,7 +102,7 @@ const UsersTable = ({
     ).map(({ label, value }) => ({ itemLabel: label, itemValue: value })),
   ];
 
-  const columns: AppTableColumn<UserWithCompany>[] = [
+  const columns: AppTableColumn<User>[] = [
     ...USER_COLUMNS.filter(({ key }) => !hiddenColumns.includes(key)),
     { key: "actions", label: "Actions", align: "right", render: renderActions },
   ];
@@ -190,7 +190,7 @@ const UsersTable = ({
             <AppTable
               columns={columns}
               data={users}
-              isRowSelected={({ id }) => id === selectedUser?.id}
+              isRowSelected={({ _id: id }) => id === selectedUser?._id}
               serverPagination={{
                 page: pagination?.page ?? page,
                 pageSize: USERS_PER_PAGE,

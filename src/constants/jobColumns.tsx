@@ -40,18 +40,20 @@ export const JOB_COLUMNS: AppTableColumn<Job>[] = [
   {
     key: "companyDetails",
     label: "Company",
-    render: ({ companyDetails }) => companyDetails.registeredBusinessName,
+    render: ({ companyDetails }) =>
+      companyDetails?.registeredBusinessName ?? EMPTY_VALUE,
   },
   {
     key: "clientDetails",
     label: "Client",
-    render: ({ clientDetails }) => clientDetails.fullName,
+    render: ({ clientDetails }) => clientDetails?.fullName ?? EMPTY_VALUE,
   },
   { key: "address", label: "Address" },
   {
     key: "priorityRuleDetails",
     label: "Priority",
-    render: ({ priorityRuleDetails }) => priorityRuleDetails.title,
+    render: ({ priorityRuleDetails }) =>
+      priorityRuleDetails?.title ?? EMPTY_VALUE,
   },
   {
     key: "clientDueDate",

@@ -68,7 +68,7 @@ export const toTimelineItem = ({
         `${camelToTitleCase(field)}: ${fromValue ?? EMPTY_VALUE} to ${toValue ?? EMPTY_VALUE}`,
     ),
     reason,
-    `Saved by ${changedByUserDetails.fullName} on ${formatDate(createdAt)}`,
+    `Saved by ${changedByUserDetails?.fullName ?? "a deleted user"} on ${formatDate(createdAt)}`,
   ]
     .filter(Boolean)
     .join(" · "),

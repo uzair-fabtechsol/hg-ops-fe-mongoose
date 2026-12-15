@@ -5,7 +5,7 @@ import type {
   CreateClientResponse,
   DeleteClientResponse,
   GetClientDetailsResponse,
-  GetClientsQuery,
+  GetClientsQueryParams,
   GetClientsResponse,
   UpdateClientRequestBody,
   UpdateClientResponse,
@@ -30,7 +30,7 @@ export const createClient = async (body: CreateClientRequestBody) => {
 
 // NOTE: GET /clients. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getClients = async (query: GetClientsQuery) => {
+export const getClients = async (query: GetClientsQueryParams) => {
   const response = await axiosClient.get<Success<GetClientsResponse>>(
     "/clients",
     { params: query },

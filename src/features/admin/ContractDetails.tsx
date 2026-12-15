@@ -61,8 +61,7 @@ const ContractDetails = () => {
     );
   }
 
-  const { clientDetails, companyDetails, contractSorLineDetails, status } =
-    contract;
+  const { clientDetails, companyDetails, sorLines, status } = contract;
 
   return (
     <PageFlexCol backButton>
@@ -88,7 +87,7 @@ const ContractDetails = () => {
                   value: formatUtcDate(contract.startDate),
                 },
                 { label: "End date", value: formatUtcDate(contract.endDate) },
-                { label: "SOR lines", value: contractSorLineDetails.length },
+                { label: "SOR lines", value: sorLines.length },
                 { label: "Created", value: formatDate(contract.createdAt) },
                 {
                   label: "Last updated",
@@ -98,47 +97,51 @@ const ContractDetails = () => {
             />
           </SectionCard>
 
-          <SectionCard title="Client" icon={UserRound}>
-            <KeyValueList
-              items={[
-                { label: "Name", value: clientDetails.fullName },
-                {
-                  label: "Business name",
-                  value: clientDetails.registeredBusinessName ?? "–",
-                },
-                { label: "Email", value: clientDetails.email },
-                { label: "Phone", value: clientDetails.phone },
-                { label: "Address", value: clientDetails.fullAddress },
-              ]}
-            />
-          </SectionCard>
+          {/* NOTE: the API sends null when the linked record no longer exists */}
+          {clientDetails && (
+            <SectionCard title="Client" icon={UserRound}>
+              <KeyValueList
+                items={[
+                  { label: "Name", value: clientDetails.fullName },
+                  {
+                    label: "Business name",
+                    value: clientDetails.registeredBusinessName ?? "–",
+                  },
+                  { label: "Email", value: clientDetails.email },
+                  { label: "Phone", value: clientDetails.phone },
+                  { label: "Address", value: clientDetails.fullAddress },
+                ]}
+              />
+            </SectionCard>
+          )}
 
-          <SectionCard title="Company" icon={House}>
-            <KeyValueList
-              items={[
-                { label: "Name", value: companyDetails.registeredBusinessName },
-                {
-                  label: "Company number",
-                  value: companyDetails.companyNumber ?? "–",
-                },
-                { label: "VAT number", value: companyDetails.vatNumber ?? "–" },
-                { label: "Email", value: companyDetails.email },
-                { label: "Phone", value: companyDetails.phone ?? "–" },
-                { label: "Address", value: companyDetails.fullAddress },
-              ]}
-            />
-          </SectionCard>
+          {companyDetails && (
+            <SectionCard title="Company" icon={House}>
+              <KeyValueList
+                items={[
+                  {
+                    label: "Name",
+                    value: companyDetails.registeredBusinessName,
+                  },
+                  {
+                    label: "Company number",
+                    value: companyDetails.companyNumber ?? "–",
+                  },
+                  {
+                    label: "VAT number",
+                    value: companyDetails.vatNumber ?? "–",
+                  },
+                  { label: "Email", value: companyDetails.email },
+                  { label: "Phone", value: companyDetails.phone ?? "–" },
+                  { label: "Address", value: companyDetails.fullAddress },
+                ]}
+              />
+            </SectionCard>
+          )}
         </CardGrid>
 
-        <SectionCard
-          title={`SOR lines (${contractSorLineDetails.length})`}
-          icon={List}
-        >
-          <AppTable
-            columns={sorLineColumns}
-            data={contractSorLineDetails}
-            hasPages
-          />
+        <SectionCard title={`SOR lines (${sorLines.length})`} icon={List}>
+          <AppTable columns={sorLineColumns} data={sorLines} hasPages />
         </SectionCard>
       </div>
     </PageFlexCol>

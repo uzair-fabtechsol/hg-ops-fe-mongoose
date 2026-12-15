@@ -23,8 +23,14 @@ const ScaffoldingMethodStatementCard = ({
   onListChanged,
 }: ScaffoldingMethodStatementCardProps) => {
   // VARS
-  const { id, activityType, stepOrder, title, description, status } =
-    scaffoldingMethodStatement;
+  const {
+    _id: id,
+    activityType,
+    stepOrder,
+    title,
+    description,
+    status,
+  } = scaffoldingMethodStatement;
   const isActive = status === "active";
   const activityLabel = SCAFFOLDING_METHOD_STATEMENT_ACTIVITY_OPTIONS.find(
     (option) => option.value === activityType,

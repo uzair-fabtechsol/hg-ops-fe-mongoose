@@ -16,7 +16,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { COMPANY_TYPE_OPTIONS } from "@/constants/company";
 import { COMPANIES_PER_PAGE } from "@/constants/user";
 import { useDeleteCompany, useGetCompanies } from "@/hooks/useCompanyHook";
-import type { Company } from "@/response-types/companyResponseTypes";
+import type { Company } from "@/response-types/companyResponseType";
 
 import CompanyFormDialog from "./CompanyFormDialog";
 
@@ -48,7 +48,7 @@ const CompaniesTab = () => {
   // After a failure the dialog stays open, with the reason shown as an error message
   const handleDelete = () => {
     if (!companyToDelete) return;
-    deleteCompany(companyToDelete.id, { onSuccess: handleCloseDelete });
+    deleteCompany(companyToDelete._id, { onSuccess: handleCloseDelete });
   };
 
   const handleOpenCreateDialog = () => {
@@ -117,7 +117,7 @@ const CompaniesTab = () => {
         ) : (
           companies.map((company) => (
             <SectionCard
-              key={company.id}
+              key={company._id}
               title={company.registeredBusinessName}
               icon={Building2}
               action={

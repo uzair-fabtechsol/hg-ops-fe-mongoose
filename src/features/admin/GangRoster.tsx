@@ -108,7 +108,7 @@ const GangRoster = ({
       {members.map((member, index) =>
         renderRosterRow(
           member,
-          member.userDetails?.id ?? `${index}`,
+          member.userDetails?._id ?? `${index}`,
           false,
           showsCoverDetails,
           memberAction?.(member),

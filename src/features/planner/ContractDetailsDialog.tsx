@@ -9,7 +9,7 @@ import RecordDialog from "./RecordDialog";
 // NOTE: a roofing planner can only list contracts, so the list is narrowed to the chosen one
 // CMP
 const ContractDetailsDialog = ({
-  contract: { id, reference, companyId, clientId },
+  contract: { _id: id, reference, companyId, clientId },
   onClose,
 }: ContractDetailsDialogProps) => {
   // VARS
@@ -20,7 +20,7 @@ const ContractDetailsDialog = ({
     // The most the API allows, as the search also matches descriptions
     limit: 100,
   });
-  const record = data?.data.contracts.find((item) => item.id === id);
+  const record = data?.data.contracts.find((item) => item._id === id);
 
   // FUNCTIONS
 

@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetPriorityRulesQuery } from "@/response-types/priorityRuleResponseType";
+import type { GetPriorityRulesQueryParams } from "@/response-types/priorityRuleResponseType";
 import {
   createPriorityRule,
   deletePriorityRule,
@@ -30,7 +30,7 @@ export const PRIORITY_RULE_KEYS = {
 
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
-export const useGetPriorityRules = (query: GetPriorityRulesQuery = {}) =>
+export const useGetPriorityRules = (query: GetPriorityRulesQueryParams = {}) =>
   useQuery({
     queryKey: [...PRIORITY_RULE_KEYS.list, query],
     queryFn: () => getPriorityRules(query),

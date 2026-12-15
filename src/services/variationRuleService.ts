@@ -4,7 +4,7 @@ import type {
   CreateVariationRuleRequestBody,
   CreateVariationRuleResponse,
   DeleteVariationRuleResponse,
-  GetVariationRulesQuery,
+  GetVariationRulesQueryParams,
   GetVariationRulesResponse,
   UpdateVariationRuleRequestBody,
   UpdateVariationRuleResponse,
@@ -42,7 +42,9 @@ export const createVariationRule = async (
 
 // NOTE: GET /variation-rules. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getVariationRules = async (query: GetVariationRulesQuery) => {
+export const getVariationRules = async (
+  query: GetVariationRulesQueryParams,
+) => {
   const response = await axiosClient.get<Success<GetVariationRulesResponse>>(
     "/variation-rules",
     { params: query },

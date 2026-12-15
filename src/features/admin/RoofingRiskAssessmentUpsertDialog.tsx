@@ -66,7 +66,7 @@ const RoofingRiskAssessmentUpsertDialog = ({
       // NOTE: null clears the help text on the server
       update(
         {
-          roofingRiskAssessmentId: roofingRiskAssessment.id,
+          roofingRiskAssessmentId: roofingRiskAssessment._id,
           body: { ...values, helpText: helpText || null },
         },
         { onSuccess: onSaved },

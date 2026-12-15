@@ -5,11 +5,10 @@ import type {
   CreateGangResponse,
   DeleteGangResponse,
   GetGangDetailsResponse,
-  GetGangsQuery,
+  GetGangsQueryParams,
   GetGangsResponse,
-  UpdateGangLeaderCoverRequestBody,
+  UpdateGangCoverRequestBody,
   UpdateGangLeaderCoverResponse,
-  UpdateGangMemberCoverRequestBody,
   UpdateGangMemberCoverResponse,
   UpdateGangRequestBody,
   UpdateGangResponse,
@@ -38,7 +37,7 @@ export const createGang = async (body: CreateGangRequestBody) => {
 
 // NOTE: GET /gangs. Axios leaves out the query values that are undefined.
 // FUNCTION
-export const getGangs = async (query: GetGangsQuery) => {
+export const getGangs = async (query: GetGangsQueryParams) => {
   const response = await axiosClient.get<Success<GetGangsResponse>>("/gangs", {
     params: query,
   });
@@ -74,7 +73,7 @@ export const updateGangLeaderCover = async ({
   body,
 }: {
   gangId: string;
-  body: UpdateGangLeaderCoverRequestBody;
+  body: UpdateGangCoverRequestBody;
 }) => {
   const response = await axiosClient.patch<
     Success<UpdateGangLeaderCoverResponse>
@@ -92,7 +91,7 @@ export const updateGangMemberCover = async ({
 }: {
   gangId: string;
   memberId: string;
-  body: UpdateGangMemberCoverRequestBody;
+  body: UpdateGangCoverRequestBody;
 }) => {
   const response = await axiosClient.patch<
     Success<UpdateGangMemberCoverResponse>

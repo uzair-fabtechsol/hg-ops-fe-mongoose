@@ -4,7 +4,7 @@ import { Clock } from "lucide-react";
 import SectionCard from "@/components/common/SectionCard";
 import Timeline from "@/components/common/Timeline";
 import { RATE_CHANGE_TONES } from "@/constants/user";
-import type { UserHourlyRateHistory } from "@/response-types/userResponseType";
+import type { UserHourlyRateChange } from "@/response-types/userResponseType";
 import type { RateHistoryCardProps } from "@/types/admin";
 import type { TimelineItem } from "@/types/ui";
 import { getUtcToday } from "@/utils/date";
@@ -27,7 +27,7 @@ const toTimelineItem = ({
   changedAt,
   effectiveDate,
   reason,
-}: UserHourlyRateHistory): TimelineItem => {
+}: UserHourlyRateChange): TimelineItem => {
   // The day the rate applies from has not come yet
   const isScheduled = effectiveDate.slice(0, 10) > getUtcToday();
   const change =

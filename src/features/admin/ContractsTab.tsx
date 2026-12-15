@@ -23,6 +23,7 @@ import {
   ALL_FILTER,
   COMPANIES_PER_PAGE,
 } from "@/constants/user";
+import { EMPTY_VALUE } from "@/constants/ui";
 import ContractActionsMenu from "@/features/admin/ContractActionsMenu";
 import ContractDialog from "@/features/admin/ContractDialog";
 import { useGetClients } from "@/hooks/clientHooks";
@@ -51,7 +52,7 @@ const ContractsTab = () => {
     search: clientSearch || undefined,
   });
   const clientItems = (clients.data?.data.clients ?? []).map(
-    ({ id, fullName }) => ({ itemLabel: fullName, itemValue: id }),
+    ({ _id: id, fullName }) => ({ itemLabel: fullName, itemValue: id }),
   );
 
   const [companySearch, setCompanySearch] = useState("");
@@ -62,7 +63,7 @@ const ContractsTab = () => {
     search: companySearch || undefined,
   });
   const companyItems = (companies.data?.data.companies ?? []).map(
-    ({ id, registeredBusinessName }) => ({
+    ({ _id: id, registeredBusinessName }) => ({
       itemLabel: registeredBusinessName,
       itemValue: id,
     }),
@@ -132,12 +133,13 @@ const ContractsTab = () => {
     {
       key: "clientDetails",
       label: "Client",
-      render: ({ clientDetails }) => clientDetails.fullName,
+      render: ({ clientDetails }) => clientDetails?.fullName ?? EMPTY_VALUE,
     },
     {
       key: "companyDetails",
       label: "Company",
-      render: ({ companyDetails }) => companyDetails.registeredBusinessName,
+      render: ({ companyDetails }) =>
+        companyDetails?.registeredBusinessName ?? EMPTY_VALUE,
     },
     {
       key: "term",
@@ -146,9 +148,9 @@ const ContractsTab = () => {
         `${formatUtcDate(startDate)} – ${formatUtcDate(endDate)}`,
     },
     {
-      key: "contractSorLineDetails",
+      key: "sorLines",
       label: "SOR lines",
-      render: ({ contractSorLineDetails }) => contractSorLineDetails.length,
+      render: ({ sorLines }) => sorLines.length,
     },
     {
       key: "status",
@@ -166,7 +168,7 @@ const ContractsTab = () => {
       align: "right",
       // NOTE: the table keys its rows by position, so the key here stops one contract's open dialog passing to another
       render: (contract) => (
-        <ContractActionsMenu key={contract.id} contract={contract} />
+        <ContractActionsMenu key={contract._id} contract={contract} />
       ),
     },
   ];

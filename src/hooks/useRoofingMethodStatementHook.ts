@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetRoofingMethodStatementsQuery } from "@/response-types/roofingMethodStatementResponseType";
+import type { GetRoofingMethodStatementsQueryParams } from "@/response-types/roofingMethodStatementResponseType";
 import {
   createRoofingMethodStatement,
   deleteRoofingMethodStatement,
@@ -29,7 +29,7 @@ export const ROOFING_METHOD_STATEMENT_KEYS = {
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetRoofingMethodStatements = (
-  query: GetRoofingMethodStatementsQuery = {},
+  query: GetRoofingMethodStatementsQueryParams = {},
 ) =>
   useQuery({
     queryKey: [...ROOFING_METHOD_STATEMENT_KEYS.list, query],
