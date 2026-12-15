@@ -1,0 +1,314 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* NOTE: index.html keeps the dark class on <html> all the time, so plain dark: classes would also apply in light mode. This variant turns them off inside .theme-light. :where() adds no specificity, so dark mode behaves exactly as before. */
+@custom-variant dark (&:is(.dark *):not(:where(.theme-light, .theme-light *)));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+  --color-primary: var(--primary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-brand-surface-from: var(--brand-surface-from);
+  --color-brand-surface-to: var(--brand-surface-to);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* NOTE: the dark palette is also available as the theme-dark class, so one area (the sidebar) can stay dark while the page is in light mode */
+:root,
+.theme-dark {
+  color-scheme: dark;
+
+  /* Surfaces and text (prototype dark mode) */
+  --background: #121212;
+  --foreground: #f1f0f0;
+  --card: #1d1d1f;
+  --card-foreground: #f1f0f0;
+  --popover: #1d1d1f;
+  --popover-foreground: #f1f0f0;
+
+  /* Brand colour */
+  --primary: #c52630;
+  --primary-foreground: #ffffff;
+  --primary-dark: #a72029;
+  --primary-light: #e25f67;
+
+  --secondary: #313135;
+  --secondary-foreground: #f1f0f0;
+  --muted: #313135;
+  --muted-foreground: #acacb1;
+  --accent: #313135;
+  --accent-foreground: #f1f0f0;
+  --border: #323236;
+  --input: #323236;
+  --ring: var(--primary);
+
+  /* Status colours */
+  --destructive: #d0342c;
+  --danger-soft: #3a1816;
+  --success: #4fc3a1;
+  --success-soft: #12332a;
+  --warning: #e0a94a;
+  --warning-soft: #33280f;
+  --info: #6ea8e0;
+  --info-soft: #1b2433;
+
+  /* Dark brand surface used by the sidebar and the sign-in brand panel */
+  --brand-surface-from: #3d3d43;
+  --brand-surface-to: #1c1c1e;
+
+  --chart-1: var(--primary);
+  --chart-2: var(--success);
+  --chart-3: var(--warning);
+  --chart-4: #7b8087;
+  --chart-5: #aca3a3;
+
+  --radius: 1rem;
+
+  --sidebar: #1c1c1e;
+  --sidebar-foreground: #e8e6e6;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #313135;
+  --sidebar-accent-foreground: #f1f0f0;
+  --sidebar-border: #323236;
+  --sidebar-ring: var(--primary);
+}
+
+/* Scaffolding theme — purple brand, applied by adding the theme-scaf class to the layout wrapper */
+/* NOTE: the second selector keeps a theme-dark area (the sidebar) purple inside this wrapper */
+.theme-scaf,
+.theme-scaf .theme-dark {
+  color-scheme: dark;
+
+  --background: #120e1b;
+  --foreground: #efeaf7;
+  --card: #1b1626;
+  --card-foreground: #efeaf7;
+  --popover: #1b1626;
+  --popover-foreground: #efeaf7;
+
+  --primary: #9370cf;
+  --primary-foreground: #ffffff;
+  --primary-dark: #3b2858;
+  --primary-light: #9370cf;
+
+  --secondary: #2d2642;
+  --secondary-foreground: #efeaf7;
+  --muted: #2d2642;
+  --muted-foreground: #a8a0bd;
+  --accent: #2d2642;
+  --accent-foreground: #efeaf7;
+  --border: #2d2642;
+  --input: #2d2642;
+  --ring: var(--primary);
+
+  --destructive: #d0342c;
+  --danger-soft: #3a1816;
+  --success: #4fc3a1;
+  --success-soft: #12332a;
+  --warning: #e0a94a;
+  --warning-soft: #33280f;
+  --info: #6ea8e0;
+  --info-soft: #1b2433;
+
+  --brand-surface-from: #3b2858;
+  --brand-surface-to: #1b1228;
+
+  --chart-1: var(--primary);
+
+  --sidebar: #1b1228;
+  --sidebar-foreground: #e4ddf1;
+  --sidebar-primary: #6b489d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2d2642;
+  --sidebar-accent-foreground: #efeaf7;
+  --sidebar-border: #2d2642;
+  --sidebar-ring: var(--primary);
+}
+
+/* Light theme, applied to one screen by adding the theme-light class (for example the wallboard) */
+/* NOTE: the second selector makes light mode also win inside the scaffolding wrapper, which sets its own dark purple surfaces */
+.theme-light,
+.theme-light .theme-scaf {
+  color-scheme: light;
+
+  /* NOTE: every value is the shadcn default light palette, except the brand colours (--primary, --primary-dark, --primary-light) and the status colours, which shadcn does not have. The sidebar and the brand surface are left out on purpose: the sidebar always keeps the dark palette (theme-dark class). */
+  --background: oklch(97% 0.001 106.424);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+
+  --primary-foreground: oklch(0.985 0 0);
+
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(88.224% 0.0001 271.152);
+  --ring: var(--primary);
+
+  --destructive: oklch(0.577 0.245 27.325);
+  --danger-soft: #fdecea;
+  --success: #1b8a5a;
+  --success-soft: #e1f2ea;
+  --warning: #b7791f;
+  --warning-soft: #fbf1d9;
+  --info: #2b5f80;
+  --info-soft: #e6eef5;
+
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+}
+
+/* NOTE: the brand colours (--primary, --primary-dark, --primary-light) are not part of the shared light palette above. The red theme uses the same ones in both modes, the scaffolding theme sets its own light ones below. */
+.theme-light .theme-scaf {
+  --primary: #6b489d;
+  --primary-light: #6b489d;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Selected text uses the theme colour instead of the browser's own */
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* Thin scrollbars everywhere: 8px wide (vertical) and 8px high (horizontal) */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--muted);
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Arrow buttons at both ends of every scrollbar, drawn as small white triangles that point inward */
+  *::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 8px;
+    height: 8px;
+    background-color: var(--muted);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 8px 8px;
+  }
+  *::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6 1 2h6z' fill='white'/%3E%3C/svg%3E");
+  }
+  *::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 2 7 6H1z' fill='white'/%3E%3C/svg%3E");
+  }
+  *::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M6 4 2 1v6z' fill='white'/%3E%3C/svg%3E");
+  }
+  *::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 4 6 1v6z' fill='white'/%3E%3C/svg%3E");
+  }
+
+  /* Light theme: the arrows use the shadcn muted-foreground grey (#737373), because white would disappear on the light track. The sidebar (theme-dark) keeps the white arrows. */
+  :is(.theme-light, .theme-light *):not(
+      .theme-dark,
+      .theme-dark *
+    )::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6 1 2h6z' fill='%23737373'/%3E%3C/svg%3E");
+  }
+  :is(.theme-light, .theme-light *):not(
+      .theme-dark,
+      .theme-dark *
+    )::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 2 7 6H1z' fill='%23737373'/%3E%3C/svg%3E");
+  }
+  :is(.theme-light, .theme-light *):not(
+      .theme-dark,
+      .theme-dark *
+    )::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M6 4 2 1v6z' fill='%23737373'/%3E%3C/svg%3E");
+  }
+  :is(.theme-light, .theme-light *):not(
+      .theme-dark,
+      .theme-dark *
+    )::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 4 6 1v6z' fill='%23737373'/%3E%3C/svg%3E");
+  }
+
+  /* NOTE: Firefox has no pixel sizes for scrollbars, so it gets the thin style. */
+  /* scrollbar-color is only used there, because Chrome would ignore the rules above. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) var(--muted);
+    }
+  }
+}

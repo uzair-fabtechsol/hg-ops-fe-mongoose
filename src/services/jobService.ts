@@ -1,0 +1,104 @@
+// IMPORTS
+import { axiosClient } from "@/lib/axios";
+import type {
+  AssignGangToJobRequestBody,
+  AssignGangToJobResponse,
+  CreateJobRequestBody,
+  CreateJobResponse,
+  DeleteJobResponse,
+  GetJobDetailsResponse,
+  GetJobStatsResponse,
+  GetJobsQuery,
+  GetJobsResponse,
+  UpdateJobRequestBody,
+  UpdateJobResponse,
+} from "@/response-types/jobResponseType";
+
+// TYPES
+// Axios throws on an error status, so a request that returns always has the success shape
+type Success<Response> = Extract<Response, { status: "success" }>;
+
+// NOTE: POST /jobs
+// FUNCTION
+export const createJob = async (body: CreateJobRequestBody) => {
+  const response = await axiosClient.post<Success<CreateJobResponse>>(
+    "/jobs",
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: GET /jobs. Axios leaves out the query values that are undefined.
+// FUNCTION
+export const getJobs = async (query: GetJobsQuery) => {
+  const response = await axiosClient.get<Success<GetJobsResponse>>("/jobs", {
+    params: query,
+  });
+
+  return response.data;
+};
+
+// NOTE: GET /jobs/:id
+// FUNCTION
+export const getJobDetails = async (jobId: string) => {
+  const response = await axiosClient.get<Success<GetJobDetailsResponse>>(
+    `/jobs/${jobId}`,
+  );
+
+  return response.data;
+};
+
+// NOTE: POST /jobs/:id/assignments
+// FUNCTION
+export const assignGangToJob = async ({
+  jobId,
+  body,
+}: {
+  jobId: string;
+  body: AssignGangToJobRequestBody;
+}) => {
+  const response = await axiosClient.post<Success<AssignGangToJobResponse>>(
+    `/jobs/${jobId}/assignments`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: PATCH /jobs/:id. The body needs at least one field.
+// FUNCTION
+export const updateJob = async ({
+  jobId,
+  body,
+}: {
+  jobId: string;
+  body: UpdateJobRequestBody;
+}) => {
+  const response = await axiosClient.patch<Success<UpdateJobResponse>>(
+    `/jobs/${jobId}`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: DELETE /jobs/:id
+// FUNCTION
+export const deleteJob = async (jobId: string) => {
+  const response = await axiosClient.delete<Success<DeleteJobResponse>>(
+    `/jobs/${jobId}`,
+  );
+
+  return response.data;
+};
+
+// NOTE: GET /jobs/stats/overview
+// FUNCTION
+export const getJobStats = async () => {
+  const response = await axiosClient.get<Success<GetJobStatsResponse>>(
+    "/jobs/stats/overview",
+  );
+
+  return response.data;
+};

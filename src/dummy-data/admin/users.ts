@@ -1,0 +1,68 @@
+import type { UserRow } from "@/types/admin";
+
+export const USERS: UserRow[] = [
+  {
+    name: "A. Director",
+    email: "director@houstongroup.example",
+    role: "director",
+    company: "Both",
+    isActive: true,
+    lastSignIn: "20 Oct, 08:02",
+  },
+  {
+    name: "B. Director",
+    email: "b.director@houstongroup.example",
+    role: "director",
+    company: "Both",
+    isActive: true,
+    lastSignIn: "19 Oct, 17:40",
+  },
+  {
+    name: "Roofing Planner",
+    email: "planner@houstongroup.example",
+    role: "roofingPlanner",
+    company: "Houston Group Roofing",
+    isActive: true,
+    lastSignIn: "20 Oct, 07:55",
+  },
+  {
+    name: "Scaff-Ops Controller",
+    email: "controller@hgscaffolding.example",
+    role: "scaffOpsController",
+    company: "HG Scaffolding Ltd",
+    isActive: true,
+    lastSignIn: "20 Oct, 08:10",
+  },
+  {
+    name: "Accounts",
+    email: "accounts@houstongroup.example",
+    role: "accounts",
+    company: "Both",
+    isActive: true,
+    lastSignIn: "20 Oct, 09:01",
+  },
+  {
+    name: "M. Evans",
+    email: "m.evans@houstongroup.example",
+    role: "roofingOperative",
+    company: "Houston Group Roofing",
+    isActive: true,
+    lastSignIn: "20 Oct, 07:31",
+  },
+  {
+    name: "A. Walker",
+    email: "a.walker@hgscaffolding.example",
+    role: "scaffoldingOperative",
+    company: "HG Scaffolding Ltd",
+    isActive: true,
+    lastSignIn: "20 Oct, 07:45",
+  },
+  {
+    name: "D. Marsh",
+    email: "d.marsh@houstongroup.example",
+    role: "roofingOperative",
+    company: "Houston Group Roofing",
+    isActive: false,
+    lastSignIn: "30 Sep, 16:20",
+  },
+];

@@ -1,0 +1,499 @@
+import type { Control, FieldErrors, UseFormSetValue } from "react-hook-form";
+import type {
+  CreateJobRequestBody,
+  JobContract,
+  JobLocation,
+} from "@/response-types/jobResponseType";
+import type { CompanyType } from "@/response-types/companyResponseTypes";
+import type { ReactNode } from "react";
+import type {
+  Job,
+  JobSource,
+  JobStatus,
+  JobType,
+} from "@/response-types/jobResponseType";
+import type {
+  MetricItem,
+  StatusBadgeItem,
+  StatusTone,
+  TimelineItem,
+} from "@/types/ui";
+
+export type PlanningRange = "week" | "day" | "month";
+
+export type PlanningGroupBy = "gang" | "person";
+
+export type PlanningPriority = "24h" | "cmp" | "d7" | "d28" | "prv";
+
+export type PriorityFilter = "all" | PlanningPriority;
+
+export type JobMapFilter = "all" | JobStatus;
+
+export type UnallocatedJob = {
+  id: number;
+  ref: string;
+  address: string;
+  priority: PlanningPriority;
+  estimatedHours: number;
+  // Days from today to the deadline, negative when overdue
+  deadlineDays: number;
+  deadlineLabel: string;
+  deadlineTone: StatusTone;
+};
+
+export type BoardGang = {
+  name: string;
+  leader: string;
+  operative: string;
+};
+
+export type BoardJobState =
+  "scheduled" | "live" | "done" | "overdue" | "blocked";
+
+export type BoardJobStatus = "scheduled" | "live" | "done";
+
+export type BoardJob = {
+  id: number;
+  // Index in the gang list
+  gang: number;
+  // 0 for Monday to 4 for Friday
+  day: number;
+  time: string;
+  ref: string;
+  address: string;
+  priority: PlanningPriority;
+  hours: number;
+  // Where the job is in its life: scheduled, live or done
+  status: BoardJobStatus;
+  // What the card shows, which also covers overdue and blocked jobs
+  state: BoardJobState;
+  // Only set when the deadline is close and the job is not done
+  deadlineLabel?: string;
+  deadlineTone?: StatusTone;
+};
+
+export type ReviewQueueItem = {
+  label: string;
+  count: number;
+  description: string;
+  to: string;
+};
+
+// Form values match their controls, including the initially empty map location.
+export type JobValues = {
+  jobType: JobType;
+  connectReference: string;
+  companyId: string;
+  clientId: string;
+  contractId: string;
+  address: string;
+  location: JobLocation | null;
+  priorityRuleId: string;
+  // YYYY-MM-DD, as a date input holds it
+  clientDueDate: string;
+  plannedDueDate: string;
+  // In pounds
+  fixedPrice: string;
+  // Why the priority or a due date changed. Only an edit asks for it.
+  reason: string;
+};
+
+// The details of one record, as its dialog shows them
+export type RecordDetails = {
+  title: string;
+  sections: { heading: string; items: MetricItem[] }[];
+};
+
+export type RecordDialogProps = {
+  // Names the kind of record, for example "Company"
+  label: string;
+  // Undefined while it loads, or when it could not be loaded
+  record?: RecordDetails;
+  isLoading: boolean;
+  onClose: () => void;
+};
+
+export type RecordDetailsDialogProps = {
+  recordId: string;
+  onClose: () => void;
+};
+
+export type ContractDetailsDialogProps = {
+  contract: ContractRef;
+  onClose: () => void;
+};
+
+// Shows a record's details in place of the current content. Without a view, it goes back.
+export type ShowRecordView = (view?: () => ReactNode) => void;
+
+export type RecordDetailsButtonProps = {
+  // Names the kind of record, for example "company"
+  label: string;
+  // True while no record is chosen
+  isDisabled: boolean;
+  renderDialog: (onClose: () => void) => ReactNode;
+};
+
+export type JobActionsMenuProps = {
+  job: Job;
+};
+
+// What is needed to show and fetch the chosen contract
+export type ContractRef = Pick<
+  JobContract,
+  "id" | "reference" | "companyId" | "clientId"
+>;
+
+export type JobPriorityRuleFieldProps = {
+  control: Control<JobValues, unknown, CreateJobRequestBody>;
+  errors: FieldErrors<JobValues>;
+  // The job being edited
+  job?: Job;
+};
+
+export type JobPartyFieldsProps = JobPriorityRuleFieldProps & {
+  setValue: UseFormSetValue<JobValues>;
+  isConnect: boolean;
+  companyType?: CompanyType;
+};
+
+export type JobEditDialogProps = {
+  job: Job;
+  onClose: () => void;
+};
+
+export type JobRecordDetailsProps = {
+  jobId: string;
+};
+
+export type JobAssignGangDialogProps = {
+  job: Job;
+  open: boolean;
+  onClose: () => void;
+};
+
+export type JobFormProps = {
+  source: JobSource;
+  onBack: () => void;
+};
+
+export type SheetStatus = "pending" | "issue" | "locked";
+
+export type Timesheet = {
+  name: string;
+  role: "Leader" | "Operative";
+  gang: string;
+  paidHours: number;
+  // Pay per hour, or null when no rate is on file
+  rate: number | null;
+  status: SheetStatus;
+  // What needs attention, shown instead of the status label
+  issue?: string;
+};
+
+// DIVIDER Job detail ------------------------------------------
+
+export type JobKind = "connect" | "private";
+
+export type JobVisitRow = {
+  // Visit number inside the job, used in the visit page path
+  number: number;
+  date: string;
+  gang: string;
+  time: string;
+  outcome: StatusBadgeItem;
+  status: StatusBadgeItem;
+};
+
+export type JobSorLine = {
+  code: string;
+  description: string;
+  quantity: number;
+  rate: number;
+};
+
+export type JobAsset = {
+  asset: string;
+  size: string;
+  condition: string;
+  workDone: string;
+  sor: string;
+  photos: number;
+};
+
+export type JobVariationRow = {
+  ref: string;
+  title: string;
+  value: string;
+  source: string;
+  status: StatusBadgeItem;
+};
+
+export type JobScaffoldRow = {
+  ref: string;
+  site: string;
+  detail: string;
+  status: StatusBadgeItem;
+};
+
+export type JobDocument = {
+  name: string;
+  detail: string;
+  size: string;
+};
+
+export type OperativeEvent = {
+  when: string;
+  who: string;
+  action: string;
+  detail: string;
+  source: "Tablet" | "Office";
+};
+
+export type OperativePerson = {
+  name: string;
+  role: string;
+  time: string;
+  visits: string;
+};
+
+export type JobCost = {
+  value: number;
+  cost: number;
+  rows: MetricItem[];
+};
+
+export type ConnectChecklistItem = {
+  title: string;
+  detail: string;
+};
+
+export type JobLocationDetailsProps = {
+  location: JobLocation;
+};
+
+export type JobDetailData = {
+  ref: string;
+  kind: JobKind;
+  address: string;
+  location: JobLocation;
+  client: string;
+  contract: string;
+  priority: string;
+  // Deadline for a Connect job, target date for a private job
+  deadline: string;
+  created: string;
+  gang: string;
+  accessNotes: string;
+  description: string;
+  value: number;
+  // Connect status, only for a Connect job
+  connectStatus?: string;
+  hgStatus: StatusBadgeItem;
+  reviewStatus: StatusBadgeItem;
+  // 0 unallocated, 1 scheduled, 2 live, 3 done
+  stage: 0 | 1 | 2 | 3;
+  contacts: MetricItem[];
+  history: TimelineItem[];
+  visits: JobVisitRow[];
+  sorLines: JobSorLine[];
+  assets: JobAsset[];
+  variations: JobVariationRow[];
+  scaffold: JobScaffoldRow[];
+  documents: JobDocument[];
+  photoCount: number;
+  cost: JobCost;
+  operativeEvents: OperativeEvent[];
+  people: OperativePerson[];
+  // Things to update by hand in Connect, only for a Connect job
+  connectChecklist: ConnectChecklistItem[];
+  connectReference: MetricItem[];
+};
+
+// DIVIDER Visit detail ------------------------------------------
+
+export type VisitPhoto = {
+  caption: string;
+  taken: string;
+};
+
+export type VisitSorLine = {
+  code: string;
+  item: string;
+  planned: number;
+  done: number;
+};
+
+export type VisitMaterial = {
+  material: string;
+  quantity: number;
+  source: string;
+};
+
+export type VisitDetailData = {
+  jobRef: string;
+  number: number;
+  address: string;
+  crew: string;
+  window: string;
+  outcome: StatusBadgeItem;
+  // Total time on site, for example 7h 37m
+  timeOnSite: string;
+  photos: VisitPhoto[];
+  sorLines: VisitSorLine[];
+  materials: VisitMaterial[];
+  time: MetricItem[];
+  audit: TimelineItem[];
+};
+
+// DIVIDER Scaffold request ------------------------------------------
+
+export type ScaffoldStage =
+  "planner" | "client" | "approved" | "erecting" | "ready" | "declined";
+
+export type ScaffoldRequestValues = {
+  job: string;
+  location: string;
+  height: string;
+  width: string;
+  depth: string;
+  neededBy: string;
+  requirements: string[];
+  notes: string;
+  // Names of the attached photos
+  photos: string[];
+};
+
+export type ScaffoldRequestDetail = {
+  ref: string;
+  job: string;
+  client: string;
+  address: string;
+  raisedBy: string;
+  location: string;
+  height: string;
+  width: string;
+  depth?: string;
+  neededBy: string;
+  requirements: string[];
+  notes: string;
+  photos: number;
+  status: ScaffoldStage;
+  history: TimelineItem[];
+};
+
+// DIVIDER Timesheets and invoices ------------------------------------------
+
+export type TimesheetCorrection = {
+  who: string;
+  job: string;
+  from: number;
+  to: number;
+  reason: string;
+  time: string;
+};
+
+export type SupplierInvoiceValues = {
+  supplier: string;
+  invoiceNo: string;
+  invoiceDate: string;
+  dueDate: string;
+  net: string;
+  vat: string;
+  notes: string;
+};
+
+export type AllocationLine = {
+  id: number;
+  job: string;
+  description: string;
+  amount: string;
+};
+
+export type CreditLine = {
+  job: string;
+  address: string;
+  original: number;
+  credit: string;
+};
+
+export type StockCheckLine = {
+  item: string;
+  system: number;
+  counted: string;
+};
+
+export type VanCheckStatus = "counting" | "not-started" | "reconciled";
+
+export type TimesheetDay = {
+  label: string;
+  job: string;
+  siteIn: string;
+  siteOut: string;
+  // Hours between site in and site out
+  elapsed: number;
+  // Unpaid lunch taken off the day
+  lunch: number;
+  paid: number;
+  // Hours of an invoiced job are locked, so they cannot be corrected
+  invoiced: boolean;
+};
+
+// DIVIDER Supplier invoices ------------------------------------------
+
+export type InvoiceState = "allocated" | "needs-allocation" | "not-entered";
+
+export type SupplierInvoice = {
+  supplier: string;
+  invoiceNo: string;
+  date: string;
+  net: number;
+  state: InvoiceState;
+  // Who entered it and when, empty until it is entered
+  enteredBy: string;
+};
+
+// What an allocated invoice charged to one job
+export type InvoiceJobCharge = {
+  job: string;
+  address: string;
+  amount: number;
+};
+
+export type StockCheckVan = {
+  van: string;
+  lead: string;
+  status: VanCheckStatus;
+};
+
+export type FollowUpVisitValues = {
+  reason: string;
+  gang: string;
+  note: string;
+};
+
+export type ScaffoldApprovalValues = { source: string; approvedBy: string };
+
+export type VisitCorrectionValues = {
+  field: string;
+  value: string;
+  reason: string;
+};
+
+export type CompletionFixValues = {
+  // Position of the check in the list of checks
+  check: string;
+  value: string;
+  reason: string;
+};
+
+export type PairingValues = {
+  gang: string;
+  whoIsOff: string;
+  coverFrom: string;
+  dates: string;
+  reason: string;
+};
+
+// The waiting-for-a-gang tab shows the list, or one of the job screens in its place
+export type JobsView = "list" | "connect" | "private";

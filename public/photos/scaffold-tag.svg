@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2d6"/><stop offset="1" stop-color="#dcebf2"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<pattern id="sl" width="44" height="30" patternUnits="userSpaceOnUse"><rect width="44" height="30" fill="#3d464e"/>
+<rect x="1" y="1" width="41" height="13" rx="2" fill="#5a6772"/><rect x="-21" y="16" width="41" height="13" rx="2" fill="#53606b"/><rect x="23" y="16" width="41" height="13" rx="2" fill="#5f6c77"/>
+<rect x="1" y="1" width="41" height="4" rx="2" fill="#fff" opacity=".07"/><rect x="23" y="16" width="41" height="4" rx="2" fill="#fff" opacity=".07"/></pattern>
+<pattern id="br" width="60" height="22" patternUnits="userSpaceOnUse"><rect width="60" height="22" fill="#6e3f2f"/>
+<rect x="1" y="1" width="27" height="9" fill="#a1553d"/><rect x="31" y="1" width="27" height="9" fill="#93482f"/><rect x="-14" y="12" width="27" height="9" fill="#9b4f37"/><rect x="16" y="12" width="27" height="9" fill="#a85c42"/><rect x="46" y="12" width="27" height="9" fill="#92472f"/></pattern>
+<pattern id="wd" width="800" height="40" patternUnits="userSpaceOnUse"><rect width="800" height="40" fill="#a9824f"/><path d="M0 20h800" stroke="#8d6a3c" stroke-width="2"/></pattern>
+</defs><rect width="800" height="600" fill="url(#br)"/><rect width="800" height="600" fill="#000" opacity=".2"/><line x1="130" y1="0" x2="130" y2="600" stroke="#4d565c" stroke-width="64" stroke-linecap="round"/><line x1="130" y1="0" x2="130" y2="600" stroke="#aab4ba" stroke-width="60" stroke-linecap="round"/><line x1="127" y1="0" x2="127" y2="600" stroke="#e8edf0" stroke-width="3" stroke-linecap="round"/>
+<path d="M130 120 C200 120 220 150 260 160" stroke="#333" stroke-width="4" fill="none"/>
+<g transform="rotate(-4 470 320)"><rect x="260" y="120" width="420" height="400" rx="16" fill="#f4f6ef" stroke="#2f3a2f" stroke-width="6"/><rect x="260" y="120" width="420" height="120" rx="16" fill="#1d8a4a"/><rect x="260" y="200" width="420" height="40" fill="#1d8a4a"/>
+<text x="470" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="52" fill="#fff">SCAFFOLD</text>
+<text x="470" y="296" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="40" fill="#1d8a4a">SAFE TO USE</text>
+<g font-family="Arial,sans-serif" font-size="24" fill="#2f3a2f"><text x="290" y="350">Ref: SC-0387</text><text x="290" y="392">Inspected: 20 Oct 2026</text><text x="290" y="434">Next due: 27 Oct 2026</text><text x="290" y="476">Inspector: A. Walker</text></g></g><rect width="800" height="600" fill="url(#sun)"/></svg>
