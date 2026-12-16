@@ -51,8 +51,8 @@ const JobAssignGangDialog = ({
       size="lg"
       footer={
         selectedGangId && (
-          <AppButton size="sm" onClick={handleAssign} disabled={isAssigning}>
-            {isAssigning ? "Assigning..." : "Assign to job"}
+          <AppButton onClick={handleAssign} loading={isAssigning}>
+            Assign to job
           </AppButton>
         )
       }

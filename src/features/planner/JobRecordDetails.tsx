@@ -123,7 +123,7 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
               tone={JOB_STATUS_TONES[status]}
             />
             {status === "new" && !job.jobAssignmentDetails && (
-              <AppButton size="sm" onClick={() => setIsAssignDialogOpen(true)}>
+              <AppButton onClick={() => setIsAssignDialogOpen(true)}>
                 Assign
               </AppButton>
             )}
