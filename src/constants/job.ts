@@ -193,8 +193,13 @@ export const getJobSchema = (source: JobSource) =>
       reason: z.string(),
     })
     .superRefine((values, context) => {
-      const { connectReference, contractId, clientDueDate, fixedPrice } =
-        values;
+      const {
+        connectReference,
+        contractId,
+        clientDueDate,
+        plannedDueDate,
+        fixedPrice,
+      } = values;
       const addIssue = (path: keyof JobValues, message: string) =>
         context.addIssue({ code: "custom", path: [path], message });
 
@@ -212,6 +217,14 @@ export const getJobSchema = (source: JobSource) =>
 
       if (source === "private" && !isPrice(fixedPrice)) {
         addIssue("fixedPrice", "Enter pounds above 0, with at most 2 decimals");
+      }
+
+      // NOTE: both dates are YYYY-MM-DD, so comparing the strings compares the days
+      if (clientDueDate && plannedDueDate && plannedDueDate > clientDueDate) {
+        addIssue(
+          "plannedDueDate",
+          "The planned due date cannot be after the client due date",
+        );
       }
     })
     // NOTE: the API rejects empty values, and fields that do not belong to the source
