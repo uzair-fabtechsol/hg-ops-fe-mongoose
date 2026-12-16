@@ -115,6 +115,7 @@ const JobPartyFields = ({
       )
       .map(({ _id: id, reference }) => ({ value: id, label: reference })) ?? [];
 
+  // FUNCTIONS
   // A new search starts again from the first page
   const handleCompanySearch = (value: string) => {
     setCompanySearch(value);
@@ -150,6 +151,11 @@ const JobPartyFields = ({
     );
 
     setChosenContract(chosen && toContractRef(chosen));
+
+    // NOTE: a Connect job's reference starts as its contract's reference, and stays editable
+    if (chosen) {
+      setValue("connectReference", chosen.reference, { shouldValidate: true });
+    }
   };
 
   // JSX
