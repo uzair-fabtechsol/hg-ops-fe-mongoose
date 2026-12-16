@@ -8,7 +8,7 @@ A job is a piece of roofing or scaffolding work for a client, done by a company,
 - **Signed in, roofing planners only**, with the `accessToken` cookie (send credentials). Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status` is not a field you can send: a new job is always `new`.
 - **Looked-up records.** A job carries `companyDetails`, `clientDetails`, `contractDetails`, `priorityRuleDetails` and `jobAssignmentDetails` instead of the ids. Request bodies and query parameters still use the ids.
-- **History.** Updates, gang assignments and deletes are recorded in the job's change history, which stays on the server after the job is deleted. Creates, updates, assignments and deletes are also recorded in the audit log (area `jobs`).
+- **History.** Updates, gang assignments, gang moves, unassignments and deletes are recorded in the job's change history, which stays on the server after the job is deleted. Creates, updates, assignments and deletes are also recorded in the audit log (area `jobs`).
 
 ## 2. Endpoints
 
@@ -21,6 +21,8 @@ A job is a piece of roofing or scaffolding work for a client, done by a company,
 | `DELETE` | `/api/v1/jobs/:id`             | `200 Job deleted successfully`, `data: null`                      |
 | `GET`    | `/api/v1/jobs/stats/overview`  | `200 Job stats retrieved successfully`, the counts in `data`      |
 | `POST`   | `/api/v1/jobs/:id/assignments` | `201 Job assigned to gang successfully`, `data.job`               |
+| `PATCH`  | `/api/v1/jobs/:id/assignments` | `200 Job moved to another gang successfully`, `data.job`          |
+| `DELETE` | `/api/v1/jobs/:id/assignments` | `200 Job unassigned from gang successfully`, `data.job`           |
 
 ## 3. Create
 
@@ -165,18 +167,45 @@ The source rules are checked on the job as it will be, so changing `source` mean
 
 ## 8. Assign a Gang
 
-`POST /api/v1/jobs/:id/assignments` with `{ "gangId": "<id>" }` assigns a gang to a `new` job. The job becomes `allocated`; the gang, the status and a history entry are saved together. A job has at most one assignment: reassigning and unassigning are not supported yet.
+`POST /api/v1/jobs/:id/assignments` with `{ "gangId": "<id>" }` assigns a gang to a `new` job. The job becomes `allocated`; the gang, the status and a history entry are saved together. A job has at most one gang. To change it, use section 8a; to remove it, use section 8b.
 
-| Status | Message                                                                      | When                          |
-| ------ | ---------------------------------------------------------------------------- | ----------------------------- |
-| `400`  | `This job is already assigned to a gang. Reassignment is not supported yet`  | The job has an assignment     |
-| `400`  | `Only new jobs can be assigned to a gang`                                    | The job's status is not `new` |
-| `404`  | `The selected gang was not found. Refresh the gang list and select it again` | No gang has this id           |
-| `400`  | `Gang <gangCode> is inactive and cannot be assigned to a job`                | The gang is inactive          |
-| `400`  | `A <gang type> gang cannot be assigned to a <job type> job`                  | The types differ              |
-| `400`  | `The selected gang does not belong to the job's company`                     | The companies differ          |
+| Status | Message                                                                                   | When                          |
+| ------ | ----------------------------------------------------------------------------------------- | ----------------------------- |
+| `400`  | `This job is already assigned to a gang. To use another gang, move the job to it instead` | The job has an assignment     |
+| `400`  | `Only new jobs can be assigned to a gang`                                                 | The job's status is not `new` |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`              | No gang has this id           |
+| `400`  | `Gang <gangCode> is inactive and cannot be assigned to a job`                             | The gang is inactive          |
+| `400`  | `A <gang type> gang cannot be assigned to a <job type> job`                               | The types differ              |
+| `400`  | `The selected gang does not belong to the job's company`                                  | The companies differ          |
 
 Offer only active gangs of the job's company and type: `GET /api/v1/gangs?companyId=<id>&type=<jobType>&status=active`.
+
+## 8a. Move a Job to Another Gang
+
+`PATCH /api/v1/jobs/:id/assignments` with `{ "gangId": "<id>" }` moves an `allocated` job to another gang. The status stays `allocated`. The new gang must follow the same rules as in section 8, and must not be the gang the job already has. The change is saved with a history entry (`assignedGang`, from the old gang to the new one). The response is `data.job`, with the same shape as the job in the other endpoints.
+
+| Status | Message                                                                      | When                                      |
+| ------ | ---------------------------------------------------------------------------- | ----------------------------------------- |
+| `400`  | `This job is not assigned to a gang. Assign a gang to it first`              | The job has no gang                       |
+| `400`  | `Only allocated jobs can be moved to another gang`                           | The job's status is not `allocated`       |
+| `400`  | `The job is already assigned to gang <gangCode>. Select another gang`        | The selected gang is the current gang     |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again` | No gang has this id                       |
+| `400`  | `Gang <gangCode> is inactive and cannot be assigned to a job`                | The gang is inactive                      |
+| `400`  | `A <gang type> gang cannot be assigned to a <job type> job`                  | The types differ                          |
+| `400`  | `The selected gang does not belong to the job's company`                     | The companies differ                      |
+| `404`  | `The selected job was not found. Refresh the job list and select it again`   | No job has this id                        |
+| `409`  | `The job was changed by another request. Please try again`                   | Changed at the same moment: read it again |
+
+## 8b. Unassign a Gang
+
+`DELETE /api/v1/jobs/:id/assignments` (no body) takes an `allocated` job off its gang. The job becomes `new` again, `jobAssignmentDetails` is `null`, and a history entry records `assignedGang` and `status`. The response is `data.job`.
+
+| Status | Message                                                                    | When                                      |
+| ------ | -------------------------------------------------------------------------- | ----------------------------------------- |
+| `400`  | `This job is not assigned to a gang`                                       | The job has no gang                       |
+| `400`  | `Only allocated jobs can be taken off their gang`                          | The job's status is not `allocated`       |
+| `404`  | `The selected job was not found. Refresh the job list and select it again` | No job has this id                        |
+| `409`  | `The job was changed by another request. Please try again`                 | Changed at the same moment: read it again |
 
 ## 9. Delete
 

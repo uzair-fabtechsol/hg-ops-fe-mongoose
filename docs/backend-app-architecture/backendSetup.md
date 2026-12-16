@@ -658,7 +658,7 @@ mongoose.plugin((schema) => {
 ```
 
 - Mongoose has no global option for this, so a plugin is used.
-- A global plugin applies only to models created **after** it is registered. `src/server.ts` imports `src/lib/db.ts` before `src/app.ts`, which loads the models. Any other entry point (a script or a migration) must also import `src/lib/db.ts` before a model.
+- A global plugin applies only to models created **after** it is registered. `src/app.ts` imports `src/lib/db.ts` first, before the routers load the models (see Step 36). Any other entry point (a script or a migration) must also import `src/lib/db.ts` before a model.
 - Schemas never set `versionKey` themselves.
 - Documents saved earlier keep their `__v` until a data migration removes it.
 
@@ -1057,7 +1057,7 @@ Every client route requires a signed-in administrator.
 
 ## Step 35: Job APIs
 
-**Action:** Port the seven job APIs of the old backend. Roofing planners only. No new packages.
+**Action:** Port the seven job APIs of the old backend, and add two new ones: moving a job to another gang (Api # 8) and taking it off its gang (Api # 9). Roofing planners only. No new packages.
 
 | Api | Method | Path                           |
 | --- | ------ | ------------------------------ |
@@ -1068,12 +1068,35 @@ Every client route requires a signed-in administrator.
 | 5   | DELETE | `/api/v1/jobs/:id`             |
 | 6   | GET    | `/api/v1/jobs/stats/overview`  |
 | 7   | POST   | `/api/v1/jobs/:id/assignments` |
+| 8   | PATCH  | `/api/v1/jobs/:id/assignments` |
+| 9   | DELETE | `/api/v1/jobs/:id/assignments` |
 
 - **Models:**
   - `src/models/jobModel.ts` (`jobs`): the location is embedded; the company, client, contract and priority rule are references. The assigned gang is stored on the job as `gangId` (`null` until assigned, indexed), instead of the old backend's `jobAssignments` collection: a job has at most one gang, and assignments can still be listed by querying jobs by `gangId`. The response keeps the old shape, `jobAssignmentDetails: { gangDetails }`.
   - `src/models/jobChangeHistoryModel.ts` (`jobChangeHistories`): its own collection, because the history grows without limit and outlives a deleted job. Entries are never edited, so there is no `updatedAt`.
 - **Not ported yet:** job visits and visit SOR lines. The old backend has no API for them, only the schema. The job, contract and gang guards read the `jobVisits` and `jobVisitSorLines` collections directly until they are ported.
-- **Transactions:** update, delete and assign save the job (with its gang) and its history entry in one transaction, and only if the job is unchanged since it was read (`409` otherwise).
+- **Transactions:** update, delete, assign, move and unassign save the job (with its gang) and its history entry in one transaction, and only if the job is unchanged since it was read (`409` otherwise).
 - **Other modules:** the client, company, contract, priority rule, gang and user guards now count jobs and job change history through these models. The gang delete guard counts the jobs assigned to the gang (jobs with that `gangId`).
 - **Not ported:** the old backend's migration that gave existing jobs a placeholder location. This backend has no migrations, and every job here is created with a location.
-- **Audit logs:** "Job created", "Job updated", "Job assigned to gang" and "Job deleted" in the new `jobs` area.
+- **Audit logs:** "Job created", "Job updated", "Job assigned to gang", "Job moved to another gang", "Job unassigned from gang" and "Job deleted" in the new `jobs` area.
+
+## Step 36: Serverless Deployment (Vercel)
+
+**Action:** Make the app work when a serverless host runs it. No new packages.
+
+**Problem:** Vercel runs the Express app exported by `src/app.ts` and never runs `src/server.ts`. The database was connected only in `server.ts`, so on Vercel `connectDB()` was never called and every query failed after 10 seconds with `Operation '<collection>.findOne()' buffering timed out after 10000ms` (a 500). `app.ts` also did not import `src/lib/db.ts`, so the plugin that turns off `__v` (Step 13) was not registered there.
+
+**`src/lib/db.ts`:** `connectDB()` keeps the connection attempt in a module-level promise and returns it to every caller, so the connection is opened once per process (or per serverless instance) and reused. A failed attempt is cleared, so the next call tries again. `disconnectDB()` clears it too.
+
+**`src/middlewares/databaseMiddleware.ts`:** registered in `app.ts` with `app.use("/api", databaseMiddleware)`, after input sanitizing and before the routers. It awaits `connectDB()`. If the database cannot be reached, it logs `DATABASE CONNECTION FAILED:` and passes `AppError(503, ...)`.
+
+**`src/app.ts`:** imports `./lib/db` first.
+
+- A long-running server (`npm start`, `npm run dev`) still connects at startup in `server.ts`, so the middleware returns at once.
+- On Vercel, the first `/api` request of each instance opens the connection. `GET /health` does not touch the database.
+- `server.ts`'s process handlers and graceful shutdown do not run on Vercel; the platform manages the instances.
+
+**Vercel settings:**
+
+- Set every variable from `src/lib/env.ts` under **Project → Settings → Environment Variables** for each environment used. A missing one stops the function at startup.
+- Vercel functions have no fixed IP addresses, so the MongoDB host must accept connections from any IP (in Atlas: **Network Access** → `0.0.0.0/0`). Otherwise every `/api` request returns 503.

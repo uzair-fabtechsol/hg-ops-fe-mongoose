@@ -12,7 +12,7 @@ Every request passes through these layers in order:
 HTTP Request
      │
      ▼
-  app.ts middleware (logging → security → rate limit → parsing → sanitizing)
+  app.ts middleware (logging → security → rate limit → parsing → sanitizing → database connection)
      │
      ▼
   Router  ──►  Validation  ──►  Controller (catchAsync)  ──►  Service  ──►  Model
@@ -48,9 +48,14 @@ The code samples below use a `user` resource to illustrate each layer.
 | 7   | `express.json`       | Parses the JSON body into `req.body`, up to 10kb                                          | `400`, `413`  |
 | 8   | `cookieParser`       | Reads the cookies into `req.cookies`                                                      |               |
 | 9   | `sanitize`           | Removes keys starting with `$` or containing `.`, and escapes HTML in every string        |               |
-| 10  | Feature routers      | One per resource, e.g. `app.use("/api/v1/<entities>", <entity>Router)`                    |               |
-| 11  | Catch-all            | Any request that no route answered, including `/`                                         | `404`         |
-| 12  | `globalErrorHandler` | Turns every error into a response. Always last                                            |               |
+| 10  | `databaseMiddleware` | `/api` paths only: waits for the shared database connection, opening it if needed         | `503`         |
+| 11  | Feature routers      | One per resource, e.g. `app.use("/api/v1/<entities>", <entity>Router)`                    |               |
+| 12  | Catch-all            | Any request that no route answered, including `/`                                         | `404`         |
+| 13  | `globalErrorHandler` | Turns every error into a response. Always last                                            |               |
+
+`app.ts` imports `src/lib/db.ts` before anything else, so the global plugin that turns off `__v` is registered before the routers load the models.
+
+`databaseMiddleware` calls `connectDB()`, which returns the one shared connection attempt. On a long-running server, `server.ts` has already connected at startup, so it returns at once. On a serverless host (e.g. Vercel), `server.ts` never runs, so the first `/api` request of each instance opens the connection and later requests on that instance reuse it. A failed attempt is logged and forgotten, so the next request tries again.
 
 `sanitize` applies to `req.body` and `req.query`. It is also written for `req.params`, but the router sets `req.params` again for each matched route, so path parameters are protected by their validation schemas.
 

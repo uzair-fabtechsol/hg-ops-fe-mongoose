@@ -24,7 +24,7 @@ A contract is an agreement between a client and a company, with the SOR line rat
 | ---------------------- | -------- | ------------------------------------------------ |
 | `reference`            | Yes      | Not empty, unique                                |
 | `description`          | Yes      | Not empty                                        |
-| `clientId`             | Yes      | A client linked to the company                   |
+| `clientId`             | Yes      | A platform client linked to the company          |
 | `companyId`            | Yes      | An existing company                              |
 | `startDate`, `endDate` | Yes      | `YYYY-MM-DD`; the end is not before the start    |
 | `status`               | No       | `active` (default) or `inactive`                 |
@@ -41,6 +41,8 @@ A contract is an agreement between a client and a company, with the SOR line rat
   "sorLineIds": ["6755e5a6e4b0a1b2c3d4e900"]
 }
 ```
+
+A private client (source type `private`) cannot have a contract, so offer only platform clients linked to the company.
 
 Pick the company first, then offer only its clients and its SOR lines (`GET /api/v1/sor-lines?companyId=<id>`). Each line's code, description, unit and rate are copied into the contract, so a later SOR line change does not affect it.
 
@@ -66,6 +68,7 @@ Each item of `sorLines` has its own `_id`, the copied `code`, `description`, `un
 | ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `404`  | `The selected company was not found. Refresh the company list and select it again`                                  | Create                         |
 | `404`  | `The selected client was not found. Refresh the client list and select it again`                                    | Create                         |
+| `400`  | `<client> is a private client, so a contract cannot be created. Only platform clients can have contracts`           | Create                         |
 | `400`  | `<client> is not linked to <company>, so a contract cannot be created. Add the company to the client and try again` | Create                         |
 | `400`  | `A contract with the reference <reference> already exists. Use a different reference`                               | Create                         |
 | `404`  | `One or more of the selected SOR lines were not found. Refresh the SOR line list and select them again`             | Create, with `data.sorLineIds` |
@@ -91,6 +94,7 @@ What jobs block:
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                                          | Update, delete                                  |
 | `400`  | `The client and company of contract <reference> cannot be changed because <n> job(s) use it. Create a new contract instead`                   | Update, `data.jobs`                             |
+| `400`  | `<client> is a private client, so the contract cannot be moved to them. Only platform clients can have contracts`                             | Update (a newly chosen client)                  |
 | `400`  | `<client> is not linked to <company>, so the contract cannot be moved to them. Add the company to the client and try again`                   | Update                                          |
 | `400`  | `End date cannot be before start date. Change one of the dates and try again`                                                                 | Update                                          |
 | `400`  | `The dates of contract <reference> cannot be changed because <n> job visit(s) would fall outside them. Choose dates that include every visit` | Update, `data.jobVisits`                        |

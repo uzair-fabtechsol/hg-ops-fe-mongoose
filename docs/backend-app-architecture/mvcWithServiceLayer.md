@@ -65,13 +65,13 @@ src/
 
 1. Imports `./lib/env` first, so a missing or invalid environment variable stops the startup.
 2. Registers the process-level safety nets (`uncaughtException`, `unhandledRejection`) and stop-signal handlers (`SIGINT`, `SIGTERM`).
-3. Connects to the database through `connectDB()`, and exits with code 1 if it fails.
+3. Connects to the database through `connectDB()`, and exits with code 1 if it fails. The connection is shared with `databaseMiddleware`, so requests reuse it.
 4. Starts listening on `env.PORT`, and exits with code 1 if the port cannot be opened.
 5. On shutdown, stops accepting requests, lets in-flight requests finish (at most 10 seconds), disconnects from the database, then exits.
 
 ### `src/app.ts`
 
-Assembles and exports the Express app. It never calls `listen()`, so the app can be imported on its own (e.g. in tests). The order of registration matters:
+Assembles and exports the Express app. It never calls `listen()`, so the app can be imported on its own (e.g. in tests, or by a serverless host such as Vercel, which runs the exported app and never runs `server.ts`). It imports `./lib/db` first, so the global plugin that turns off `__v` is registered before any model loads. The order of registration matters:
 
 1. Proxy setting (`trust proxy`)
 2. Request logging
@@ -83,9 +83,10 @@ Assembles and exports the Express app. It never calls `listen()`, so the app can
 8. Body parser, with a size limit
 9. Cookie parser
 10. Input sanitizing (NoSQL operators and HTML)
-11. Feature routers, one per entity
-12. Catch-all 404 handler
-13. Global error handler, always last
+11. Database connection (`/api` only)
+12. Feature routers, one per entity
+13. Catch-all 404 handler
+14. Global error handler, always last
 
 ## 5. Folder Roles
 
@@ -101,6 +102,7 @@ Assembles and exports the Express app. It never calls `listen()`, so the app can
 - Code that runs before a controller and calls `next()`, or passes an error to it.
 - `validation(schema, source)` checks `body`, `query` or `params` and stores the parsed data on `req.validatedBody`, `req.validatedQuery` or `req.validatedParams`. Express 5 makes `req.query` read-only, so the original request properties are not overwritten.
 - `sanitize` removes NoSQL operators and escapes HTML in the request.
+- `databaseMiddleware` waits for the shared database connection on `/api` paths, opening it if needed (on a serverless host, the first request of an instance opens it), and passes a 503 if the database cannot be reached.
 - `originMiddleware` rejects a request whose `Origin` (or `Referer`) is missing or not in `ALLOWED_ORIGINS`.
 - Authentication: `protect` reads the access token cookie, checks through a service that the account is still active (ending its session if it is not) and sets `req.user`; `restrictTo(...roles)` allows only the given roles.
 - ObjectId conversion: `mongoObjectIdQuery(fields)` runs after query validation on list routes and converts the named query values to ObjectIds, because `Model.aggregate` does not cast strings.
@@ -250,7 +252,7 @@ export const someService = async (args) => {
 
 - Environment variables are loaded from `.env` and validated once at startup by `src/lib/env.ts`. There are no default values.
 - The rest of the app reads the typed `env` object, never `process.env`.
-- `src/lib/db.ts` opens the one shared Mongoose connection used by every model.
+- `src/lib/db.ts` opens the one shared Mongoose connection used by every model. `connectDB()` keeps the attempt in progress or done, so later calls reuse it; a failed attempt is forgotten, so the next call tries again.
 - `src/lib/mailer.ts` creates the one shared SMTP transporter from the `SMTP_*` variables.
 
 ## 10. Scripts

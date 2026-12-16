@@ -4,20 +4,21 @@ This document describes every way an error can happen in the application, how it
 
 ## 1. Files involved
 
-| File                                                                             | Role in error handling                                             |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [src/utils/appError.ts](../../src/utils/appError.ts)                             | `AppError`, the class for expected (operational) errors            |
-| [src/utils/catchAsync.ts](../../src/utils/catchAsync.ts)                         | Forwards errors from async controllers to the global error handler |
-| [src/utils/sendResponse.ts](../../src/utils/sendResponse.ts)                     | The single response shape                                          |
-| [src/controllers/errorController.ts](../../src/controllers/errorController.ts)   | The global error handler                                           |
-| [src/app.ts](../../src/app.ts)                                                   | Middleware order, rate limit error, unknown route error            |
-| [src/middlewares/originMiddleware.ts](../../src/middlewares/originMiddleware.ts) | Rejects requests from other origins (403)                          |
-| [src/middlewares/validation.ts](../../src/middlewares/validation.ts)             | Turns Zod failures into `AppError(400, ...)`                       |
-| [src/middlewares/authMiddleware.ts](../../src/middlewares/authMiddleware.ts)     | Sign-in and inactive account errors (401)                          |
-| [src/utils/authUtil.ts](../../src/utils/authUtil.ts)                             | Turns every token failure into a 401                               |
-| `src/services/*.ts`                                                              | Business rule errors                                               |
-| [src/lib/env.ts](../../src/lib/env.ts)                                           | Stops the startup on bad configuration                             |
-| [src/server.ts](../../src/server.ts)                                             | Startup failures                                                   |
+| File                                                                                 | Role in error handling                                             |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| [src/utils/appError.ts](../../src/utils/appError.ts)                                 | `AppError`, the class for expected (operational) errors            |
+| [src/utils/catchAsync.ts](../../src/utils/catchAsync.ts)                             | Forwards errors from async controllers to the global error handler |
+| [src/utils/sendResponse.ts](../../src/utils/sendResponse.ts)                         | The single response shape                                          |
+| [src/controllers/errorController.ts](../../src/controllers/errorController.ts)       | The global error handler                                           |
+| [src/app.ts](../../src/app.ts)                                                       | Middleware order, rate limit error, unknown route error            |
+| [src/middlewares/originMiddleware.ts](../../src/middlewares/originMiddleware.ts)     | Rejects requests from other origins (403)                          |
+| [src/middlewares/databaseMiddleware.ts](../../src/middlewares/databaseMiddleware.ts) | Database cannot be reached (503)                                   |
+| [src/middlewares/validation.ts](../../src/middlewares/validation.ts)                 | Turns Zod failures into `AppError(400, ...)`                       |
+| [src/middlewares/authMiddleware.ts](../../src/middlewares/authMiddleware.ts)         | Sign-in and inactive account errors (401)                          |
+| [src/utils/authUtil.ts](../../src/utils/authUtil.ts)                                 | Turns every token failure into a 401                               |
+| `src/services/*.ts`                                                                  | Business rule errors                                               |
+| [src/lib/env.ts](../../src/lib/env.ts)                                               | Stops the startup on bad configuration                             |
+| [src/server.ts](../../src/server.ts)                                                 | Startup failures                                                   |
 
 ## 2. Overview
 
@@ -70,6 +71,7 @@ The one response without this body is a CORS preflight (`OPTIONS`), which is ans
 | `413` | Request body larger than 10kb                                                       | Body parser                                        |
 | `429` | Too many requests                                                                   | Rate limiter                                       |
 | `500` | Unexpected failure                                                                  | Anything not recognized                            |
+| `503` | Database cannot be reached                                                          | Database connection check                          |
 
 ## 4. Building blocks
 
@@ -158,12 +160,13 @@ A request is checked in this order, and the **first** failure is the response.
 | 4   | Rate limit (`/api` only)                      | `429`                                                                                               |
 | 5   | JSON body parser                              | `400` or `413`                                                                                      |
 | 6   | Cookie parser, input sanitizing               | None: unsafe keys are removed and HTML is escaped silently                                          |
-| 7   | Router: `protect`                             | `401`, or `500` if the account cannot be read                                                       |
-| 8   | Router: `restrictTo`                          | `403`                                                                                               |
-| 9   | Validation: `params`, then `body`; or `query` | `400`                                                                                               |
-| 10  | ObjectId conversion (list routes)             | `500` only when a route is wired wrongly                                                            |
-| 11  | Controller and service                        | Business rule and database errors                                                                   |
-| 12  | No route matched                              | `404`                                                                                               |
+| 7   | Database connection (`/api` only)             | `503`                                                                                               |
+| 8   | Router: `protect`                             | `401`, or `500` if the account cannot be read                                                       |
+| 9   | Router: `restrictTo`                          | `403`                                                                                               |
+| 10  | Validation: `params`, then `body`; or `query` | `400`                                                                                               |
+| 11  | ObjectId conversion (list routes)             | `500` only when a route is wired wrongly                                                            |
+| 12  | Controller and service                        | Business rule and database errors                                                                   |
+| 13  | No route matched                              | `404`                                                                                               |
 
 What follows from this order:
 
@@ -303,6 +306,20 @@ Where: `app.ts`, after all routers.
 {
   "status": "fail",
   "message": "Cannot find GET /api/v1/nope on this server",
+  "data": null
+}
+```
+
+An unknown path under `/api` passes the database connection check (6.9) first.
+
+### 6.9 Database unavailable (503)
+
+Where: `databaseMiddleware.ts`, on `/api` paths, after input sanitizing and before the routers. `connectDB()` rejected: the database could not be reached (wrong `DATABASE_URL`, the host's IP not allowed by the database, or the database down). The full error is logged as `DATABASE CONNECTION FAILED:` and the failed attempt is forgotten, so the next request tries again.
+
+```json
+{
+  "status": "error",
+  "message": "The service is temporarily unavailable. Please try again in a few minutes.",
   "data": null
 }
 ```
@@ -464,6 +481,7 @@ An existing gang with no changes yet returns an empty list.
 | ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `404`  | `The selected company was not found. Refresh the company list and select it again`                                  | Create                         |
 | `404`  | `The selected client was not found. Refresh the client list and select it again`                                    | Create                         |
+| `400`  | `<client> is a private client, so a contract cannot be created. Only platform clients can have contracts`           | Create                         |
 | `400`  | `<client> is not linked to <company>, so a contract cannot be created. Add the company to the client and try again` | Create                         |
 | `400`  | `A contract with the reference <reference> already exists. Use a different reference`                               | Create                         |
 | `404`  | `One or more of the selected SOR lines were not found. Refresh the SOR line list and select them again`             | Create, with `data.sorLineIds` |
@@ -476,6 +494,7 @@ Update and delete:
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                                          | Update, delete                                  |
 | `400`  | `The client and company of contract <reference> cannot be changed because <n> job(s) use it. Create a new contract instead`                   | Update, `data.jobs`                             |
+| `400`  | `<client> is a private client, so the contract cannot be moved to them. Only platform clients can have contracts`                             | Update (a newly chosen client)                  |
 | `400`  | `<client> is not linked to <company>, so the contract cannot be moved to them. Add the company to the client and try again`                   | Update                                          |
 | `400`  | `End date cannot be before start date. Change one of the dates and try again`                                                                 | Update                                          |
 | `400`  | `The dates of contract <reference> cannot be changed because <n> job visit(s) would fall outside them. Choose dates that include every visit` | Update, `data.jobVisits`                        |
@@ -534,34 +553,39 @@ Every update reads the step first to record the old activity type, title, step o
 
 ### Jobs
 
-| Code  | Message                                                                                                                    | When                                     | `data`                             |
-| ----- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------- |
-| `404` | `The selected job was not found. Refresh the job list and select it again`                                                 | Read, update, delete, assign             |                                    |
-| `404` | `The selected company was not found. Refresh the company list and select it again`                                         | Create, update                           |                                    |
-| `400` | `<company> is inactive, so a job cannot be <created\|updated> for it. Activate the company and try again`                  | Create, update (a newly chosen company)  |                                    |
-| `404` | `The selected client was not found. Refresh the client list and select it again`                                           | Create, update                           |                                    |
-| `400` | `<client> is inactive, so a job cannot be <created\|updated> for them. Activate the client and try again`                  | Create, update (a newly chosen client)   |                                    |
-| `400` | `<client> is not linked to <company>, so a job cannot be <created\|updated>. Add the company to the client and try again`  | Create, update                           |                                    |
-| `404` | `The selected priority rule was not found. Refresh the priority list and select it again`                                  | Create, update                           |                                    |
-| `404` | `The selected contract was not found. Refresh the contract list and select it again`                                       | Create, update                           |                                    |
-| `400` | `Contract <reference> is not for this client and company. Select one of their contracts`                                   | Create, update                           |                                    |
-| `400` | `Contract <reference> is inactive, so a job cannot be <created\|updated> under it. Activate it or select another contract` | Create, update (a newly chosen contract) |                                    |
-| `400` | The Connect or private rules that the updated job breaks, joined with `. `                                                 | Update                                   | `{ errors: [{ field, message }] }` |
-| `400` | `Give a reason for changing the priority or a due date`                                                                    | Update                                   |                                    |
-| `400` | `The job type, company and contract of this job cannot be changed because it has <n> visit(s). Create a new job instead`   | Update                                   | `{ jobVisits }`                    |
-| `400` | `The job type and company cannot change while the job is assigned to a gang`                                               | Update                                   |                                    |
-| `400` | `This job is already assigned to a gang. Reassignment is not supported yet`                                                | Assign                                   |                                    |
-| `400` | `Only new jobs can be assigned to a gang`                                                                                  | Assign                                   |                                    |
-| `404` | `The selected gang was not found. Refresh the gang list and select it again`                                               | Assign                                   |                                    |
-| `400` | `Gang <gangCode> is inactive and cannot be assigned to a job`                                                              | Assign                                   |                                    |
-| `400` | `A <gang type> gang cannot be assigned to a <job type> job`                                                                | Assign                                   |                                    |
-| `400` | `The selected gang does not belong to the job's company`                                                                   | Assign                                   |                                    |
-| `400` | `This job cannot be deleted because it is used (visits: <n>, gang assignments: <n>)`                                       | Delete                                   | `{ jobVisits, jobAssignments }`    |
-| `409` | `The job was changed by another request. Please try again`                                                                 | Update, delete, assign                   |                                    |
+| Code  | Message                                                                                                                    | When                                         | `data`                             |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------- |
+| `404` | `The selected job was not found. Refresh the job list and select it again`                                                 | Read, update, delete, assign, move, unassign |                                    |
+| `404` | `The selected company was not found. Refresh the company list and select it again`                                         | Create, update                               |                                    |
+| `400` | `<company> is inactive, so a job cannot be <created\|updated> for it. Activate the company and try again`                  | Create, update (a newly chosen company)      |                                    |
+| `404` | `The selected client was not found. Refresh the client list and select it again`                                           | Create, update                               |                                    |
+| `400` | `<client> is inactive, so a job cannot be <created\|updated> for them. Activate the client and try again`                  | Create, update (a newly chosen client)       |                                    |
+| `400` | `<client> is not linked to <company>, so a job cannot be <created\|updated>. Add the company to the client and try again`  | Create, update                               |                                    |
+| `404` | `The selected priority rule was not found. Refresh the priority list and select it again`                                  | Create, update                               |                                    |
+| `404` | `The selected contract was not found. Refresh the contract list and select it again`                                       | Create, update                               |                                    |
+| `400` | `Contract <reference> is not for this client and company. Select one of their contracts`                                   | Create, update                               |                                    |
+| `400` | `Contract <reference> is inactive, so a job cannot be <created\|updated> under it. Activate it or select another contract` | Create, update (a newly chosen contract)     |                                    |
+| `400` | The Connect or private rules that the updated job breaks, joined with `. `                                                 | Update                                       | `{ errors: [{ field, message }] }` |
+| `400` | `Give a reason for changing the priority or a due date`                                                                    | Update                                       |                                    |
+| `400` | `The job type, company and contract of this job cannot be changed because it has <n> visit(s). Create a new job instead`   | Update                                       | `{ jobVisits }`                    |
+| `400` | `The job type and company cannot change while the job is assigned to a gang`                                               | Update                                       |                                    |
+| `400` | `This job is already assigned to a gang. To use another gang, move the job to it instead`                                  | Assign                                       |                                    |
+| `400` | `This job is not assigned to a gang. Assign a gang to it first`                                                            | Move                                         |                                    |
+| `400` | `Only allocated jobs can be moved to another gang`                                                                         | Move                                         |                                    |
+| `400` | `The job is already assigned to gang <gangCode>. Select another gang`                                                      | Move                                         |                                    |
+| `400` | `This job is not assigned to a gang`                                                                                       | Unassign                                     |                                    |
+| `400` | `Only allocated jobs can be taken off their gang`                                                                          | Unassign                                     |                                    |
+| `400` | `Only new jobs can be assigned to a gang`                                                                                  | Assign                                       |                                    |
+| `404` | `The selected gang was not found. Refresh the gang list and select it again`                                               | Assign, move                                 |                                    |
+| `400` | `Gang <gangCode> is inactive and cannot be assigned to a job`                                                              | Assign, move                                 |                                    |
+| `400` | `A <gang type> gang cannot be assigned to a <job type> job`                                                                | Assign, move                                 |                                    |
+| `400` | `The selected gang does not belong to the job's company`                                                                   | Assign, move                                 |                                    |
+| `400` | `This job cannot be deleted because it is used (visits: <n>, gang assignments: <n>)`                                       | Delete                                       | `{ jobVisits, jobAssignments }`    |
+| `409` | `The job was changed by another request. Please try again`                                                                 | Update, delete, assign, move, unassign       |                                    |
 
 The Connect and private rules are first checked by the create validation (`400 Validation failed`, one error per field). An update can send only some fields, so the service checks them again on the job as it will be and returns their messages in the same `data.errors` shape.
 
-Update, delete and assign write in one transaction, and only if the job's `updatedAt` is still the one that was read; otherwise the transaction is rolled back and the request gets the `409`. Assign saves only while the job still has no gang (`gangId: null`), so a job cannot be assigned twice.
+Update, delete, assign, move and unassign write in one transaction, and only if the job's `updatedAt` is still the one that was read; otherwise the transaction is rolled back and the request gets the `409`. Assign saves only while the job still has no gang (`gangId: null`), so a job cannot be assigned twice. Move and unassign save only while the job is still `allocated` with a gang.
 
 Job visits have no model yet, so the visit counts read the `jobVisits` collection directly.
 
@@ -628,7 +652,7 @@ Converter: `handleDuplicateKeyError`. Raised when a write breaks a unique index,
 
 ### All other database errors (500)
 
-Not mapped, so logged and returned as the generic 500. Examples: database unreachable, timeout, a wrongly written query. There is no automatic retry in application code.
+Not mapped, so logged and returned as the generic 500. Examples: connection lost during a request, timeout, a wrongly written query. A database that cannot be reached before the request starts is a 503 instead (see 6.9). There is no automatic retry in application code.
 
 ```json
 {
@@ -650,6 +674,7 @@ The same response is used for every other unknown error, including programming b
 | `AUDIT LOG NOT SAVED:`                                                     | An action happened but was not recorded, with the actor, area, action and the error |
 | `Failed to send credentials email:`                                        | A user was created without receiving the email                                      |
 | `Failed to start the application:`                                         | Startup failed, usually the database connection                                     |
+| `DATABASE CONNECTION FAILED:`                                              | A request could not reach the database (503), with the full error                   |
 | `UNCAUGHT EXCEPTION! Shutting down...`                                     | Process-level error                                                                 |
 | `UNHANDLED REJECTION! Shutting down...`                                    | Process-level error                                                                 |
 | `SIGINT received. Shutting down...` / `SIGTERM received. Shutting down...` | Stop signal                                                                         |
@@ -665,6 +690,7 @@ Logs go to the console only.
 | `createAuditLogService` | Failed audit log write     | Logged as `AUDIT LOG NOT SAVED:` with actor, area and action. The request still succeeds                                     |
 | `createUserService`     | Failed credentials email   | Logged as `Failed to send credentials email:`. `201` with `emailSent: false`. The request waits until the email attempt ends |
 | `originMiddleware`      | Unreadable `Referer`       | Treated as no origin → 403                                                                                                   |
+| `databaseMiddleware`    | Failed database connection | Logged as `DATABASE CONNECTION FAILED:` → 503. The next request tries to connect again                                       |
 | `logoutService`         | Invalid refresh token      | Treated as already signed out                                                                                                |
 | `server.ts` shutdown    | Failed database disconnect | Logged, the process still exits                                                                                              |
 
@@ -672,7 +698,7 @@ Do not add other silent `catch` blocks. Catch an error only when the request mus
 
 ## 11. Errors outside requests
 
-Handled in [src/server.ts](../../src/server.ts).
+Handled in [src/server.ts](../../src/server.ts). A serverless host (e.g. Vercel) runs the app exported by `app.ts` and never runs `server.ts`: there is no startup connection, no process handlers and no graceful shutdown, the platform manages the instances, and the database connection is opened by the first `/api` request (see 6.9).
 
 ### Startup
 
