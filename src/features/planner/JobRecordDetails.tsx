@@ -1,5 +1,5 @@
 // IMPORTS
-import { PencilLine, Repeat, UserMinus } from "lucide-react";
+import { PencilLine, Repeat, UserMinus, UserPlus } from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -19,6 +19,7 @@ import type { JobRecordDetailsProps } from "@/types/planner";
 import { camelToTitleCase } from "@/utils/format";
 import { getClientItems, getCompanyItems } from "@/utils/jobRecords";
 import {
+  getAssignmentItems,
   getContractItems,
   getJobItems,
   toTimelineItem,
@@ -72,6 +73,15 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   // NOTE: a private job has no contract, so the sections are numbered from the list
   const sections = [
     { title: "Job details", items: getJobItems(job) },
+    // NOTE: the API sends null until a gang is assigned, so the section shows only then
+    ...(jobAssignmentDetails
+      ? [
+          {
+            title: "Assigned gang",
+            items: getAssignmentItems(jobAssignmentDetails),
+          },
+        ]
+      : []),
     // NOTE: the API sends null when a linked record no longer exists, so its section is left out
     ...(priorityRuleDetails
       ? [
@@ -135,7 +145,10 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
               tone={JOB_STATUS_TONES[status]}
             />
             {status === "new" && !jobAssignmentDetails && (
-              <AppButton onClick={() => setIsAssignDialogOpen(true)}>
+              <AppButton
+                leftIcon={<AppIcon icon={UserPlus} inheritColor />}
+                onClick={() => setIsAssignDialogOpen(true)}
+              >
                 Assign
               </AppButton>
             )}

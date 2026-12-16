@@ -3,6 +3,7 @@ import { NO_REFERENCE_LABEL } from "@/constants/job";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type {
   Job,
+  JobAssignment,
   JobChangeHistory,
   JobContract,
 } from "@/response-types/jobResponseType";
@@ -30,10 +31,6 @@ export const getJobItems = (job: Job) => [
     value: job.connectReference ?? NO_REFERENCE_LABEL,
   },
   { label: "Address", value: job.address },
-  {
-    label: "Gang",
-    value: job.jobAssignmentDetails?.gangDetails?.gangCode ?? EMPTY_VALUE,
-  },
   { label: "Client due date", value: toDay(job.clientDueDate) },
   { label: "Planned due date", value: toDay(job.plannedDueDate) },
   {
@@ -55,6 +52,17 @@ export const getContractItems = (contract: JobContract) => [
   { label: "End date", value: formatUtcDate(contract.endDate) },
   { label: "Status", value: camelToTitleCase(contract.status) },
 ];
+
+// FUNCTION
+// NOTE: the API sends a null gang when the assigned gang no longer exists
+export const getAssignmentItems = ({ gangDetails }: JobAssignment) =>
+  gangDetails
+    ? [
+        { label: "Gang code", value: gangDetails.gangCode },
+        { label: "Trade", value: camelToTitleCase(gangDetails.type) },
+        { label: "Status", value: camelToTitleCase(gangDetails.status) },
+      ]
+    : [{ label: "Gang", value: "No longer exists" }];
 
 // FUNCTION
 // One recorded change as a timeline event: what changed, why and who saved it
