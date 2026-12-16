@@ -12,6 +12,7 @@ import FormSearchSelect from "@/components/common/FormSearchSelect";
 import FormSelectField from "@/components/common/FormSelectField";
 import FormTextareaField from "@/components/common/FormTextareaField";
 import {
+  CONTRACT_CLIENT_SOURCE_TYPE,
   CONTRACT_FORM_DEFAULT_VALUES,
   CONTRACT_SCHEMA,
   CONTRACT_STATUS_OPTIONS,
@@ -117,6 +118,7 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     page: clientPage,
     limit: COMPANIES_PER_PAGE,
     search: clientSearch || undefined,
+    sourceType: CONTRACT_CLIENT_SOURCE_TYPE,
   });
   const clientOptions =
     clients.data?.data.clients.map(({ _id: id, fullName }) => ({
@@ -275,8 +277,8 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
         control={control}
         name="clientId"
         label="Client"
-        placeholder="Choose the client"
-        searchPlaceholder="Search clients"
+        placeholder="Choose the platform client"
+        searchPlaceholder="Search platform clients"
         options={clientOptions}
         initialOptions={initialClients}
         onSearchChange={handleClientSearch}
@@ -288,7 +290,7 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
         emptyText={
           clients.isError
             ? "The clients could not be loaded"
-            : "No clients found"
+            : "No platform clients found"
         }
         error={errors.clientId?.message}
       />

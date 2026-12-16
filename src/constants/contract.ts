@@ -2,11 +2,15 @@
 import { z } from "zod";
 
 import { ALL_FILTER } from "@/constants/user";
+import type { ClientSourceType } from "@/response-types/clientResponseType";
 import type { ContractStatusFilter, ContractValues } from "@/types/admin";
 import type { AppFilterItem } from "@/types/ui";
 
 // CONSTANTS
 export const CONTRACTS_PER_PAGE = 10;
+
+// NOTE: a contract is made only for a client who came through a platform, never a private one
+export const CONTRACT_CLIENT_SOURCE_TYPE: ClientSourceType = "platform";
 
 export const CONTRACT_STATUS_OPTIONS: {
   value: ContractValues["status"];
