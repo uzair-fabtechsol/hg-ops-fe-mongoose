@@ -112,14 +112,19 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
       }),
     ) ?? [];
 
+  // NOTE: a contract's client must be linked to its company, so they are listed once the company is chosen
   const [clientSearch, setClientSearch] = useState("");
   const [clientPage, setClientPage] = useState(1);
-  const clients = useGetClients({
-    page: clientPage,
-    limit: COMPANIES_PER_PAGE,
-    search: clientSearch || undefined,
-    sourceType: CONTRACT_CLIENT_SOURCE_TYPE,
-  });
+  const clients = useGetClients(
+    {
+      page: clientPage,
+      limit: COMPANIES_PER_PAGE,
+      search: clientSearch || undefined,
+      sourceType: CONTRACT_CLIENT_SOURCE_TYPE,
+      companyId,
+    },
+    { enabled: Boolean(companyId) },
+  );
   const clientOptions =
     clients.data?.data.clients.map(({ _id: id, fullName }) => ({
       value: id,
@@ -189,8 +194,10 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     setSorLinePage(1);
   };
 
-  // The chosen SOR lines belong to the old company, so they are cleared
+  // The chosen client and SOR lines belong to the old company, so they are cleared
   const handleCompanyChange = () => {
+    setValue("clientId", "");
+    handleClientSearch("");
     setValue("sorLineIds", []);
     handleSorLineSearch("");
   };
@@ -277,7 +284,9 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
         control={control}
         name="clientId"
         label="Client"
-        placeholder="Choose the platform client"
+        placeholder={
+          companyId ? "Choose the platform client" : "Choose the company first"
+        }
         searchPlaceholder="Search platform clients"
         options={clientOptions}
         initialOptions={initialClients}
@@ -288,9 +297,11 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
         onPageChange={setClientPage}
         isLoading={clients.isFetching}
         emptyText={
-          clients.isError
-            ? "The clients could not be loaded"
-            : "No platform clients found"
+          !companyId
+            ? "Choose the company first"
+            : clients.isError
+              ? "The clients could not be loaded"
+              : "No platform clients found for this company"
         }
         error={errors.clientId?.message}
       />
