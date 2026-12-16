@@ -487,13 +487,5 @@ export type CompletionFixValues = {
   reason: string;
 };
 
-export type PairingValues = {
-  gang: string;
-  whoIsOff: string;
-  coverFrom: string;
-  dates: string;
-  reason: string;
-};
-
 // The waiting-for-a-gang tab shows the list, or one of the job screens in its place
 export type JobsView = "list" | "connect" | "private";

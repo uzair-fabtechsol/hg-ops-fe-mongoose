@@ -18,6 +18,7 @@ import FormCardSelectField from "@/components/common/FormCardSelectField";
 import FormInputField from "@/components/common/FormInputField";
 import FormSelectField from "@/components/common/FormSelectField";
 import FormTextareaField from "@/components/common/FormTextareaField";
+import GangRoster from "@/components/common/GangRoster";
 import KeyValueList from "@/components/common/KeyValueList";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -46,12 +47,10 @@ import type {
   LeaderCoverDialogProps,
   LeaderCoverOutput,
   LeaderCoverValues,
-} from "@/types/admin";
+} from "@/types/gang";
 import type { FormCardOption } from "@/types/ui";
 import { getUtcToday } from "@/utils/date";
 import { formatUtcDate, getInitials } from "@/utils/format";
-
-import GangRoster from "./GangRoster";
 
 // HELPER FUNCTIONS
 // The first end date allowed: the day after the start, and never before today

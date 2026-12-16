@@ -1,13 +1,4 @@
 import type {
-  CreateGangRequestBody,
-  Gang,
-  GangAssignment,
-  GangCoverStatus,
-  GangMemberChangeHistory,
-  GangStatus,
-  UpdateGangCoverRequestBody,
-} from "@/response-types/gangResponseType";
-import type {
   User,
   UserAccountStatus,
   UserRole,
@@ -44,7 +35,7 @@ import type {
   SorLine,
 } from "@/response-types/sorLineResponseType";
 import type { VariationRule } from "@/response-types/variationRuleResponseType";
-import type { FormCardOption, StatusBadgeItem } from "@/types/ui";
+import type { GangSettingView, SaveGangSettingBody } from "@/types/gang";
 import type { ReactNode } from "react";
 
 export type UserCompany =
@@ -83,8 +74,6 @@ export type OperativeRow = {
   nextChange: string | null;
 };
 
-export type GangStatusFilter = GangStatus | AllFilter;
-
 export type GangValues = {
   code: string;
   company: string;
@@ -98,108 +87,6 @@ export type GangRow = {
   pair: string;
   company: UserCompany;
   status: "Active" | "Empty";
-};
-
-export type GangCardProps = {
-  gang: Gang;
-};
-
-// What the multi step form that creates a gang holds
-export type GangCreationValues = {
-  gangCode: string;
-  type: CreateGangRequestBody["type"];
-  companyId: string;
-  status: NonNullable<CreateGangRequestBody["status"]>;
-  gangLeaderId: string;
-  // The other members, never including the leader
-  gangMemberIds: string[];
-};
-
-export type GangUpdateValues = Pick<GangCreationValues, "gangCode" | "status">;
-
-export type GangUpdateDialogProps = {
-  gang: Gang;
-  open: boolean;
-  onClose: () => void;
-};
-
-export type GangRosterProps = {
-  leader: GangAssignment;
-  // The other members, never including the leader
-  members: GangAssignment[];
-  // Also shows why and for how long someone is away
-  showsCoverDetails?: boolean;
-  // Shown at the end of the leader's row, for example a button
-  leaderAction?: ReactNode;
-  // Shown at the end of each member's row
-  memberAction?: (member: GangAssignment) => ReactNode;
-};
-
-// What the leader cover form holds
-export type LeaderCoverValues = {
-  coverStatus: GangCoverStatus;
-  coverReason: string;
-  // Dates as YYYY-MM-DD, empty when not chosen
-  coverStartDate: string;
-  coverEndDate: string;
-  // The operative covering the leader, empty when not covered
-  coverUserId: string;
-};
-
-// What the leader cover form gives on submit
-export type LeaderCoverOutput = UpdateGangCoverRequestBody;
-
-export type LeaderCoverDialogProps = {
-  gang: Gang;
-  open: boolean;
-  onClose: () => void;
-};
-
-export type MemberCoverDialogProps = {
-  gang: Gang;
-  // The specific member whose cover is being updated
-  member: GangAssignment;
-  open: boolean;
-  onClose: () => void;
-};
-
-export type GangPreviewProps = {
-  gangCode: string;
-  typeLabel: string;
-  companyName: string;
-  status: StatusBadgeItem;
-  leader?: FormCardOption;
-  // The other members, never including the leader
-  operatives: FormCardOption[];
-  // For example "3 of 5"
-  peopleCount: string;
-};
-
-export type GangLimitsCardProps = {
-  title: string;
-  // Empty while nothing has been saved
-  setting?: SaveGangSettingBody;
-  isLoading: boolean;
-  hasFailed: boolean;
-  // Marks the limits of the chosen gang type
-  isSelected?: boolean;
-};
-
-// How many people are chosen, and how that stands against the limits
-export type GangPeopleSummary = {
-  title: string;
-  description: string;
-};
-
-// Why the gang cannot go further, shown as an alert
-export type GangCreationProblem = {
-  title: string;
-  description?: string;
-};
-
-export type GangCreationDialogProps = {
-  open: boolean;
-  onClose: () => void;
 };
 
 export type GangDialogProps = {
@@ -510,18 +397,6 @@ export type GangSettingValues = {
   understaffedThreshold: string;
 };
 
-// The body of the request that saves a gang setting
-export type SaveGangSettingBody = {
-  maxMembersPerGang: number;
-  // A gang with fewer members than this is understaffed
-  understaffedThreshold: number;
-};
-
-// A saved gang setting, the same for roofing and scaffolding
-export type GangSettingView = SaveGangSettingBody & {
-  updatedAt: string;
-};
-
 export type GangSettingDialogProps = {
   open: boolean;
   title: string;
@@ -530,10 +405,6 @@ export type GangSettingDialogProps = {
   isSaving: boolean;
   onSave: (body: SaveGangSettingBody) => void;
   onClose: () => void;
-};
-
-export type GangChangeHistoryProps = {
-  history: GangMemberChangeHistory[];
 };
 
 export type GangSettingCardProps = {

@@ -12,7 +12,7 @@ import {
   useSaveScaffoldingGangSetting,
   useUpdateScaffoldingGangSetting,
 } from "@/hooks/useScaffoldingGangSettingHook";
-import type { SaveGangSettingBody } from "@/types/admin";
+import type { SaveGangSettingBody } from "@/types/gang";
 
 import GangSettingCard from "./GangSettingCard";
 

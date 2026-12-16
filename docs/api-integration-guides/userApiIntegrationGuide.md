@@ -11,14 +11,14 @@ TypeScript types for every request and response are in [`src/response-types/user
 ## 1. General Rules
 
 - **Response envelope.** Every response, success or error, has the shape `{ "status": "success" | "fail" | "error", "message": "...", "data": { ... } | null }`. `status` is `fail` for a `4xx` and `error` for a `5xx`.
-- **Signed in, administrators only.** Every user endpoint, reads included, needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). Other roles get `403`. A user reads their own record through `GET /api/v1/auth/me` (see the [Auth guide](./authApiIntegrationGuide.md)).
+- **Signed in, administrators only, except the list.** Every user endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `GET /api/v1/users` (the list) is also open to `roofingPlanner`; every other endpoint is for `administrator` only. Other roles get `403`. A user reads their own record through `GET /api/v1/auth/me` (see the [Auth guide](./authApiIntegrationGuide.md)).
 
   | Status | Message                                             | When                                                  |
   | ------ | --------------------------------------------------- | ----------------------------------------------------- |
   | `401`  | `You are not logged in. Please sign in to continue` | No `accessToken` cookie                               |
   | `401`  | `Invalid or expired access token`                   | Rotate the tokens, then retry once                    |
   | `401`  | `This account is inactive`                          | The account was deactivated; send the user to sign in |
-  | `403`  | `You do not have permission to perform this action` | The user is not an `administrator`                    |
+  | `403`  | `You do not have permission to perform this action` | The role is not allowed for this endpoint             |
 
 - **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 100 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
 - **Strict validation.** A missing, invalid or unknown field or query parameter returns `400 Validation failed`, with every problem in `data.errors[{ field, message }]`. `field` is `""` for an error about the whole body or query, such as an unknown field.
@@ -363,7 +363,7 @@ Field messages:
 
 ## 7. List Users
 
-`GET /api/v1/users`
+`GET /api/v1/users` (`administrator`, `roofingPlanner`)
 
 ### Query parameters
 

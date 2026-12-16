@@ -12,7 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { GangSettingCardProps, SaveGangSettingBody } from "@/types/admin";
+import type { GangSettingCardProps } from "@/types/admin";
+import type { SaveGangSettingBody } from "@/types/gang";
 import { formatDate } from "@/utils/format";
 
 import GangSettingDialog from "./GangSettingDialog";

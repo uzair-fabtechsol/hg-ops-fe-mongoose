@@ -15,7 +15,12 @@ import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
 import CardGrid from "@/components/common/CardGrid";
+import GangChangeHistory from "@/components/common/GangChangeHistory";
+import GangMemberCoverDialog from "@/components/common/GangMemberCoverDialog";
+import GangRoster from "@/components/common/GangRoster";
+import GangUpdateDialog from "@/components/common/GangUpdateDialog";
 import KeyValueList from "@/components/common/KeyValueList";
+import LeaderCoverDialog from "@/components/common/LeaderCoverDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
@@ -24,12 +29,6 @@ import { GANG_TYPE_OPTIONS } from "@/constants/gang";
 import { useGetGangDetails } from "@/hooks/gangHooks";
 import type { GangAssignment } from "@/response-types/gangResponseType";
 import { formatDate } from "@/utils/format";
-
-import GangChangeHistory from "./GangChangeHistory";
-import GangMemberCoverDialog from "./GangMemberCoverDialog";
-import GangRoster from "./GangRoster";
-import GangUpdateDialog from "./GangUpdateDialog";
-import LeaderCoverDialog from "./LeaderCoverDialog";
 
 // Everything about the gang whose ID is in the address
 // CMP

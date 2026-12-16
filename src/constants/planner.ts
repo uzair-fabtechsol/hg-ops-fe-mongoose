@@ -157,15 +157,6 @@ export const COMPLETION_FIX_SCHEMA = z.object({
   reason: z.string().trim().min(1, "A reason is required."),
 });
 
-export const PAIRING_SCHEMA = z.object({
-  gang: z.string(),
-  whoIsOff: z.string(),
-  coverFrom: z.string(),
-  dates: z.string(),
-  // A reason is required, because every change is recorded
-  reason: z.string().trim().min(1, "A reason is required."),
-});
-
 // Each card swaps the waiting-for-a-gang tab to the matching job screen
 export const CREATE_JOB_CARDS: (LinkCardItem & {
   view: Exclude<JobsView, "list">;

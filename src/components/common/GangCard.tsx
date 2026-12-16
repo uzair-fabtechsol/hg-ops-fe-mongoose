@@ -5,6 +5,7 @@ import { useState } from "react";
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
+import GangRoster from "@/components/common/GangRoster";
 import StatusBadge from "@/components/common/StatusBadge";
 import {
   Card,
@@ -16,13 +17,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useDeleteGang } from "@/hooks/gangHooks";
-import type { GangCardProps } from "@/types/admin";
-
-import GangRoster from "./GangRoster";
+import type { GangCardProps } from "@/types/gang";
 
 // One gang: its code, company and status, with the whole crew in one roster. Deleting is confirmed first.
 // CMP
-const GangCard = ({ gang }: GangCardProps) => {
+const GangCard = ({ gang, gangDetailsBasePath }: GangCardProps) => {
   // VARS
   const {
     _id: id,
@@ -91,7 +90,7 @@ const GangCard = ({ gang }: GangCardProps) => {
             Delete
           </AppButton>
           <AppButton
-            to={`/admin/gangs/${id}`}
+            to={`${gangDetailsBasePath}/${id}`}
             variant="outline"
             leftIcon={<AppIcon icon={CircleArrowOutUpRight} inheritColor />}
           >

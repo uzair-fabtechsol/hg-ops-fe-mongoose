@@ -12,6 +12,8 @@ import FormCardSelectField from "@/components/common/FormCardSelectField";
 import FormInputField from "@/components/common/FormInputField";
 import FormSearchSelect from "@/components/common/FormSearchSelect";
 import FormSelectField from "@/components/common/FormSelectField";
+import GangLimitsCard from "@/components/common/GangLimitsCard";
+import GangPreview from "@/components/common/GangPreview";
 import {
   GANG_CREATION_DEFAULT_VALUES,
   GANG_CREATION_SCHEMA,
@@ -36,11 +38,8 @@ import type {
   GangCreationValues,
   GangPeopleSummary,
   SaveGangSettingBody,
-} from "@/types/admin";
+} from "@/types/gang";
 import type { FormCardOption } from "@/types/ui";
-
-import GangLimitsCard from "./GangLimitsCard";
-import GangPreview from "./GangPreview";
 
 // HELPER FUNCTIONS
 const getOptionLabel = (

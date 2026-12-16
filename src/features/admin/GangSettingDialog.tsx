@@ -10,11 +10,8 @@ import {
   GANG_SETTING_SCHEMA,
   GANG_SETTING_DEFAULT_VALUES,
 } from "@/constants/gangSetting";
-import type {
-  GangSettingDialogProps,
-  GangSettingValues,
-  SaveGangSettingBody,
-} from "@/types/admin";
+import type { GangSettingDialogProps, GangSettingValues } from "@/types/admin";
+import type { SaveGangSettingBody } from "@/types/gang";
 
 // Form to set the most members one gang can have and the number below which it is understaffed
 // CMP

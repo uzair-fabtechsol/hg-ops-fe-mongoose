@@ -1046,7 +1046,7 @@ Every client route requires a signed-in administrator.
 
 **Action:** Port the gang delete added to the old backend. No new packages.
 
-- `DELETE /api/v1/gangs/:id` (Api # 7), administrators only, is refused while job visits or change history entries use the gang.
+- `DELETE /api/v1/gangs/:id` (Api # 7), administrators and roofing planners only, is refused while job visits or change history entries use the gang.
 - Job visits are read from the `jobVisits` collection until they are ported.
 
 ## Step 34: Variation Rule Delete API

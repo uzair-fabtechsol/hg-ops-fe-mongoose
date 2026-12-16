@@ -1,7 +1,7 @@
 // IMPORTS
 import Timeline from "@/components/common/Timeline";
 import type { GangMemberChangeHistory } from "@/response-types/gangResponseType";
-import type { GangChangeHistoryProps } from "@/types/admin";
+import type { GangChangeHistoryProps } from "@/types/gang";
 import type { TimelineItem } from "@/types/ui";
 import { formatDate, formatUtcDate } from "@/utils/format";
 

@@ -10,6 +10,8 @@ import AppPagination from "@/components/common/AppPagination";
 import AppSearchBar from "@/components/common/AppSearchBar";
 import AppSearchFilter from "@/components/common/AppSearchFilter";
 import CardGrid from "@/components/common/CardGrid";
+import GangCard from "@/components/common/GangCard";
+import GangCreationDialog from "@/components/common/GangCreationDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
@@ -27,14 +29,12 @@ import { useGetGangs } from "@/hooks/gangHooks";
 import { useGetCompanies } from "@/hooks/useCompanyHook";
 import { cn } from "@/lib/utils";
 import type { GangType } from "@/response-types/gangResponseType";
-import type { GangStatusFilter } from "@/types/admin";
-
-import GangCard from "./GangCard";
-import GangCreationDialog from "./GangCreationDialog";
+import type { GangStatusFilter, GangsTabProps } from "@/types/gang";
 
 // The searchable, filtered and paged gangs of one type
+// NOTE: shared by the administrator and the roofing planner, each with their own gang details page
 // CMP
-const GangsTab = () => {
+const GangsTab = ({ gangDetailsBasePath }: GangsTabProps) => {
   // VARS
   const [gangType, setGangType] = useState<GangType>("roofing");
   const [search, setSearch] = useState("");
@@ -177,7 +177,11 @@ const GangsTab = () => {
           <div className={cn(isLoadingPage && "opacity-60")}>
             <CardGrid columns={3}>
               {gangs.map((gang) => (
-                <GangCard key={gang._id} gang={gang} />
+                <GangCard
+                  key={gang._id}
+                  gang={gang}
+                  gangDetailsBasePath={gangDetailsBasePath}
+                />
               ))}
             </CardGrid>
           </div>

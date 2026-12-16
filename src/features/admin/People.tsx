@@ -1,8 +1,9 @@
 // IMPORTS
+import GangsTab from "@/components/common/GangsTab";
 import PageTabs from "@/components/common/PageTabs";
+import { ADMIN_GANG_DETAILS_PATH } from "@/constants/gang";
 
 import GangSettingsTab from "./GangSettingsTab";
-import GangsTab from "./GangsTab";
 import InspectorsTab from "./InspectorsTab";
 import OperativesAndRatesTab from "./OperativesAndRatesTab";
 import UsersAndRolesTab from "./UsersAndRolesTab";
@@ -32,7 +33,11 @@ const People = () => {
           label: "Gang settings",
           content: <GangSettingsTab />,
         },
-        { value: "gangs", label: "Gangs", content: <GangsTab /> },
+        {
+          value: "gangs",
+          label: "Gangs",
+          content: <GangsTab gangDetailsBasePath={ADMIN_GANG_DETAILS_PATH} />,
+        },
         {
           value: "inspectors",
           label: "Inspectors",

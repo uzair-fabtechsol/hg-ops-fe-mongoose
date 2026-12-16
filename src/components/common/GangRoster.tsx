@@ -6,7 +6,7 @@ import AppIcon from "@/components/common/AppIcon";
 import StatusBadge from "@/components/common/StatusBadge";
 import { cn } from "@/lib/utils";
 import type { GangAssignment } from "@/response-types/gangResponseType";
-import type { GangRosterProps } from "@/types/admin";
+import type { GangRosterProps } from "@/types/gang";
 import { formatUtcDate } from "@/utils/format";
 
 // HELPER FUNCTIONS

@@ -1,5 +1,5 @@
 // IMPORTS
-import GangDetails from "@/features/admin/GangDetails";
+import GangDetails from "@/components/common/GangDetails";
 
 // CMP
 const AdminGangDetailPage = () => {

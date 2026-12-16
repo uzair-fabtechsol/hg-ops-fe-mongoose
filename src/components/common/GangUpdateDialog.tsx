@@ -12,7 +12,7 @@ import {
   GANG_UPDATE_SCHEMA,
 } from "@/constants/gang";
 import { useUpdateGang } from "@/hooks/gangHooks";
-import type { GangUpdateDialogProps, GangUpdateValues } from "@/types/admin";
+import type { GangUpdateDialogProps, GangUpdateValues } from "@/types/gang";
 
 // Form to change the code and status of one gang
 // CMP

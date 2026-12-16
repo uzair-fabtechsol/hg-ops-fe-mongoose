@@ -4,17 +4,21 @@ import { z } from "zod";
 import type { UserRole } from "@/response-types/userResponseType";
 import { ALL_FILTER } from "@/constants/user";
 import type { GangType } from "@/response-types/gangResponseType";
+import type { GangValues } from "@/types/admin";
 import type {
   GangCreationValues,
   GangStatusFilter,
-  GangValues,
   LeaderCoverOutput,
   LeaderCoverValues,
-} from "@/types/admin";
+} from "@/types/gang";
 import type { AppFilterItem } from "@/types/ui";
 import { getUtcToday } from "@/utils/date";
 
 // CONSTANTS
+// Where each role opens a gang's details, followed by the gang ID
+export const ADMIN_GANG_DETAILS_PATH = "/admin/gangs";
+export const PLANNER_GANG_DETAILS_PATH = "/planner/gangs";
+
 export const GANG_TYPE_OPTIONS: { value: GangType; label: string }[] = [
   { value: "roofing", label: "Roofing" },
   { value: "scaffolding", label: "Scaffolding" },
@@ -78,12 +82,26 @@ export const LEADER_COVER_SCHEMA = z
     }
   })
   .transform(
-    ({ coverStatus, coverEndDate, coverUserId, ...absence }): LeaderCoverOutput =>
+    ({
+      coverStatus,
+      coverEndDate,
+      coverUserId,
+      ...absence
+    }): LeaderCoverOutput =>
       coverStatus === "present"
         ? { coverStatus }
         : coverStatus === "covered"
-          ? { coverStatus, coverUserId, ...absence, coverEndDate: coverEndDate || undefined }
-          : { coverStatus, ...absence, coverEndDate: coverEndDate || undefined },
+          ? {
+              coverStatus,
+              coverUserId,
+              ...absence,
+              coverEndDate: coverEndDate || undefined,
+            }
+          : {
+              coverStatus,
+              ...absence,
+              coverEndDate: coverEndDate || undefined,
+            },
   );
 
 // The fields of each step, in the order of the steps. "Next" checks only these.

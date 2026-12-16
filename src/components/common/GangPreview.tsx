@@ -12,7 +12,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import type { GangPreviewProps } from "@/types/admin";
+import type { GangPreviewProps } from "@/types/gang";
 import type { FormCardOption } from "@/types/ui";
 import { getInitials } from "@/utils/format";
 

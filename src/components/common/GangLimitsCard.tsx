@@ -2,7 +2,7 @@
 import KeyValueList from "@/components/common/KeyValueList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import type { GangLimitsCardProps } from "@/types/admin";
+import type { GangLimitsCardProps } from "@/types/gang";
 
 // The size limits that the gang setting of one type puts on a new gang
 // CMP
