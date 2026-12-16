@@ -10,6 +10,9 @@ import type {
   GetJobStatsResponse,
   GetJobsQueryParams,
   GetJobsResponse,
+  ReassignJobGangRequestBody,
+  ReassignJobGangResponse,
+  UnassignJobGangResponse,
   UpdateJobRequestBody,
   UpdateJobResponse,
 } from "@/response-types/jobResponseType";
@@ -61,6 +64,33 @@ export const assignGangToJob = async ({
   const response = await axiosClient.post<Success<AssignGangToJobResponse>>(
     `/jobs/${jobId}/assignments`,
     body,
+  );
+
+  return response.data;
+};
+
+// NOTE: PATCH /jobs/:id/assignments. Moves an allocated job to another gang.
+// FUNCTION
+export const reassignJobGang = async ({
+  jobId,
+  body,
+}: {
+  jobId: string;
+  body: ReassignJobGangRequestBody;
+}) => {
+  const response = await axiosClient.patch<Success<ReassignJobGangResponse>>(
+    `/jobs/${jobId}/assignments`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: DELETE /jobs/:id/assignments. Takes an allocated job off its gang.
+// FUNCTION
+export const unassignJobGang = async (jobId: string) => {
+  const response = await axiosClient.delete<Success<UnassignJobGangResponse>>(
+    `/jobs/${jobId}/assignments`,
   );
 
   return response.data;

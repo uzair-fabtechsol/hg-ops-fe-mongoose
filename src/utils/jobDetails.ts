@@ -30,6 +30,10 @@ export const getJobItems = (job: Job) => [
     value: job.connectReference ?? NO_REFERENCE_LABEL,
   },
   { label: "Address", value: job.address },
+  {
+    label: "Gang",
+    value: job.jobAssignmentDetails?.gangDetails?.gangCode ?? EMPTY_VALUE,
+  },
   { label: "Client due date", value: toDay(job.clientDueDate) },
   { label: "Planned due date", value: toDay(job.plannedDueDate) },
   {

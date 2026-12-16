@@ -14,6 +14,8 @@ import {
   getJobDetails,
   getJobs,
   getJobStats,
+  reassignJobGang,
+  unassignJobGang,
   updateJob,
 } from "@/services/jobService";
 import { handleApiError } from "@/utils/apiError";
@@ -29,6 +31,8 @@ export const JOB_KEYS = {
   stats: ["jobs", "stats"],
   update: ["jobs", "update"],
   assignGang: ["jobs", "assignGang"],
+  reassignGang: ["jobs", "reassignGang"],
+  unassignGang: ["jobs", "unassignGang"],
   delete: ["jobs", "delete"],
 } as const;
 
@@ -135,6 +139,40 @@ export const useAssignGangToJob = () => {
   return useMutation({
     mutationKey: JOB_KEYS.assignGang,
     mutationFn: assignGangToJob,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      return queryClient.invalidateQueries({ queryKey: JOB_KEYS.all });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useReassignJobGang = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_KEYS.reassignGang,
+    mutationFn: reassignJobGang,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      return queryClient.invalidateQueries({ queryKey: JOB_KEYS.all });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useUnassignJobGang = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_KEYS.unassignGang,
+    mutationFn: unassignJobGang,
     onSuccess: (response) => {
       handleApiSuccess(response);
       return queryClient.invalidateQueries({ queryKey: JOB_KEYS.all });

@@ -1,11 +1,12 @@
 // IMPORTS
-import { PencilLine } from "lucide-react";
+import { PencilLine, Repeat, UserMinus } from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormSection from "@/components/common/FormSection";
 import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import PageFlexCol from "@/components/common/PageFlexCol";
@@ -13,7 +14,7 @@ import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import Timeline from "@/components/common/Timeline";
 import { JOB_STATUS_TONES } from "@/constants/jobColumns";
-import { useGetJobDetails } from "@/hooks/useJobHook";
+import { useGetJobDetails, useUnassignJobGang } from "@/hooks/useJobHook";
 import type { JobRecordDetailsProps } from "@/types/planner";
 import { camelToTitleCase } from "@/utils/format";
 import { getClientItems, getCompanyItems } from "@/utils/jobRecords";
@@ -35,8 +36,15 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   const job = data?.data.job;
   const [isEditing, setIsEditing] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
+  const [isUnassignOpen, setIsUnassignOpen] = useState(false);
+  const { mutate: unassignGang, isPending: isUnassigning } =
+    useUnassignJobGang();
 
   // FUNCTIONS
+  // After a failure the dialog stays open, with the reason shown in a toast
+  const handleUnassign = () => {
+    unassignGang(jobId, { onSuccess: () => setIsUnassignOpen(false) });
+  };
 
   // JSX
   if (isPending) return <AppPageLoader />;
@@ -55,8 +63,12 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
     contractDetails,
     priorityRuleDetails,
     jobChangeHistoryDetails,
+    jobAssignmentDetails,
     status,
   } = job;
+  // NOTE: the API moves or unassigns only an allocated job that has a gang
+  const canChangeGang = status === "allocated" && Boolean(jobAssignmentDetails);
+  const gangCode = jobAssignmentDetails?.gangDetails?.gangCode;
   // NOTE: a private job has no contract, so the sections are numbered from the list
   const sections = [
     { title: "Job details", items: getJobItems(job) },
@@ -122,10 +134,27 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
               label={camelToTitleCase(status)}
               tone={JOB_STATUS_TONES[status]}
             />
-            {status === "new" && !job.jobAssignmentDetails && (
+            {status === "new" && !jobAssignmentDetails && (
               <AppButton onClick={() => setIsAssignDialogOpen(true)}>
                 Assign
               </AppButton>
+            )}
+            {canChangeGang && (
+              <>
+                <AppButton
+                  variant="outline"
+                  leftIcon={<AppIcon icon={UserMinus} inheritColor />}
+                  onClick={() => setIsUnassignOpen(true)}
+                >
+                  Unassign
+                </AppButton>
+                <AppButton
+                  leftIcon={<AppIcon icon={Repeat} inheritColor />}
+                  onClick={() => setIsAssignDialogOpen(true)}
+                >
+                  Change gang
+                </AppButton>
+              </>
             )}
             <AppButton
               leftIcon={<AppIcon icon={PencilLine} inheritColor />}
@@ -166,6 +195,19 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
           onClose={() => setIsAssignDialogOpen(false)}
         />
       )}
+      {/* NOTE: it stays on screen while the request runs */}
+      <ConfirmDialog
+        open={isUnassignOpen}
+        onClose={() => setIsUnassignOpen(false)}
+        variant="warning"
+        icon={UserMinus}
+        title="Unassign the gang?"
+        description="The job goes back to waiting for a gang."
+        message={`This job will be taken off ${gangCode ? `gang ${gangCode}` : "its gang"} and its status will go back to New.`}
+        confirmLabel="Unassign gang"
+        onConfirm={handleUnassign}
+        isPending={isUnassigning}
+      />
     </PageFlexCol>
   );
 };

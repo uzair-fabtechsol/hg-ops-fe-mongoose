@@ -384,3 +384,30 @@ export interface AssignGangToJobRequestBody {
 export type AssignGangToJobResponse =
   | SuccessApiResponse<JobResponseData, "Job assigned to gang successfully">
   | ApiErrorResponse;
+
+// ============================================================================
+// API 8: PATCH /api/v1/jobs/:id/assignments (Move a job to another gang)
+// ============================================================================
+
+// The same body as API 7. The gang must differ from the job's current gang
+export interface ReassignJobGangRequestBody {
+  gangId: string;
+}
+
+// The job keeps the status "allocated"; jobAssignmentDetails holds the new gang
+export type ReassignJobGangResponse =
+  | SuccessApiResponse<
+      JobResponseData,
+      "Job moved to another gang successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 9: DELETE /api/v1/jobs/:id/assignments (Take a job off its gang)
+// ============================================================================
+
+// No request body. The job is returned with status "new" and
+// jobAssignmentDetails null
+export type UnassignJobGangResponse =
+  | SuccessApiResponse<JobResponseData, "Job unassigned from gang successfully">
+  | ApiErrorResponse;
