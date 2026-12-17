@@ -505,8 +505,10 @@ export type JobVisitDialogProps = {
   onClose: () => void;
 };
 
+// Pass the job to list its visits, or the gang to list its visits
 export type JobVisitsTableProps = {
-  jobId: string;
+  jobId?: string;
+  gangId?: string;
 };
 
 export type JobVisitRecordDetailsProps = {

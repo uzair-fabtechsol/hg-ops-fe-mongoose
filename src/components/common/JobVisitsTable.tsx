@@ -9,16 +9,20 @@ import AppLoader from "@/components/common/AppLoader";
 import AppTable from "@/components/common/AppTable";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import EmptyState from "@/components/common/EmptyState";
-import { JOB_VISIT_COLUMNS, JOB_VISITS_PER_PAGE } from "@/constants/jobVisit";
+import {
+  GANG_VISIT_COLUMNS,
+  JOB_VISIT_COLUMNS,
+  JOB_VISITS_PER_PAGE,
+} from "@/constants/jobVisit";
 import { useDeleteJobVisit, useGetJobVisits } from "@/hooks/useJobVisitHook";
 import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
 import type { JobVisitsTableProps } from "@/types/planner";
 import type { AppTableColumn } from "@/types/ui";
 import { formatUtcDate } from "@/utils/format";
 
-// The visits of one job, newest visit date first
+// The visits of one job, or of one gang, newest visit date first
 // CMP
-const JobVisitsTable = ({ jobId }: JobVisitsTableProps) => {
+const JobVisitsTable = ({ jobId, gangId }: JobVisitsTableProps) => {
   // VARS
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -27,6 +31,7 @@ const JobVisitsTable = ({ jobId }: JobVisitsTableProps) => {
   const { data, isPending, isError, isPlaceholderData, refetch } =
     useGetJobVisits({
       jobId,
+      gangId,
       page,
       limit: JOB_VISITS_PER_PAGE,
       sortBy: "visitDate",
@@ -49,7 +54,7 @@ const JobVisitsTable = ({ jobId }: JobVisitsTableProps) => {
   };
 
   const columns: AppTableColumn<JobVisitResponseData>[] = [
-    ...JOB_VISIT_COLUMNS,
+    ...(gangId ? GANG_VISIT_COLUMNS : JOB_VISIT_COLUMNS),
     {
       key: "actions",
       label: "Actions",
@@ -61,7 +66,9 @@ const JobVisitsTable = ({ jobId }: JobVisitsTableProps) => {
               label: "View",
               icon: Eye,
               onSelect: () =>
-                navigate(`/planner/jobs/${jobId}/visits/${visit._id}`),
+                navigate(
+                  `/planner/jobs/${visit.jobDetails?._id ?? jobId}/visits/${visit._id}`,
+                ),
             },
             // NOTE: the API deletes only a planned visit
             ...(visit.status === "planned"

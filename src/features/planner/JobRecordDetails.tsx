@@ -14,6 +14,7 @@ import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormSection from "@/components/common/FormSection";
+import JobVisitsTable from "@/components/common/JobVisitsTable";
 import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
@@ -35,7 +36,6 @@ import JobAssignGangDialog from "./JobAssignGangDialog";
 import JobEditDialog from "./JobEditDialog";
 import JobLocationDetails from "./JobLocationDetails";
 import JobVisitDialog from "./JobVisitDialog";
-import JobVisitsTable from "./JobVisitsTable";
 
 // Everything about the job with this ID
 // CMP

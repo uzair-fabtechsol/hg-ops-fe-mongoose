@@ -12,6 +12,7 @@ import GangChangeHistory from "@/components/common/GangChangeHistory";
 import GangMemberCoverDialog from "@/components/common/GangMemberCoverDialog";
 import GangRoster from "@/components/common/GangRoster";
 import GangUpdateDialog from "@/components/common/GangUpdateDialog";
+import JobVisitsTable from "@/components/common/JobVisitsTable";
 import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import LeaderCoverDialog from "@/components/common/LeaderCoverDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
@@ -145,7 +146,11 @@ const GangDetails = () => {
           />
         </FormSection>
 
-        <FormSection number={4} title="Change history">
+        <FormSection number={4} title="Job visits">
+          <JobVisitsTable gangId={gang._id} />
+        </FormSection>
+
+        <FormSection number={5} title="Change history">
           <GangChangeHistory history={gang.gangMemberChangeHistoryDetails} />
         </FormSection>
       </div>

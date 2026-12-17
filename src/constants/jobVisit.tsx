@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import StatusBadge from "@/components/common/StatusBadge";
+import { NO_REFERENCE_LABEL } from "@/constants/job";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { Job } from "@/response-types/jobResponseType";
 import type {
@@ -113,3 +114,26 @@ export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [
     ),
   },
 ];
+
+// NOTE: a gang's visits belong to many jobs, so the job replaces the gang column
+export const GANG_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] =
+  JOB_VISIT_COLUMNS.map((column) =>
+    column.key === "gangDetails"
+      ? {
+          key: "jobDetails",
+          label: "Job",
+          render: ({ jobDetails }) =>
+            jobDetails ? (
+              <span
+                className="block max-w-xs truncate"
+                title={jobDetails.address}
+              >
+                {jobDetails.connectReference ?? NO_REFERENCE_LABEL} ·{" "}
+                {jobDetails.address}
+              </span>
+            ) : (
+              EMPTY_VALUE
+            ),
+        }
+      : column,
+  );

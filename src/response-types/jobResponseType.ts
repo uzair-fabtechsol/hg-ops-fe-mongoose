@@ -21,7 +21,11 @@ export type ApiErrorResponse = {
   status: "fail" | "error";
   message: string;
   data:
-    ValidationErrorData | JobInUseErrorData | DeleteJobBlockedErrorData | null;
+    | ValidationErrorData
+    | JobInUseErrorData
+    | DeleteJobBlockedErrorData
+    | PlannedVisitsErrorData
+    | null;
 };
 
 // data of a 400 "Validation failed", and of the 400 an update gets when the job
@@ -342,6 +346,12 @@ export type UpdateJobResponse =
 // ============================================================================
 // API 5: DELETE /api/v1/jobs/:id (Delete a job)
 // ============================================================================
+
+// data of the 400 when a job cannot be moved to another gang or taken off its
+// gang because it has planned visits
+export interface PlannedVisitsErrorData {
+  plannedVisits: number;
+}
 
 // data of the 400 "This job cannot be deleted because it is used ..."
 export interface DeleteJobBlockedErrorData {
