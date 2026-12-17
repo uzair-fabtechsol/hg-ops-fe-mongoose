@@ -20,12 +20,13 @@ import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import { GANG_TYPE_OPTIONS } from "@/constants/gang";
 import { useGetGangDetails } from "@/hooks/gangHooks";
+import type { GangDetailsProps } from "@/types/gang";
 import type { GangAssignment } from "@/response-types/gangResponseType";
 import { formatDate } from "@/utils/format";
 
 // Everything about the gang whose ID is in the address
 // CMP
-const GangDetails = () => {
+const GangDetails = ({ showVisits = false }: GangDetailsProps) => {
   // VARS
   const { id = "" } = useParams();
   const { data, isPending } = useGetGangDetails(id);
@@ -146,11 +147,13 @@ const GangDetails = () => {
           />
         </FormSection>
 
-        <FormSection number={4} title="Job visits">
-          <JobVisitsTable gangId={gang._id} />
-        </FormSection>
+        {showVisits && (
+          <FormSection number={4} title="Job visits">
+            <JobVisitsTable gangId={gang._id} />
+          </FormSection>
+        )}
 
-        <FormSection number={5} title="Change history">
+        <FormSection number={showVisits ? 5 : 4} title="Change history">
           <GangChangeHistory history={gang.gangMemberChangeHistoryDetails} />
         </FormSection>
       </div>

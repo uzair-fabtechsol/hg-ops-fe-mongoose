@@ -139,3 +139,8 @@ export type GangCreationDialogProps = {
 export type GangChangeHistoryProps = {
   history: GangMemberChangeHistory[];
 };
+
+export type GangDetailsProps = {
+  // Job visits are readable by roofing planners only
+  showVisits?: boolean;
+};

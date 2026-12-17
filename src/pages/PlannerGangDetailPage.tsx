@@ -8,7 +8,7 @@ const PlannerGangDetailPage = () => {
   // FUNCTIONS
 
   // JSX
-  return <GangDetails />;
+  return <GangDetails showVisits />;
 };
 
 export default PlannerGangDetailPage;
