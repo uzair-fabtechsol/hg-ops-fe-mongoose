@@ -94,6 +94,16 @@ export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [
     ),
   },
   {
+    key: "isOutOfRange",
+    label: "Date range",
+    render: ({ isOutOfRange }) => (
+      <StatusBadge
+        label={isOutOfRange ? "Out of range" : "In range"}
+        tone={isOutOfRange ? "danger" : "success"}
+      />
+    ),
+  },
+  {
     key: "notes",
     label: "Notes",
     render: ({ notes }) => (
