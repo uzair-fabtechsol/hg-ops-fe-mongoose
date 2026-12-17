@@ -8,7 +8,12 @@ import {
 
 import { JOB_KEYS } from "@/hooks/useJobHook";
 import type { ListJobVisitsQuery } from "@/response-types/jobVisitResponseType";
-import { createJobVisit, getJobVisits } from "@/services/jobVisitService";
+import {
+  createJobVisit,
+  deleteJobVisit,
+  getJobVisitDetails,
+  getJobVisits,
+} from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
 
@@ -17,6 +22,8 @@ import { handleApiSuccess } from "@/utils/apiSuccess";
 export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
   list: ["jobVisits", "list"],
+  details: ["jobVisits", "details"],
+  delete: ["jobVisits", "delete"],
   create: ["jobVisits", "create"],
 } as const;
 
@@ -50,3 +57,30 @@ export const useGetJobVisits = (query: ListJobVisitsQuery = {}) =>
     // The current rows stay on screen while another page loads
     placeholderData: keepPreviousData,
   });
+
+// Waits until there is a job visit ID
+// FUNCTION
+export const useGetJobVisitDetails = (jobVisitId: string) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.details, jobVisitId],
+    queryFn: () => getJobVisitDetails(jobVisitId),
+    enabled: Boolean(jobVisitId),
+  });
+
+// FUNCTION
+export const useDeleteJobVisit = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.delete,
+    mutationFn: deleteJobVisit,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      // NOTE: only the lists, because the deleted visit's details no longer exist
+      return queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.list });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};

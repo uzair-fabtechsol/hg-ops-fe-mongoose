@@ -3,6 +3,8 @@ import { axiosClient } from "@/lib/axios";
 import type {
   CreateJobVisitRequestBody,
   CreateJobVisitResponse,
+  DeleteJobVisitResponse,
+  GetJobVisitResponse,
   ListJobVisitsQuery,
   ListJobVisitsResponse,
 } from "@/response-types/jobVisitResponseType";
@@ -28,6 +30,26 @@ export const getJobVisits = async (query: ListJobVisitsQuery) => {
   const response = await axiosClient.get<Success<ListJobVisitsResponse>>(
     "/job-visits",
     { params: query },
+  );
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id
+// FUNCTION
+export const getJobVisitDetails = async (jobVisitId: string) => {
+  const response = await axiosClient.get<Success<GetJobVisitResponse>>(
+    `/job-visits/${jobVisitId}`,
+  );
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id
+// FUNCTION
+export const deleteJobVisit = async (jobVisitId: string) => {
+  const response = await axiosClient.delete<Success<DeleteJobVisitResponse>>(
+    `/job-visits/${jobVisitId}`,
   );
 
   return response.data;

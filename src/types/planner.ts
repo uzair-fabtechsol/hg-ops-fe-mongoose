@@ -504,3 +504,7 @@ export type JobVisitDialogProps = {
 export type JobVisitsTableProps = {
   jobId: string;
 };
+
+export type JobVisitRecordDetailsProps = {
+  visitId: string;
+};
