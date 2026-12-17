@@ -1,8 +1,14 @@
 // IMPORTS
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { JOB_KEYS } from "@/hooks/useJobHook";
-import { createJobVisit } from "@/services/jobVisitService";
+import type { ListJobVisitsQuery } from "@/response-types/jobVisitResponseType";
+import { createJobVisit, getJobVisits } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
 
@@ -10,6 +16,7 @@ import { handleApiSuccess } from "@/utils/apiSuccess";
 // Every job visit key lives here, so any other code reuses it from this object
 export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
+  list: ["jobVisits", "list"],
   create: ["jobVisits", "create"],
 } as const;
 
@@ -33,3 +40,13 @@ export const useCreateJobVisit = () => {
     },
   });
 };
+
+// NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
+// FUNCTION
+export const useGetJobVisits = (query: ListJobVisitsQuery = {}) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.list, query],
+    queryFn: () => getJobVisits(query),
+    // The current rows stay on screen while another page loads
+    placeholderData: keepPreviousData,
+  });

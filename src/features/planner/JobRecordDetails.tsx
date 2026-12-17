@@ -35,6 +35,7 @@ import JobAssignGangDialog from "./JobAssignGangDialog";
 import JobEditDialog from "./JobEditDialog";
 import JobLocationDetails from "./JobLocationDetails";
 import JobVisitDialog from "./JobVisitDialog";
+import JobVisitsTable from "./JobVisitsTable";
 
 // Everything about the job with this ID
 // CMP
@@ -207,7 +208,11 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
         </FormSection>
       ))}
 
-      <FormSection number={sections.length + 1} title="Change history">
+      <FormSection number={sections.length + 1} title="Job visits">
+        <JobVisitsTable jobId={jobId} />
+      </FormSection>
+
+      <FormSection number={sections.length + 2} title="Change history">
         {jobChangeHistoryDetails.length === 0 ? (
           <p className="text-muted-foreground">No changes have been recorded</p>
         ) : (

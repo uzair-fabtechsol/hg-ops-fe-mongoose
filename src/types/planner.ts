@@ -500,3 +500,7 @@ export type JobVisitDialogProps = {
   open: boolean;
   onClose: () => void;
 };
+
+export type JobVisitsTableProps = {
+  jobId: string;
+};

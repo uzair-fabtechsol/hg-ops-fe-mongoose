@@ -1,7 +1,15 @@
 // IMPORTS
 import { z } from "zod";
 
+import StatusBadge from "@/components/common/StatusBadge";
+import { EMPTY_VALUE } from "@/constants/ui";
 import type { Job } from "@/response-types/jobResponseType";
+import type {
+  JobVisitResponseData,
+  JobVisitStatus,
+} from "@/response-types/jobVisitResponseType";
+import type { AppTableColumn, StatusTone } from "@/types/ui";
+import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 import type { JobVisitValues } from "@/types/planner";
 
 // CONSTANTS
@@ -54,3 +62,49 @@ export const getJobVisitSchema = (job: Job) => {
       }
     });
 };
+
+export const JOB_VISITS_PER_PAGE = 10;
+
+export const JOB_VISIT_STATUS_TONES: Record<JobVisitStatus, StatusTone> = {
+  planned: "neutral",
+  completed: "success",
+  cancelled: "danger",
+};
+
+// The columns of the job visits table
+export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [
+  {
+    key: "visitDate",
+    label: "Visit date",
+    render: ({ visitDate }) => formatUtcDate(visitDate),
+  },
+  {
+    key: "visitNumber",
+    label: "Visit no.",
+    render: ({ visitNumber }) => `#${visitNumber}`,
+  },
+  {
+    key: "gangDetails",
+    label: "Gang",
+    render: ({ gangDetails }) => gangDetails?.gangCode ?? EMPTY_VALUE,
+  },
+  {
+    key: "status",
+    label: "Status",
+    render: ({ status }) => (
+      <StatusBadge
+        label={camelToTitleCase(status)}
+        tone={JOB_VISIT_STATUS_TONES[status]}
+      />
+    ),
+  },
+  {
+    key: "notes",
+    label: "Notes",
+    render: ({ notes }) => (
+      <span className="block max-w-xs truncate" title={notes ?? undefined}>
+        {notes ?? EMPTY_VALUE}
+      </span>
+    ),
+  },
+];
