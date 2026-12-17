@@ -1,12 +1,5 @@
 // IMPORTS
-import {
-  History,
-  House,
-  Info,
-  PencilLine,
-  UserRoundCheck,
-  UsersRound,
-} from "lucide-react";
+import { PencilLine, UserRoundCheck } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 
@@ -14,16 +7,15 @@ import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
-import CardGrid from "@/components/common/CardGrid";
+import FormSection from "@/components/common/FormSection";
 import GangChangeHistory from "@/components/common/GangChangeHistory";
 import GangMemberCoverDialog from "@/components/common/GangMemberCoverDialog";
 import GangRoster from "@/components/common/GangRoster";
 import GangUpdateDialog from "@/components/common/GangUpdateDialog";
-import KeyValueList from "@/components/common/KeyValueList";
+import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import LeaderCoverDialog from "@/components/common/LeaderCoverDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
-import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import { GANG_TYPE_OPTIONS } from "@/constants/gang";
 import { useGetGangDetails } from "@/hooks/gangHooks";
@@ -86,53 +78,48 @@ const GangDetails = () => {
       />
 
       <div className="flex flex-col gap-4">
-        <CardGrid columns={2}>
-          <SectionCard title="Gang details" icon={Info}>
-            <KeyValueList
+        <FormSection number={1} title="Gang details">
+          <KeyValueBoxes
+            items={[
+              { label: "Gang code", value: gang.gangCode },
+              { label: "Type", value: typeLabel },
+              { label: "People (leader included)", value: gang.totalMembers },
+              { label: "Understaffed", value: isUnderstaffed ? "Yes" : "No" },
+              { label: "Created", value: formatDate(gang.createdAt) },
+              { label: "Last updated", value: formatDate(gang.updatedAt) },
+            ]}
+          />
+        </FormSection>
+
+        <FormSection number={2} title="Company">
+          {companyDetails ? (
+            <KeyValueBoxes
               items={[
-                { label: "Gang code", value: gang.gangCode },
-                { label: "Type", value: typeLabel },
-                { label: "People (leader included)", value: gang.totalMembers },
-                { label: "Understaffed", value: isUnderstaffed ? "Yes" : "No" },
-                { label: "Created", value: formatDate(gang.createdAt) },
-                { label: "Last updated", value: formatDate(gang.updatedAt) },
+                {
+                  label: "Name",
+                  value: companyDetails.registeredBusinessName,
+                },
+                {
+                  label: "Company number",
+                  value: companyDetails.companyNumber ?? "–",
+                },
+                {
+                  label: "VAT number",
+                  value: companyDetails.vatNumber ?? "–",
+                },
+                { label: "Email", value: companyDetails.email },
+                { label: "Phone", value: companyDetails.phone ?? "–" },
+                { label: "Address", value: companyDetails.fullAddress },
               ]}
             />
-          </SectionCard>
+          ) : (
+            <p className="text-muted-foreground">
+              The company no longer exists
+            </p>
+          )}
+        </FormSection>
 
-          <SectionCard title="Company" icon={House}>
-            {companyDetails ? (
-              <KeyValueList
-                items={[
-                  {
-                    label: "Name",
-                    value: companyDetails.registeredBusinessName,
-                  },
-                  {
-                    label: "Company number",
-                    value: companyDetails.companyNumber ?? "–",
-                  },
-                  {
-                    label: "VAT number",
-                    value: companyDetails.vatNumber ?? "–",
-                  },
-                  { label: "Email", value: companyDetails.email },
-                  { label: "Phone", value: companyDetails.phone ?? "–" },
-                  { label: "Address", value: companyDetails.fullAddress },
-                ]}
-              />
-            ) : (
-              <p className="text-muted-foreground">
-                The company no longer exists
-              </p>
-            )}
-          </SectionCard>
-        </CardGrid>
-
-        <SectionCard
-          title={`Crew (${gang.gangMembers.length + 1})`}
-          icon={UsersRound}
-        >
+        <FormSection number={3} title={`Crew (${gang.gangMembers.length + 1})`}>
           <GangRoster
             leader={gang.gangLeader}
             members={gang.gangMembers}
@@ -156,11 +143,11 @@ const GangDetails = () => {
               </AppButton>
             )}
           />
-        </SectionCard>
+        </FormSection>
 
-        <SectionCard title="Change history" icon={History}>
+        <FormSection number={4} title="Change history">
           <GangChangeHistory history={gang.gangMemberChangeHistoryDetails} />
-        </SectionCard>
+        </FormSection>
       </div>
 
       <GangUpdateDialog
