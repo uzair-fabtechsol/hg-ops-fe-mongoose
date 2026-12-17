@@ -1074,7 +1074,7 @@ Every client route requires a signed-in administrator.
 - **Models:**
   - `src/models/jobModel.ts` (`jobs`): the location is embedded; the company, client, contract and priority rule are references. The assigned gang is stored on the job as `gangId` (`null` until assigned, indexed), instead of the old backend's `jobAssignments` collection: a job has at most one gang, and assignments can still be listed by querying jobs by `gangId`. The response keeps the old shape, `jobAssignmentDetails: { gangDetails }`.
   - `src/models/jobChangeHistoryModel.ts` (`jobChangeHistories`): its own collection, because the history grows without limit and outlives a deleted job. Entries are never edited, so there is no `updatedAt`.
-- **Not ported yet:** job visits and visit SOR lines. The old backend has no API for them, only the schema. The job, contract and gang guards read the `jobVisits` and `jobVisitSorLines` collections directly until they are ported.
+- **Not ported yet:** job visits and visit SOR lines, apart from the planner's visit APIs (Step 37). The old backend has no API for them, only the schema. The job, contract and gang guards read the `jobVisits` and `jobVisitSorLines` collections directly until they are ported.
 - **Transactions:** update, delete, assign, move and unassign save the job (with its gang) and its history entry in one transaction, and only if the job is unchanged since it was read (`409` otherwise).
 - **Other modules:** the client, company, contract, priority rule, gang and user guards now count jobs and job change history through these models. The gang delete guard counts the jobs assigned to the gang (jobs with that `gangId`).
 - **Not ported:** the old backend's migration that gave existing jobs a placeholder location. This backend has no migrations, and every job here is created with a location.
@@ -1100,3 +1100,23 @@ Every client route requires a signed-in administrator.
 
 - Set every variable from `src/lib/env.ts` under **Project → Settings → Environment Variables** for each environment used. A missing one stops the function at startup.
 - Vercel functions have no fixed IP addresses, so the MongoDB host must accept connections from any IP (in Atlas: **Network Access** → `0.0.0.0/0`). Otherwise every `/api` request returns 503.
+
+## Step 37: Job Visit APIs
+
+**Action:** Add the planner's job visit APIs: create, list, get one, change and delete a planned visit. Roofing planners only. No new packages.
+
+| Api | Method | Path                     |
+| --- | ------ | ------------------------ |
+| 1   | POST   | `/api/v1/job-visits`     |
+| 2   | GET    | `/api/v1/job-visits`     |
+| 3   | GET    | `/api/v1/job-visits/:id` |
+| 4   | PATCH  | `/api/v1/job-visits/:id` |
+| 5   | DELETE | `/api/v1/job-visits/:id` |
+
+- **Model:** `src/models/jobVisitModel.ts` (`jobVisits`). The SOR lines of a visit are embedded (`sorLines`, empty until the gang records them). The old backend's `jobVisitSorLines` collection is not ported: the contract guards still read it directly.
+- **Create:** `{ jobId, visitDate, notes? }`. There is no gang in the request: the visit takes the job's gang (`Job.gangId`), and only a job that is `allocated` to a gang can have a visit. The old backend has no visit API, so these rules are new.
+- **Date rules:** a Connect job's visit falls within its contract's dates, and any job's visit is on or before the job's due date (the client due date, or the planned one when there is none). `visitDate` is a day or a date and time. The server also stores the UTC day (`visitDay`).
+- **Visit number:** the gang's 1st, 2nd, 3rd visit of that UTC day, set by the server. A unique index on `gangId`, `visitDay` and `visitNumber` makes two visits saved at the same moment retry with the next number (up to five times, then `409`).
+- **List:** `APIFeatures`, filters `jobId`, `gangId`, `status` and the whole-day range `visitDateFrom` to `visitDateTo`; each visit carries its job and gang (`jobDetails`, `gangDetails`).
+- **Update and delete:** only a `planned` visit. Update changes the date and notes (not the job or gang), checks the date rules again, and gives the visit the next number when it moves to another day. Both save only while the visit is unchanged (`409` otherwise).
+- **Audit logs:** "Job visit created", "Job visit updated" and "Job visit deleted" in the new `jobVisits` area.

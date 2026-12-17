@@ -489,3 +489,14 @@ export type CompletionFixValues = {
 
 // The waiting-for-a-gang tab shows the list, or one of the job screens in its place
 export type JobsView = "list" | "connect" | "private";
+
+export type JobVisitValues = {
+  visitDate: string;
+  notes: string;
+};
+
+export type JobVisitDialogProps = {
+  job: Job;
+  open: boolean;
+  onClose: () => void;
+};

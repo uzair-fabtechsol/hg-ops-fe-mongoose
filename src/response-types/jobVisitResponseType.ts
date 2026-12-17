@@ -1,0 +1,201 @@
+// Types for the Job Visit API (/api/v1/job-visits), for the frontend only. This
+// file has no imports and describes JSON values only, so copy it into the
+// frontend project as it is. No backend code imports it. The guide is
+// docs/api-integration-guides/jobVisitApiIntegrationGuide.md.
+
+// ============================================================================
+// Shared shapes
+// ============================================================================
+
+export type ApiStatus = "success" | "fail" | "error";
+
+export type SuccessApiResponse<TData, TMessage extends string> = {
+  status: "success";
+  message: TMessage;
+  data: TData;
+};
+
+// Any endpoint can return this instead of its success shape. status is "fail"
+// for a 4xx and "error" for a 5xx. data is null, except for a validation error
+export type ApiErrorResponse = {
+  status: "fail" | "error";
+  message: string;
+  data: ValidationErrorData | null;
+};
+
+// data of a 400 "Validation failed". field is the name of the invalid value
+// (e.g. "visitDate"), or "" for an error about the whole body or query (e.g. an
+// unknown field)
+export interface ValidationErrorData {
+  errors: { field: string; message: string }[];
+}
+
+// Pagination details returned next to a paginated list
+export interface Pagination {
+  page: number;
+  limit: number;
+  totalDocuments: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+// planned: created by the planner. completed and cancelled are set by later
+// APIs
+export type JobVisitStatus = "planned" | "completed" | "cancelled";
+
+// The job of a visit. jobId is not sent: the job id is jobDetails._id
+export interface JobVisitJob {
+  _id: string;
+  jobType: "roofing" | "scaffolding";
+  source: "connect" | "private";
+  // null for a private job
+  connectReference: string | null;
+  address: string;
+  status: "new" | "allocated" | "inProgress" | "completed";
+}
+
+// The gang of a visit. gangId is not sent: the gang id is gangDetails._id
+export interface JobVisitGang {
+  _id: string;
+  gangCode: string;
+  type: "roofing" | "scaffolding";
+  status: "active" | "inactive";
+}
+
+// The quantity done of one contract SOR line. Empty on a new visit: the gang
+// records it later
+export interface JobVisitSorLine {
+  // The _id of the line inside the contract's sorLines
+  contractSorLineId: string;
+  // Above 0, in the unit of the contract SOR line
+  quantity: number;
+}
+
+// A job visit. jobId and gangId are not sent: use jobDetails._id and
+// gangDetails._id
+export interface JobVisitResponseData {
+  _id: string;
+  // ISO 8601 date-time string, as sent: a day is returned at 00:00:00.000Z
+  visitDate: string;
+  // The order of this visit among the gang's visits of the same UTC day, 1 or
+  // more. Set by the server
+  visitNumber: number;
+  notes: string | null;
+  // null until the gang ends the visit
+  outcome: string | null;
+  status: JobVisitStatus;
+  sorLines: JobVisitSorLine[];
+  // null if the job or gang no longer exists
+  jobDetails: JobVisitJob | null;
+  gangDetails: JobVisitGang | null;
+  // ISO 8601 date-time strings
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// API 1: POST /api/v1/job-visits (Create a visit)
+// ============================================================================
+
+export interface CreateJobVisitRequestBody {
+  // A job that is allocated to a gang. The visit is for that gang
+  jobId: string;
+  // YYYY-MM-DD (taken as 00:00 UTC) or YYYY-MM-DDTHH:mm:ssZ (an offset such as
+  // +01:00 is also accepted)
+  visitDate: string;
+  // Optional, not empty
+  notes?: string;
+}
+
+export interface CreateJobVisitResponseData {
+  jobVisit: JobVisitResponseData;
+}
+
+export type CreateJobVisitResponse =
+  | SuccessApiResponse<
+      CreateJobVisitResponseData,
+      "Job visit created successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 2: GET /api/v1/job-visits (List visits)
+// ============================================================================
+
+// Every parameter is optional
+export interface ListJobVisitsQuery {
+  jobId?: string;
+  gangId?: string;
+  status?: JobVisitStatus;
+  // YYYY-MM-DD, whole days: visits from the start of visitDateFrom to the end
+  // of visitDateTo. visitDateTo cannot be before visitDateFrom
+  visitDateFrom?: string;
+  visitDateTo?: string;
+  // 1 or more, default 1
+  page?: number;
+  // 1 to 100, default 10
+  limit?: number;
+  // Default "createdAt"
+  sortBy?: "createdAt" | "visitDate" | "visitNumber" | "status";
+  // Default "desc"
+  sortOrder?: "asc" | "desc";
+}
+
+export interface ListJobVisitsResponseData {
+  jobVisits: JobVisitResponseData[];
+  pagination: Pagination;
+}
+
+export type ListJobVisitsResponse =
+  | SuccessApiResponse<
+      ListJobVisitsResponseData,
+      "Job visits retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 3: GET /api/v1/job-visits/:id (Get one visit)
+// ============================================================================
+
+export interface GetJobVisitResponseData {
+  jobVisit: JobVisitResponseData;
+}
+
+export type GetJobVisitResponse =
+  | SuccessApiResponse<
+      GetJobVisitResponseData,
+      "Job visit retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 4: PATCH /api/v1/job-visits/:id (Change a planned visit)
+// ============================================================================
+
+// Send at least one field. Only the sent fields change
+export interface UpdateJobVisitRequestBody {
+  // YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ. On another day the visit gets the next
+  // number of that day
+  visitDate?: string;
+  // null clears the notes
+  notes?: string | null;
+}
+
+export interface UpdateJobVisitResponseData {
+  jobVisit: JobVisitResponseData;
+}
+
+export type UpdateJobVisitResponse =
+  | SuccessApiResponse<
+      UpdateJobVisitResponseData,
+      "Job visit updated successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 5: DELETE /api/v1/job-visits/:id (Delete a planned visit)
+// ============================================================================
+
+export type DeleteJobVisitResponse =
+  SuccessApiResponse<null, "Job visit deleted successfully"> | ApiErrorResponse;

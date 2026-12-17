@@ -589,6 +589,29 @@ Update, delete, assign, move and unassign write in one transaction, and only if 
 
 Job visits have no model yet, so the visit counts read the `jobVisits` collection directly.
 
+### Job visits
+
+| Code  | Message                                                                                                     | When                                                        |
+| ----- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `404` | `The selected job visit was not found. Refresh the visit list and select it again`                          | Read, update, delete                                        |
+| `404` | `The selected job was not found. Refresh the job list and select it again`                                  | Create; update (when a new date is sent)                    |
+| `400` | `A visit can only be created for a job that is allocated to a gang. Assign a gang to the job first`         | Create                                                      |
+| `404` | `The selected contract was not found. Refresh the contract list and select it again`                        | Create, update (a Connect job's contract)                   |
+| `400` | `The visit date must be within the dates of contract <reference> (<start> to <end>)`                        | Create, update (a Connect job)                              |
+| `400` | `The visit date cannot be after the due date of the job (<YYYY-MM-DD>)`                                     | Create, update                                              |
+| `404` | `The selected gang was not found. Refresh the gang list and select it again`                                | Create                                                      |
+| `400` | `Gang <gangCode> is inactive and cannot take a visit. Make the gang active or move the job to another gang` | Create                                                      |
+| `400` | `Only planned visits can be changed`                                                                        | Update                                                      |
+| `400` | `Only planned visits can be deleted`                                                                        | Delete                                                      |
+| `409` | `The job visit was changed by another request. Please try again`                                            | Update, delete                                              |
+| `409` | `Another visit was added to this gang's day at the same moment. Please try again`                           | Create, update (to another day): the visit number was taken |
+
+The visit number is the highest number of the gang's visits of that UTC day plus one. A unique index on the gang, the day and the number refuses a second visit with the same number, so two visits saved at the same moment cannot share one; the service reads the number again and saves up to five times, then returns the `409`. The due date is the job's client due date, or its planned due date when there is none.
+
+An update saves only if the visit's `updatedAt` is still the one that was read and the visit is still `planned`; delete removes it only while it is `planned`. Otherwise the request gets the `409`.
+
+The list's query errors are validation errors (`400`), including `Visit date to cannot be before visit date from`.
+
 ### Audit logs
 
 The list has no business errors of its own. Its query errors are validation errors (`400`), and an unknown `actorUserId` returns an empty list.

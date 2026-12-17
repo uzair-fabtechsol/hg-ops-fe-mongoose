@@ -56,7 +56,8 @@ export type AuditLogArea =
   | "roofingGangSettings"
   | "scaffoldingGangSettings"
   | "gangs"
-  | "jobs";
+  | "jobs"
+  | "jobVisits";
 
 export type UserRole =
   | "administrator"

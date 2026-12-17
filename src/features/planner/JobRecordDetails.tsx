@@ -1,5 +1,11 @@
 // IMPORTS
-import { PencilLine, Repeat, UserMinus, UserPlus } from "lucide-react";
+import {
+  CalendarPlus,
+  PencilLine,
+  Repeat,
+  UserMinus,
+  UserPlus,
+} from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -28,6 +34,7 @@ import {
 import JobAssignGangDialog from "./JobAssignGangDialog";
 import JobEditDialog from "./JobEditDialog";
 import JobLocationDetails from "./JobLocationDetails";
+import JobVisitDialog from "./JobVisitDialog";
 
 // Everything about the job with this ID
 // CMP
@@ -38,6 +45,7 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [isUnassignOpen, setIsUnassignOpen] = useState(false);
+  const [isVisitDialogOpen, setIsVisitDialogOpen] = useState(false);
   const { mutate: unassignGang, isPending: isUnassigning } =
     useUnassignJobGang();
 
@@ -169,6 +177,15 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
                 </AppButton>
               </>
             )}
+            {/* NOTE: the API creates a visit only for an allocated job */}
+            {status === "allocated" && (
+              <AppButton
+                leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}
+                onClick={() => setIsVisitDialogOpen(true)}
+              >
+                Create job visit
+              </AppButton>
+            )}
             <AppButton
               leftIcon={<AppIcon icon={PencilLine} inheritColor />}
               onClick={() => setIsEditing(true)}
@@ -206,6 +223,13 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
           job={job}
           open={isAssignDialogOpen}
           onClose={() => setIsAssignDialogOpen(false)}
+        />
+      )}
+      {isVisitDialogOpen && (
+        <JobVisitDialog
+          job={job}
+          open={isVisitDialogOpen}
+          onClose={() => setIsVisitDialogOpen(false)}
         />
       )}
       {/* NOTE: it stays on screen while the request runs */}

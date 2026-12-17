@@ -68,6 +68,7 @@ TypeScript types for every request and response are in [`src/response-types/audi
 | `scaffoldingRiskAssessments`  | `Scaffolding risk assessment created`, `Scaffolding risk assessment updated`, `Scaffolding risk assessment deleted`                        |
 | `scaffoldingMethodStatements` | `Scaffolding method statement created`, `Scaffolding method statement updated`, `Scaffolding method statement deleted`                     |
 | `jobs`                        | `Job created`, `Job updated`, `Job assigned to gang`, `Job deleted`                                                                        |
+| `jobVisits`                   | `Job visit created`, `Job visit updated`, `Job visit deleted`                                                                              |
 
 More areas are added as new modules are built. A value is never renamed or removed once logs use it.
 
