@@ -7,6 +7,8 @@ import type {
   GetJobVisitResponse,
   ListJobVisitsQuery,
   ListJobVisitsResponse,
+  UpdateJobVisitRequestBody,
+  UpdateJobVisitResponse,
 } from "@/response-types/jobVisitResponseType";
 
 // TYPES
@@ -50,6 +52,23 @@ export const getJobVisitDetails = async (jobVisitId: string) => {
 export const deleteJobVisit = async (jobVisitId: string) => {
   const response = await axiosClient.delete<Success<DeleteJobVisitResponse>>(
     `/job-visits/${jobVisitId}`,
+  );
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id
+// FUNCTION
+export const updateJobVisit = async ({
+  jobVisitId,
+  body,
+}: {
+  jobVisitId: string;
+  body: UpdateJobVisitRequestBody;
+}) => {
+  const response = await axiosClient.patch<Success<UpdateJobVisitResponse>>(
+    `/job-visits/${jobVisitId}`,
+    body,
   );
 
   return response.data;

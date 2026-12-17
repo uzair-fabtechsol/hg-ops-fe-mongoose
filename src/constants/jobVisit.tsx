@@ -22,11 +22,11 @@ export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
 // The API returns date-times; the date inputs and the checks use the day
 const toDay = (date: string) => date.slice(0, 10);
 
-// NOTE: the API checks the same rules, so the form only saves the planner a failed request
-export const getJobVisitSchema = (job: Job) => {
-  const { contractDetails } = job;
+// NOTE: the API checks the same rules, so the form only saves the planner a failed request. Without the job (still loading) only the API checks them.
+export const getJobVisitSchema = (job?: Job) => {
+  const contractDetails = job?.contractDetails;
   // A job's due date is the client due date, or the planned one when there is none
-  const dueDateValue = job.clientDueDate ?? job.plannedDueDate;
+  const dueDateValue = job ? (job.clientDueDate ?? job.plannedDueDate) : null;
   const dueDate = dueDateValue ? toDay(dueDateValue) : null;
 
   return z
@@ -39,7 +39,7 @@ export const getJobVisitSchema = (job: Job) => {
     })
     .superRefine(({ visitDate }, context) => {
       // NOTE: both are YYYY-MM-DD, so comparing the strings compares the days
-      if (contractDetails && job.source === "connect") {
+      if (contractDetails && job?.source === "connect") {
         const start = toDay(contractDetails.startDate);
         const end = toDay(contractDetails.endDate);
 

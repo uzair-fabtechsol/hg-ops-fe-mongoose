@@ -13,6 +13,7 @@ import {
   deleteJobVisit,
   getJobVisitDetails,
   getJobVisits,
+  updateJobVisit,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
@@ -23,6 +24,7 @@ export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
+  update: ["jobVisits", "update"],
   delete: ["jobVisits", "delete"],
   create: ["jobVisits", "create"],
 } as const;
@@ -78,6 +80,24 @@ export const useDeleteJobVisit = () => {
       handleApiSuccess(response);
       // NOTE: only the lists, because the deleted visit's details no longer exist
       return queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.list });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useUpdateJobVisit = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.update,
+    mutationFn: updateJobVisit,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      // NOTE: returned, so the mutation stays pending until the new data is in
+      return queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all });
     },
     onError: (error) => {
       handleApiError(error);

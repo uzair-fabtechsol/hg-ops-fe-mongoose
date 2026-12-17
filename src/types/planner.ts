@@ -1,3 +1,4 @@
+import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
 import type { Control, FieldErrors, UseFormSetValue } from "react-hook-form";
 import type {
   CreateJobRequestBody,
@@ -496,7 +497,10 @@ export type JobVisitValues = {
 };
 
 export type JobVisitDialogProps = {
-  job: Job;
+  // The job the visit is for. Needed to create; when editing it is still loading or missing, the API checks the dates.
+  job?: Job;
+  // The visit to edit. Empty to create a new one.
+  visit?: JobVisitResponseData;
   open: boolean;
   onClose: () => void;
 };

@@ -1,6 +1,6 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, PencilLine } from "lucide-react";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 
@@ -12,33 +12,72 @@ import {
   getJobVisitSchema,
   JOB_VISIT_FORM_DEFAULT_VALUES,
 } from "@/constants/jobVisit";
-import { useCreateJobVisit } from "@/hooks/useJobVisitHook";
-import type { CreateJobVisitRequestBody } from "@/response-types/jobVisitResponseType";
+import { useCreateJobVisit, useUpdateJobVisit } from "@/hooks/useJobVisitHook";
+import type {
+  CreateJobVisitRequestBody,
+  JobVisitResponseData,
+  UpdateJobVisitRequestBody,
+} from "@/response-types/jobVisitResponseType";
 import type { JobVisitDialogProps, JobVisitValues } from "@/types/planner";
 
-// Creates a planned visit for an allocated job. The visit takes the job's gang.
+// TYPES
+type JobVisitBody = Omit<CreateJobVisitRequestBody, "jobId">;
+
+// HELPER FUNCTIONS
+const getFormValues = (visit: JobVisitResponseData): JobVisitValues => ({
+  visitDate: visit.visitDate.slice(0, 10),
+  notes: visit.notes ?? "",
+});
+
+// Only the changed fields are sent. Emptying the notes clears them with null.
+const getUpdateBody = (
+  { visitDate, notes }: JobVisitBody,
+  visit: JobVisitResponseData,
+) => {
+  const update: UpdateJobVisitRequestBody = {};
+
+  if (visitDate !== visit.visitDate.slice(0, 10)) update.visitDate = visitDate;
+  if ((notes ?? null) !== visit.notes) update.notes = notes ?? null;
+
+  return update;
+};
+
+// Creates a planned visit for an allocated job (the visit takes the job's gang), or changes a planned visit
 // CMP
-const JobVisitDialog = ({ job, open, onClose }: JobVisitDialogProps) => {
+const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
   // VARS
+  const isEditing = Boolean(visit);
   const schema = useMemo(() => getJobVisitSchema(job), [job]);
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<
-    JobVisitValues,
-    unknown,
-    Omit<CreateJobVisitRequestBody, "jobId">
-  >({
+  } = useForm<JobVisitValues, unknown, JobVisitBody>({
     resolver: zodResolver(schema),
-    defaultValues: JOB_VISIT_FORM_DEFAULT_VALUES,
+    defaultValues: visit ? getFormValues(visit) : JOB_VISIT_FORM_DEFAULT_VALUES,
   });
-  const { mutate: createJobVisit, isPending } = useCreateJobVisit();
+  const { mutate: createJobVisit, isPending: isCreating } = useCreateJobVisit();
+  const { mutate: updateJobVisit, isPending: isUpdating } = useUpdateJobVisit();
+  const isSaving = isCreating || isUpdating;
 
   // FUNCTIONS
-  const handleValidSubmit = (
-    body: Omit<CreateJobVisitRequestBody, "jobId">,
-  ) => {
+  const handleValidSubmit = (body: JobVisitBody) => {
+    if (visit) {
+      const update = getUpdateBody(body, visit);
+      // The API rejects an update with nothing in it
+      if (Object.keys(update).length === 0) {
+        onClose();
+        return;
+      }
+
+      updateJobVisit(
+        { jobVisitId: visit._id, body: update },
+        { onSuccess: onClose },
+      );
+      return;
+    }
+
+    if (!job) return;
     createJobVisit({ jobId: job._id, ...body }, { onSuccess: onClose });
   };
 
@@ -47,15 +86,19 @@ const JobVisitDialog = ({ job, open, onClose }: JobVisitDialogProps) => {
     <AppDialog
       open={open}
       onClose={onClose}
-      icon={CalendarPlus}
-      title="Create job visit"
-      description="Plan a visit by the job's gang."
+      icon={isEditing ? PencilLine : CalendarPlus}
+      title={isEditing ? "Edit job visit" : "Create job visit"}
+      description={
+        isEditing
+          ? "Change this planned visit."
+          : "Plan a visit by the job's gang."
+      }
       // NOTE: Escape or a click outside must not hide a request in progress
-      isLocked={isPending}
+      isLocked={isSaving}
       onSubmit={handleSubmit(handleValidSubmit)}
       footer={
-        <AppButton type="submit" loading={isPending}>
-          Create visit
+        <AppButton type="submit" loading={isSaving}>
+          {isEditing ? "Save changes" : "Create visit"}
         </AppButton>
       }
     >
