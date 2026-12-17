@@ -11,6 +11,10 @@ export const getVisitItems = (visit: JobVisitResponseData) => [
   { label: "Visit date", value: formatUtcDate(visit.visitDate) },
   { label: "Visit number", value: `#${visit.visitNumber}` },
   { label: "Status", value: camelToTitleCase(visit.status) },
+  {
+    label: "Date range",
+    value: visit.isOutOfRange ? "Out of range" : "In range",
+  },
   { label: "Outcome", value: visit.outcome ?? EMPTY_VALUE },
   { label: "Notes", value: visit.notes ?? EMPTY_VALUE },
   { label: "Created", value: formatDate(visit.createdAt) },
