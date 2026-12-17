@@ -3,7 +3,6 @@ import { Outlet, useLocation } from "react-router";
 
 import AppBottomNav from "@/components/layout/AppBottomNav";
 import AppLogo from "@/components/layout/AppLogo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/hooks/useAuthHook";
 import { useThemeToggle } from "@/hooks/useThemeToggle";
@@ -56,10 +55,6 @@ const AppTabletLayout = ({
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <Badge variant="outline" className="gap-1.5 text-success">
-            <span className="size-1.5 rounded-full bg-success" />
-            Online
-          </Badge>
           <Button
             variant="outline"
             size="icon"
