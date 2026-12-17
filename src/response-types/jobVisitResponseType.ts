@@ -81,6 +81,9 @@ export interface JobVisitResponseData {
   // The order of this visit among the gang's visits of the same UTC day, 1 or
   // more. Set by the server
   visitNumber: number;
+  // true when the visit day is outside the contract's dates (Connect jobs) or
+  // after the job's due date. Only a tag: it never stops a visit
+  isOutOfRange: boolean;
   notes: string | null;
   // null until the gang ends the visit
   outcome: string | null;

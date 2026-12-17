@@ -39,26 +39,27 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 - **`visitDate`** is a day (`2026-12-21`, taken as 00:00 UTC) or a day and time (`2026-12-21T08:30:00Z`; an offset such as `+01:00` is accepted). It is returned as an ISO 8601 date-time string.
 - **The gang** is the job's gang, copied onto the visit when it is created. Moving the job to another gang later does not change an existing visit.
 - **`visitNumber`** is the order of this visit among the gang's visits of the same UTC day: 1, 2, 3 and so on, across all of that gang's jobs. Cancelled visits keep their number.
-- **Dates.**
-  - A visit of a **Connect** job must fall on or between the start and end day of its contract.
-  - A visit of any job must be on or before the job's due date: the client due date, or the planned due date when there is no client due date. A job with neither has no limit.
-  - Days are compared in UTC, so a visit on the due date or on the contract's end day is allowed.
+- **Dates never stop a visit.** The dates of the job and its contract are only information. The server sets `isOutOfRange` to `true` when the visit day is:
+  - outside the start and end day of the contract (a **Connect** job), or
+  - after the job's due date (the client due date, or the planned due date when there is no client due date; a job with neither is never out of range).
+  - Days are compared in UTC, so a visit on the due date or on the contract's end day is in range. `isOutOfRange` is recalculated when the visit date is changed. It is not recalculated when the job's or contract's dates change later.
 
 `data.jobVisit` of the `201`:
 
-| Field         | Type             | Notes                                                               |
-| ------------- | ---------------- | ------------------------------------------------------------------- |
-| `_id`         | `string`         |                                                                     |
-| `visitDate`   | `string`         | ISO 8601 date-time                                                  |
-| `visitNumber` | `number`         | Set by the server                                                   |
-| `notes`       | `string \| null` |                                                                     |
-| `outcome`     | `string \| null` | `null` until the gang ends the visit                                |
-| `status`      | `"planned"`      | `"completed"` and `"cancelled"` come later                          |
-| `sorLines`    | `array`          | Empty on a new visit                                                |
-| `jobDetails`  | `object \| null` | `_id`, `jobType`, `source`, `connectReference`, `address`, `status` |
-| `gangDetails` | `object \| null` | `_id`, `gangCode`, `type`, `status`                                 |
-| `createdAt`   | `string`         | ISO 8601 date-time                                                  |
-| `updatedAt`   | `string`         | ISO 8601 date-time                                                  |
+| Field          | Type             | Notes                                                               |
+| -------------- | ---------------- | ------------------------------------------------------------------- |
+| `_id`          | `string`         |                                                                     |
+| `visitDate`    | `string`         | ISO 8601 date-time                                                  |
+| `visitNumber`  | `number`         | Set by the server                                                   |
+| `isOutOfRange` | `boolean`        | `true` when outside the contract dates or after the due date        |
+| `notes`        | `string \| null` |                                                                     |
+| `outcome`      | `string \| null` | `null` until the gang ends the visit                                |
+| `status`       | `"planned"`      | `"completed"` and `"cancelled"` come later                          |
+| `sorLines`     | `array`          | Empty on a new visit                                                |
+| `jobDetails`   | `object \| null` | `_id`, `jobType`, `source`, `connectReference`, `address`, `status` |
+| `gangDetails`  | `object \| null` | `_id`, `gangCode`, `type`, `status`                                 |
+| `createdAt`    | `string`         | ISO 8601 date-time                                                  |
+| `updatedAt`    | `string`         | ISO 8601 date-time                                                  |
 
 ## 4. List
 
@@ -105,16 +106,13 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 - The response is `data.jobVisit`.
 - Validation messages: `Send at least one field to update` (an empty body, error `field` is `""`), `Notes cannot be empty`, and the `visitDate` message of section 3.
 
-| Status | Message                                                                              | When                                                    |
-| ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`   | No visit has this id                                    |
-| `400`  | `Only planned visits can be changed`                                                 | The visit is `completed` or `cancelled`                 |
-| `404`  | `The selected job was not found. Refresh the job list and select it again`           | A new date was sent and the job no longer exists        |
-| `404`  | `The selected contract was not found. Refresh the contract list and select it again` | A new date was sent and the contract no longer exists   |
-| `400`  | `The visit date must be within the dates of contract <reference> (<start> to <end>)` | A new date outside a Connect job's contract             |
-| `400`  | `The visit date cannot be after the due date of the job (<YYYY-MM-DD>)`              | A new date after the job's due date                     |
-| `409`  | `The job visit was changed by another request. Please try again`                     | Changed at the same moment: read it again               |
-| `409`  | `Another visit was added to this gang's day at the same moment. Please try again`    | The next number of the new day was taken: send it again |
+| Status | Message                                                                            | When                                                    |
+| ------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                    |
+| `400`  | `Only planned visits can be changed`                                               | The visit is `completed` or `cancelled`                 |
+| `404`  | `The selected job was not found. Refresh the job list and select it again`         | A new date was sent and the job no longer exists        |
+| `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again               |
+| `409`  | `Another visit was added to this gang's day at the same moment. Please try again`  | The next number of the new day was taken: send it again |
 
 ## 7. Delete
 
@@ -133,9 +131,6 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 | `400`  | `Validation failed`, with `data.errors`                                                                     | A missing, invalid or unknown field                    |
 | `404`  | `The selected job was not found. Refresh the job list and select it again`                                  | No job has this id                                     |
 | `400`  | `A visit can only be created for a job that is allocated to a gang. Assign a gang to the job first`         | The job is not `allocated`                             |
-| `404`  | `The selected contract was not found. Refresh the contract list and select it again`                        | The Connect job's contract no longer exists            |
-| `400`  | `The visit date must be within the dates of contract <reference> (<start> to <end>)`                        | A Connect job's visit is outside its contract's dates  |
-| `400`  | `The visit date cannot be after the due date of the job (<YYYY-MM-DD>)`                                     | The visit is after the job's due date                  |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                | The job's gang no longer exists                        |
 | `400`  | `Gang <gangCode> is inactive and cannot take a visit. Make the gang active or move the job to another gang` | The job's gang is inactive                             |
 | `409`  | `Another visit was added to this gang's day at the same moment. Please try again`                           | Two visits took the same number at once: send it again |

@@ -1,16 +1,17 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarPlus, PencilLine } from "lucide-react";
-import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
+import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
 import FormInputField from "@/components/common/FormInputField";
 import FormTextareaField from "@/components/common/FormTextareaField";
 import {
-  getJobVisitSchema,
+  getVisitDateWarning,
   JOB_VISIT_FORM_DEFAULT_VALUES,
+  JOB_VISIT_SCHEMA,
 } from "@/constants/jobVisit";
 import { useCreateJobVisit, useUpdateJobVisit } from "@/hooks/useJobVisitHook";
 import type {
@@ -47,15 +48,16 @@ const getUpdateBody = (
 const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
   // VARS
   const isEditing = Boolean(visit);
-  const schema = useMemo(() => getJobVisitSchema(job), [job]);
   const {
     control,
     handleSubmit,
     formState: { errors },
   } = useForm<JobVisitValues, unknown, JobVisitBody>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(JOB_VISIT_SCHEMA),
     defaultValues: visit ? getFormValues(visit) : JOB_VISIT_FORM_DEFAULT_VALUES,
   });
+  const visitDate = useWatch({ control, name: "visitDate" });
+  const dateWarning = getVisitDateWarning(job, visitDate);
   const { mutate: createJobVisit, isPending: isCreating } = useCreateJobVisit();
   const { mutate: updateJobVisit, isPending: isUpdating } = useUpdateJobVisit();
   const isSaving = isCreating || isUpdating;
@@ -109,6 +111,15 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
         type="date"
         error={errors.visitDate?.message}
       />
+
+      {/* NOTE: a warning only, the visit can still be saved */}
+      {dateWarning && (
+        <AppAlert
+          variant="danger"
+          title={dateWarning}
+          description="You can still save the visit, but it will be marked as out of range."
+        />
+      )}
 
       <FormTextareaField
         control={control}

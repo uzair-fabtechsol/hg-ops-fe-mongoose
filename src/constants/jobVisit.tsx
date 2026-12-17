@@ -18,49 +18,44 @@ export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
   notes: "",
 };
 
+export const JOB_VISIT_SCHEMA = z.object({
+  visitDate: z.string().min(1, "Choose the visit date"),
+  notes: z
+    .string()
+    .trim()
+    .transform((notes) => notes || undefined),
+});
+
 // HELPER FUNCTIONS
 // The API returns date-times; the date inputs and the checks use the day
 const toDay = (date: string) => date.slice(0, 10);
 
-// NOTE: the API checks the same rules, so the form only saves the planner a failed request. Without the job (still loading) only the API checks them.
-export const getJobVisitSchema = (job?: Job) => {
-  const contractDetails = job?.contractDetails;
+// NOTE: the dates never stop a visit (the API only tags it as out of range), so this is a warning and not a form error
+// FUNCTION
+export const getVisitDateWarning = (
+  job: Job | undefined,
+  visitDate: string,
+) => {
+  if (!job || !visitDate) return null;
+
+  // NOTE: both are YYYY-MM-DD, so comparing the strings compares the days
+  const { contractDetails } = job;
+  if (contractDetails && job.source === "connect") {
+    const start = toDay(contractDetails.startDate);
+    const end = toDay(contractDetails.endDate);
+
+    if (visitDate < start || visitDate > end) {
+      return `This visit is outside the contract dates (${start} to ${end})`;
+    }
+  }
+
   // A job's due date is the client due date, or the planned one when there is none
-  const dueDateValue = job ? (job.clientDueDate ?? job.plannedDueDate) : null;
-  const dueDate = dueDateValue ? toDay(dueDateValue) : null;
+  const dueDate = job.clientDueDate ?? job.plannedDueDate;
+  if (dueDate && visitDate > toDay(dueDate)) {
+    return `This visit is after the due date of the job (${toDay(dueDate)})`;
+  }
 
-  return z
-    .object({
-      visitDate: z.string().min(1, "Choose the visit date"),
-      notes: z
-        .string()
-        .trim()
-        .transform((notes) => notes || undefined),
-    })
-    .superRefine(({ visitDate }, context) => {
-      // NOTE: both are YYYY-MM-DD, so comparing the strings compares the days
-      if (contractDetails && job?.source === "connect") {
-        const start = toDay(contractDetails.startDate);
-        const end = toDay(contractDetails.endDate);
-
-        if (visitDate < start || visitDate > end) {
-          context.addIssue({
-            code: "custom",
-            path: ["visitDate"],
-            message: `The visit date must be within the contract dates (${start} to ${end})`,
-          });
-          return;
-        }
-      }
-
-      if (dueDate && visitDate > dueDate) {
-        context.addIssue({
-          code: "custom",
-          path: ["visitDate"],
-          message: `The visit date cannot be after the due date of the job (${dueDate})`,
-        });
-      }
-    });
+  return null;
 };
 
 export const JOB_VISITS_PER_PAGE = 10;
