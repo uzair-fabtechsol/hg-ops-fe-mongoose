@@ -1,11 +1,8 @@
 import { Clock, List, Settings, Truck } from "lucide-react";
 
 import AppTabletLayout from "@/components/layout/AppTabletLayout";
-import type { AppBrand, NavItem } from "@/types/navigation";
-
-const BRAND: AppBrand = { title: "Roofing Operative", subtitle: "Gang R2" };
-// Sample user name until real sign-in data is available
-const USER_NAME = "M. Evans";
+import { useGetMe } from "@/hooks/useAuthHook";
+import type { NavItem } from "@/types/navigation";
 
 const ITEMS: NavItem[] = [
   { label: "Jobs", to: "/operative/jobs", icon: List },
@@ -14,18 +11,28 @@ const ITEMS: NavItem[] = [
   { label: "Device", to: "/operative/device", icon: Settings },
 ];
 
-// CMP CMP CMP
+// CMP
 const OperativeLayout = () => {
   // VARS
+  // NOTE: ProtectedRoute has already loaded the signed-in user, so this reads the cache
+  const { data } = useGetMe();
+  const user = data?.data.user;
+  const gang = data?.data.gang;
+  const subtitle = [
+    gang && `Gang ${gang.gangCode}`,
+    user?.companyDetails?.registeredBusinessName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   // FUNCTIONS
 
-  // JSX JSX JSX
+  // JSX
   return (
     <AppTabletLayout
-      brand={BRAND}
+      brand={{ title: "Roofing Operative", subtitle }}
       items={ITEMS}
-      userName={USER_NAME}
+      userName={user?.fullName ?? ""}
       profilePath="/operative/profile"
     />
   );
