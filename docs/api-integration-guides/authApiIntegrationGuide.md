@@ -52,7 +52,7 @@ TypeScript types for every request and response are in [`src/response-types/auth
 | `POST` | `/api/v1/auth/signin`       | No         | Sign in; sets both cookies and returns the user with their company  |
 | `POST` | `/api/v1/auth/rotate-token` | No         | Exchange the `refreshToken` cookie for a new access + refresh token |
 | `POST` | `/api/v1/auth/logout`       | No         | Revoke the refresh token and clear both cookies                     |
-| `GET`  | `/api/v1/auth/me`           | Yes        | Return the signed-in user with their company                        |
+| `GET`  | `/api/v1/auth/me`           | Yes        | Return the signed-in user with their company, gang and leader flag  |
 
 ---
 
@@ -66,7 +66,7 @@ TypeScript types for every request and response are in [`src/response-types/auth
 
 `POST /api/v1/auth/signin`
 
-One endpoint, three sign-in methods. Send `role` with **exactly one** set of credentials. `role` must be the account's own role: a wrong role fails with the same `401` as a wrong credential, even when the credentials are right, so the real role is never revealed.
+One endpoint, four sign-in methods. Send `role` with **exactly one** set of credentials. `role` must be the account's own role: a wrong role fails with the same `401` as a wrong credential, even when the credentials are right, so the real role is never revealed.
 
 ### Office roles: email + password
 
@@ -86,9 +86,33 @@ Roles: `administrator`, `director`, `roofingPlanner`, `scaffOpsController`, `acc
 }
 ```
 
+### Roofing tablet: gang code + leader ID + leader PIN
+
+Role: `roofingOperative`. There is one tablet per gang, and only the gang's leader signs in to it. A roofing operative can no longer sign in with an employee ID and PIN alone: that returns `400`.
+
+| Field        | Type     | Rules                                                |
+| ------------ | -------- | ---------------------------------------------------- |
+| `role`       | `string` | `roofingOperative`                                   |
+| `gangCode`   | `string` | Not empty, as saved on the gang (for example `R-01`) |
+| `employeeId` | `string` | Exactly 4 digits                                     |
+| `pin`        | `string` | Exactly 4 digits                                     |
+
+```json
+{
+  "role": "roofingOperative",
+  "gangCode": "R-01",
+  "employeeId": "4821",
+  "pin": "0573"
+}
+```
+
+The server checks all three together. The gang must be an active roofing gang. The user must lead it today: the gang's regular leader always does, and the person covering the leader does while the cover lasts (from the cover start date through the cover end date, or with no end date). Both can sign in during a cover, and both act for the same gang. A wrong gang code, a user who is not the leader of that gang, an inactive account or gang, and a wrong PIN all return the same `401`, so nothing shows which part was wrong. There is no lockout after repeated wrong PINs yet; only the general rate limit applies.
+
+The session carries the gang. Rotating the tokens keeps it, and fails with `401` when the gang is inactive or the user no longer leads it. A roofing operative session that has no gang (from before this sign-in) fails with `401`: sign in again.
+
 ### Field roles: employee ID + PIN
 
-Roles: `roofingOperative`, `scaffoldingOperative`, `opsLeaderPreSurveys`.
+Roles: `scaffoldingOperative`, `opsLeaderPreSurveys`.
 
 | Field        | Type     | Rules              |
 | ------------ | -------- | ------------------ |
@@ -97,7 +121,7 @@ Roles: `roofingOperative`, `scaffoldingOperative`, `opsLeaderPreSurveys`.
 | `pin`        | `string` | Exactly 4 digits   |
 
 ```json
-{ "role": "roofingOperative", "employeeId": "4821", "pin": "0573" }
+{ "role": "scaffoldingOperative", "employeeId": "4821", "pin": "0573" }
 ```
 
 Send both as strings, so leading zeros are kept.
@@ -117,7 +141,7 @@ Role: `wallboard`. There is only one wallboard account.
 
 ### Success: `200`
 
-The response is the same for all three methods.
+The response is the same for all four methods. `gang` and `isGangLeader` are filled only for the roofing tablet sign-in: for every other method `gang` is `null` and `isGangLeader` is `false`.
 
 ```json
 {
@@ -151,6 +175,7 @@ The response is the same for all three methods.
 }
 ```
 
+- `gang` is `{ _id, gangCode, type, status }`. `isGangLeader` is `true` when the user leads that gang today (as the regular leader or the cover).
 - `companyDetails` is `null` for `administrator`, `director`, `accounts` and `wallboard`.
 - `email` is `null` for field roles and the wallboard; `employeeId` is `null` for every role except field roles.
 - Secrets (password, PIN, access code, refresh token) are never returned. Pay (`hourlyRateInPence`, `hourlyRateHistory`) is not returned either, because operatives must never see it.
@@ -166,15 +191,16 @@ A user has **one session at a time**. Signing in again (e.g. on another device) 
 
 ### Errors
 
-| Status | Message                      | When                                                                    |
-| ------ | ---------------------------- | ----------------------------------------------------------------------- |
-| `400`  | `Validation failed`          | See the field messages below                                            |
-| `401`  | `Invalid email or password`  | Office: unknown email, wrong password or wrong role                     |
-| `401`  | `Invalid employee ID or PIN` | Field: unknown employee ID, wrong PIN or wrong role                     |
-| `401`  | `Invalid access code`        | Wallboard: wrong access code or wrong role                              |
-| `403`  | `This account is inactive`   | The credentials are right, but an administrator deactivated the account |
+| Status | Message                               | When                                                                                                           |
+| ------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`                   | See the field messages below                                                                                   |
+| `401`  | `Invalid email or password`           | Office: unknown email, wrong password or wrong role                                                            |
+| `401`  | `Invalid employee ID or PIN`          | Field: unknown employee ID, wrong PIN or wrong role                                                            |
+| `401`  | `Invalid gang code, leader ID or PIN` | Roofing tablet: unknown or inactive gang, user not the leader of it, inactive account, unknown ID or wrong PIN |
+| `401`  | `Invalid access code`                 | Wallboard: wrong access code or wrong role                                                                     |
+| `403`  | `This account is inactive`            | The credentials are right, but an administrator deactivated the account                                        |
 
-Field messages: `Please provide a valid email address`, `Password is required`, `Employee ID must be 4 digits`, `PIN must be 4 digits`, `Access code is required`, and, for any other mix of fields, `Send exactly one of: email + password, employeeId + pin, or accessCode` (with `field: ""`).
+Field messages: `Please provide a valid email address`, `Password is required`, `Employee ID must be 4 digits`, `PIN must be 4 digits`, `Access code is required`, and, for any other mix of fields, `Gang code is required`, and, for any other mix of fields (including a roofing operative without `gangCode`, or `gangCode` with another role), `Send exactly one of: email + password, employeeId + pin, gangCode + employeeId + pin, or accessCode. A roofingOperative signs in with gangCode + employeeId + pin` (with `field: ""`).
 
 ---
 
@@ -194,10 +220,10 @@ Call it when a signed-in request fails with `401 Invalid or expired access token
 
 ### Errors
 
-| Status | Message                            | When                                                                                                |
-| ------ | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `401`  | `Refresh token is missing`         | No `refreshToken` cookie                                                                            |
-| `401`  | `Invalid or expired refresh token` | Bad or expired token, the account is inactive or deleted, or the token was already used or replaced |
+| Status | Message                            | When                                                                                                                                                                      |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `401`  | `Refresh token is missing`         | No `refreshToken` cookie                                                                                                                                                  |
+| `401`  | `Invalid or expired refresh token` | Bad or expired token, the account is inactive or deleted, the token was already used or replaced, or a tablet session whose gang is inactive or no longer led by the user |
 
 Each refresh token works **once**:
 
@@ -242,7 +268,7 @@ A role change, by contrast, applies only once the current access token expires a
 
 `GET /api/v1/auth/me`
 
-No body or parameters. Returns the signed-in user, for any role. Use it to restore the session when the app loads. The browser sends the `accessToken` cookie.
+No body or parameters. Returns the signed-in user, for any role, with the gang the session acts for and whether the user leads it (`gang` is `null` and `isGangLeader` is `false` when the session has no gang). Use it to restore the session when the app loads. The browser sends the `accessToken` cookie.
 
 ### Success: `200`
 
@@ -273,10 +299,14 @@ No body or parameters. Returns the signed-in user, for any role. Use it to resto
         "createdAt": "2026-11-21T15:30:00.000Z",
         "updatedAt": "2026-11-21T15:30:00.000Z"
       }
-    }
+    },
+    "gang": null,
+    "isGangLeader": false
   }
 }
 ```
+
+For a roofing tablet session, `gang` is `{ "_id": "...", "gangCode": "R-01", "type": "roofing", "status": "active" }` and `isGangLeader` is `true`.
 
 The user has the same shape as in [Sign In](#4-sign-in): no secrets and no pay.
 

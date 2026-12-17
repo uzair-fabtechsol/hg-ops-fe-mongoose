@@ -17,6 +17,7 @@ import { z } from "zod";
 import type {
   FieldSigninRequestBody,
   OfficeSigninRequestBody,
+  RoofingTabletSigninRequestBody,
   UserRole,
   WallboardSigninRequestBody,
 } from "@/response-types/authResponseType";
@@ -89,10 +90,10 @@ export const ROLES: Role[] = [
     key: "roofingOperative",
     shortName: "Roofing Operative",
     title: "Roofing Operative",
-    kind: "pin",
+    kind: "tablet",
     icon: Wrench,
     description:
-      "Works with the Operative Leader on the gang tablet. Reads the work for the day and what was used. Never sees pay, labour cost or profit.",
+      "The gang tablet. One per gang, and only the Operative Leader signs in with the gang code. Never sees pay, labour cost or profit.",
   },
   {
     key: "scaffoldingOperative",
@@ -205,6 +206,43 @@ export const SIGN_IN_FORM_CONFIG: Record<
         .regex(FOUR_DIGITS, "Employee ID must be 4 digits"),
       pin: z.string().regex(FOUR_DIGITS, "PIN must be 4 digits"),
     }) satisfies z.ZodType<Omit<FieldSigninRequestBody, "role">>,
+  },
+  tablet: {
+    hint: "Use your gang code and the leader ID and PIN. Only the gang leader can sign in.",
+    fields: [
+      {
+        name: "gangCode",
+        label: "Gang code",
+        type: "text",
+        autoComplete: "off",
+        icon: Users,
+      },
+      {
+        name: "employeeId",
+        label: "Leader ID",
+        type: "text",
+        autoComplete: "username",
+        inputMode: "numeric",
+        maxLength: 4,
+      },
+      {
+        name: "pin",
+        label: "Leader PIN",
+        type: "password",
+        autoComplete: "current-password",
+        inputMode: "numeric",
+        maxLength: 4,
+        icon: Lock,
+      },
+    ],
+    schema: z.object({
+      gangCode: z.string().trim().min(1, "Gang code is required"),
+      employeeId: z
+        .string()
+        .trim()
+        .regex(FOUR_DIGITS, "Leader ID must be 4 digits"),
+      pin: z.string().regex(FOUR_DIGITS, "PIN must be 4 digits"),
+    }) satisfies z.ZodType<Omit<RoofingTabletSigninRequestBody, "role">>,
   },
   tv: {
     hint: "Opens the wallboard only.",

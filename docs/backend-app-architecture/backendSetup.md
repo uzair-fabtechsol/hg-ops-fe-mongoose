@@ -708,13 +708,13 @@ npm install -D @types/bcrypt@^6.0.0 @types/jsonwebtoken@^9.0.10 @types/cookie-pa
 
 **Endpoints:**
 
-| Api | Method | Path                        | Notes                                            |
-| --- | ------ | --------------------------- | ------------------------------------------------ |
-| 1   | POST   | `/api/v1/auth/signup/admin` | Refused with 403 when `NODE_ENV` is `production` |
-| 2   | POST   | `/api/v1/auth/signin`       | Office, field or wallboard credentials           |
-| 3   | POST   | `/api/v1/auth/rotate-token` | Uses the `refreshToken` cookie                   |
-| 4   | POST   | `/api/v1/auth/logout`       | Always 200                                       |
-| 5   | GET    | `/api/v1/auth/me`           | Requires `protect`                               |
+| Api | Method | Path                        | Notes                                                  |
+| --- | ------ | --------------------------- | ------------------------------------------------------ |
+| 1   | POST   | `/api/v1/auth/signup/admin` | Refused with 403 when `NODE_ENV` is `production`       |
+| 2   | POST   | `/api/v1/auth/signin`       | Office, field, roofing tablet or wallboard credentials |
+| 3   | POST   | `/api/v1/auth/rotate-token` | Uses the `refreshToken` cookie                         |
+| 4   | POST   | `/api/v1/auth/logout`       | Always 200                                             |
+| 5   | GET    | `/api/v1/auth/me`           | Requires `protect`                                     |
 
 **Differences from the old backend:**
 

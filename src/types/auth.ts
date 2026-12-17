@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 import type { UserRole } from "@/response-types/authResponseType";
 
-export type RoleKind = "office" | "pin" | "tv";
+export type RoleKind = "office" | "pin" | "tablet" | "tv";
 
 export type Role = {
   // The role name the API knows
@@ -24,6 +24,7 @@ export type BrandFeature = {
 export type SignInValues = {
   email?: string;
   password?: string;
+  gangCode?: string;
   employeeId?: string;
   pin?: string;
   accessCode?: string;

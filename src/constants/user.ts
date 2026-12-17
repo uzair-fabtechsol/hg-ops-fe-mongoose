@@ -60,7 +60,7 @@ export const RATE_CHANGE_TONES: Record<
   decreased: "danger",
 };
 
-// How each role signs in: office (email), pin (field roles) or tv (wallboard)
+// How each role signs in: office (email), pin (field roles), tablet (roofing gang tablet) or tv (wallboard)
 export const USER_ROLE_KINDS = Object.fromEntries(
   ROLES.map(({ key, kind }) => [key, kind]),
 ) as Record<UserRole, RoleKind>;
@@ -255,6 +255,8 @@ export const USER_FORM_DEFAULT_VALUES: UserValues = {
 export const SIGN_IN_NOTES: Record<RoleKind, string> = {
   office: "A password is generated and emailed to the user.",
   pin: "An employee ID and PIN are generated. They are shown only once.",
+  tablet:
+    "An employee ID and PIN are generated. They are shown only once. Only a gang leader can use them to sign in, together with the gang code.",
   tv: "An access code is generated. It is shown only once.",
 };
 

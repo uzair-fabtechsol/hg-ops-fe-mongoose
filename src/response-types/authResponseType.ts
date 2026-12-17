@@ -81,7 +81,7 @@ export interface OwnUser {
 // API 2: POST /api/v1/auth/signin (Sign in)
 // ============================================================================
 
-// Send exactly one of these three bodies. role must be the account's own role,
+// Send exactly one of these four bodies. role must be the account's own role,
 // otherwise the sign-in fails like a wrong credential (401).
 
 // Office roles: email + password
@@ -96,9 +96,19 @@ export interface OfficeSigninRequestBody {
   password: string;
 }
 
+// Roofing tablet: the gang code, then the leader's employee ID and PIN (each
+// exactly 4 digits). Only the gang's leader (or the person covering the leader)
+// can sign in. A roofingOperative cannot use the field body below
+export interface RoofingTabletSigninRequestBody {
+  role: "roofingOperative";
+  gangCode: string;
+  employeeId: string;
+  pin: string;
+}
+
 // Field roles: employee ID + PIN, each exactly 4 digits
 export interface FieldSigninRequestBody {
-  role: "roofingOperative" | "scaffoldingOperative" | "opsLeaderPreSurveys";
+  role: "scaffoldingOperative" | "opsLeaderPreSurveys";
   employeeId: string;
   pin: string;
 }
@@ -110,11 +120,26 @@ export interface WallboardSigninRequestBody {
 }
 
 export type SigninRequestBody =
-  OfficeSigninRequestBody | FieldSigninRequestBody | WallboardSigninRequestBody;
+  | OfficeSigninRequestBody
+  | RoofingTabletSigninRequestBody
+  | FieldSigninRequestBody
+  | WallboardSigninRequestBody;
+
+// The gang a roofing tablet session acts for
+export interface AuthGang {
+  _id: string;
+  gangCode: string;
+  type: "roofing" | "scaffolding";
+  status: "active" | "inactive";
+}
 
 export interface SigninResponseData {
   // The tokens are set as httpOnly cookies (accessToken, refreshToken), not returned here
   user: OwnUser;
+  // null except for the roofing tablet sign-in
+  gang: AuthGang | null;
+  // true when the user leads that gang today (as the leader or the cover)
+  isGangLeader: boolean;
 }
 
 export type SigninResponse =
@@ -147,6 +172,10 @@ export type LogoutResponse =
 // No request body or parameters. Needs the accessToken cookie.
 export interface GetMeResponseData {
   user: OwnUser;
+  // The gang of the session, null when it has none
+  gang: AuthGang | null;
+  // true when the user leads that gang today (as the leader or the cover)
+  isGangLeader: boolean;
 }
 
 export type GetMeResponse =
