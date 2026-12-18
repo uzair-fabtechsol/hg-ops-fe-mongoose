@@ -1,3 +1,4 @@
+import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
 export type OperativeSorLine = {
@@ -127,4 +128,14 @@ export type OperativeJobsSectionProps = {
   onPageChange: (page: number) => void;
   isLoading: boolean;
   isFetching: boolean;
+};
+
+export type OperativeJobVisitCardProps = {
+  visit: JobVisitResponseData;
+  // The job the visit belongs to, used in the address of the visit
+  jobId: string;
+};
+
+export type JobVisitsProps = {
+  jobId: string;
 };
