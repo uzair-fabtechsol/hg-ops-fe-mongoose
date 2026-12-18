@@ -1,3 +1,4 @@
+import type { Job } from "@/response-types/jobResponseType";
 export type OperativeSorLine = {
   code: string;
   description: string;
@@ -97,4 +98,8 @@ export type DeviceSetting = {
   title: string;
   description: string;
   isOn: boolean;
+};
+
+export type OperativeJobActionsMenuProps = {
+  job: Job;
 };

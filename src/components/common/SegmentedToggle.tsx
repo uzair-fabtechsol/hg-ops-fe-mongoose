@@ -25,7 +25,7 @@ const SegmentedToggle = <Value extends string>({
   // JSX JSX JSX
   return (
     <Tabs value={value} onValueChange={(next) => onChange(next as Value)}>
-      <TabsList aria-label={ariaLabel} className="bg-white  rounded-[8px]">
+      <TabsList aria-label={ariaLabel} className="rounded-[8px] bg-card">
         {options.map(({ value: optionValue, label }) => (
           <TabsTrigger
             key={optionValue}
