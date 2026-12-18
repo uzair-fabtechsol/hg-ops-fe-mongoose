@@ -34,7 +34,7 @@ const OperativeJobCard = ({ job, number }: OperativeJobCardProps) => {
     <Item
       variant="outline"
       className="bg-card p-4"
-      render={<Link to={`/operative/jobs?job=${ref}`} />}
+      render={<Link to={`/operative/jobs/${ref}`} />}
     >
       <ItemMedia>
         <Badge variant="secondary">{number}</Badge>

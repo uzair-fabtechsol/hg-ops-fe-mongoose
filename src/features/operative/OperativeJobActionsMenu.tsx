@@ -3,7 +3,6 @@ import { Eye } from "lucide-react";
 import { useNavigate } from "react-router";
 
 import AppDropDownMenu from "@/components/common/AppDropDownMenu";
-import { OPERATIVE_JOBS } from "@/dummy-data/operative/jobs";
 import type { OperativeJobActionsMenuProps } from "@/types/operative";
 
 // Menu of one job's actions in the operative jobs table: view
@@ -15,8 +14,7 @@ const OperativeJobActionsMenu = ({ job }: OperativeJobActionsMenuProps) => {
 
   // FUNCTIONS
   // TODO: open the real job once the workspace reads from the API. For now every row opens the first dummy job.
-  const handleView = () =>
-    navigate(`/operative/jobs?job=${OPERATIVE_JOBS[0].ref}`);
+  const handleView = () => navigate(`/operative/jobs/${job._id}`);
 
   // JSX
   return (

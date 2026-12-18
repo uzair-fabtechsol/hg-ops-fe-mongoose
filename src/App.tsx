@@ -75,6 +75,7 @@ import AdminHelpPage from "@/pages/AdminHelpPage";
 
 import OperativeLayout from "@/layouts/OperativeLayout";
 import OperativeJobsPage from "@/pages/OperativeJobsPage";
+import OperativeJobDetailPage from "@/pages/OperativeJobDetailPage";
 import OperativeClockPage from "@/pages/OperativeClockPage";
 import OperativeVanStockPage from "@/pages/OperativeVanStockPage";
 import OperativeDevicePage from "@/pages/OperativeDevicePage";
@@ -352,6 +353,10 @@ const App = () => {
           >
             <Route element={<OperativeLayout />}>
               <Route path="/operative/jobs" element={<OperativeJobsPage />} />
+              <Route
+                path="/operative/jobs/:id"
+                element={<OperativeJobDetailPage />}
+              />
               <Route path="/operative/clock" element={<OperativeClockPage />} />
               <Route
                 path="/operative/van-stock"

@@ -1,7 +1,6 @@
 // IMPORTS
 import { Briefcase, CalendarDays } from "lucide-react";
 import { useState } from "react";
-import { useSearchParams } from "react-router";
 
 import CardGrid from "@/components/common/CardGrid";
 import PageFlexCol from "@/components/common/PageFlexCol";
@@ -10,23 +9,17 @@ import StatCard from "@/components/common/StatCard";
 import { JOB_STAT_CARDS } from "@/constants/job";
 import { JOBS_PER_PAGE } from "@/constants/jobColumns";
 import { EMPTY_VALUE } from "@/constants/ui";
-import { OPERATIVE_JOBS } from "@/dummy-data/operative/jobs";
 import {
   useGetJobs,
   useGetJobStats,
   useGetTodayJobs,
 } from "@/hooks/useJobHook";
 
-import JobWorkspace from "./JobWorkspace";
 import OperativeJobsSection from "./OperativeJobsSection";
 
 // CMP
 const Jobs = () => {
   // VARS
-  const [searchParams] = useSearchParams();
-  const openJob = OPERATIVE_JOBS.find(
-    ({ ref }) => ref === searchParams.get("job"),
-  );
   const [todayPage, setTodayPage] = useState(1);
   const [allPage, setAllPage] = useState(1);
   const today = useGetTodayJobs({ page: todayPage, limit: JOBS_PER_PAGE });
@@ -36,9 +29,6 @@ const Jobs = () => {
   // FUNCTIONS
 
   // JSX
-  // A job in the address opens that job, otherwise the lists are shown
-  if (openJob) return <JobWorkspace key={openJob.ref} job={openJob} />;
-
   return (
     <PageFlexCol>
       <PageHeader pageHeading="Jobs" pageDescription="Today's and all jobs" />
