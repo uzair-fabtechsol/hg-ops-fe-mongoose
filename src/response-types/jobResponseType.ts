@@ -302,6 +302,34 @@ export type GetJobsResponse =
   | ApiErrorResponse;
 
 // ============================================================================
+// API 10: GET /api/v1/jobs/today (Today's jobs of the operative's gang)
+// ============================================================================
+
+// Roofing operatives only. The gang is the signed-in operative's own gang. Today
+// is the UK day (Europe/London). Sent as URL query parameters; every one is
+// optional
+export interface GetTodayJobsQueryParams {
+  // Integer >= 1, default 1
+  page?: number;
+  // Integer 1 to 100, default 10
+  limit?: number;
+}
+
+// Jobs with a planned or completed visit today, newest first, once each. List
+// items have no jobChangeHistoryDetails
+export interface GetTodayJobsResponseData {
+  jobs: Job[];
+  pagination: Pagination;
+}
+
+export type GetTodayJobsResponse =
+  | SuccessApiResponse<
+      GetTodayJobsResponseData,
+      "Today's jobs retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
 // API 3: GET /api/v1/jobs/:id (One job)
 // ============================================================================
 

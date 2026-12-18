@@ -10,6 +10,8 @@ import type {
   GetJobStatsResponse,
   GetJobsQueryParams,
   GetJobsResponse,
+  GetTodayJobsQueryParams,
+  GetTodayJobsResponse,
   ReassignJobGangRequestBody,
   ReassignJobGangResponse,
   UnassignJobGangResponse,
@@ -128,6 +130,17 @@ export const deleteJob = async (jobId: string) => {
 export const getJobStats = async () => {
   const response = await axiosClient.get<Success<GetJobStatsResponse>>(
     "/jobs/stats/overview",
+  );
+
+  return response.data;
+};
+
+// NOTE: GET /jobs/today. Roofing operatives only, the gang is the signed-in operative's own.
+// FUNCTION
+export const getTodayJobs = async (query: GetTodayJobsQueryParams) => {
+  const response = await axiosClient.get<Success<GetTodayJobsResponse>>(
+    "/jobs/today",
+    { params: query },
   );
 
   return response.data;

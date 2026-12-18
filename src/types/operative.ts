@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
 export type OperativeSorLine = {
   code: string;
@@ -106,4 +107,17 @@ export type OperativeJobActionsMenuProps = {
 
 export type OperativeJobListCardProps = {
   job: Job;
+};
+
+export type OperativeJobsSectionProps = {
+  title: string;
+  icon: LucideIcon;
+  // Shown when the section has no jobs
+  emptyText: string;
+  jobs: Job[];
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+  isLoading: boolean;
+  isFetching: boolean;
 };

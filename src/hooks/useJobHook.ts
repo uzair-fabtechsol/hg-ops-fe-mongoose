@@ -6,7 +6,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { GetJobsQueryParams } from "@/response-types/jobResponseType";
+import type {
+  GetJobsQueryParams,
+  GetTodayJobsQueryParams,
+} from "@/response-types/jobResponseType";
 import {
   assignGangToJob,
   createJob,
@@ -14,6 +17,7 @@ import {
   getJobDetails,
   getJobs,
   getJobStats,
+  getTodayJobs,
   reassignJobGang,
   unassignJobGang,
   updateJob,
@@ -27,6 +31,7 @@ export const JOB_KEYS = {
   all: ["jobs"],
   create: ["jobs", "create"],
   list: ["jobs", "list"],
+  today: ["jobs", "today"],
   details: ["jobs", "details"],
   stats: ["jobs", "stats"],
   update: ["jobs", "update"],
@@ -203,3 +208,12 @@ export const useDeleteJob = () => {
     },
   });
 };
+
+// The jobs with a visit today for the signed-in operative's gang
+// FUNCTION
+export const useGetTodayJobs = (query: GetTodayJobsQueryParams = {}) =>
+  useQuery({
+    queryKey: [...JOB_KEYS.today, query],
+    queryFn: () => getTodayJobs(query),
+    placeholderData: keepPreviousData,
+  });

@@ -5,24 +5,25 @@ A job is a piece of roofing or scaffolding work for a client, done by a company,
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in, roofing planners only**, with the `accessToken` cookie (send credentials). Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/jobs`), which roofing operatives can also call, and `GET /api/v1/jobs/today`, which is for roofing operatives only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status` is not a field you can send: a new job is always `new`.
 - **Looked-up records.** A job carries `companyDetails`, `clientDetails`, `contractDetails`, `priorityRuleDetails` and `jobAssignmentDetails` instead of the ids. Request bodies and query parameters still use the ids.
 - **History.** Updates, gang assignments, gang moves, unassignments and deletes are recorded in the job's change history, which stays on the server after the job is deleted. Creates, updates, assignments and deletes are also recorded in the audit log (area `jobs`).
 
 ## 2. Endpoints
 
-| Method   | Endpoint                       | Success                                                           |
-| -------- | ------------------------------ | ----------------------------------------------------------------- |
-| `POST`   | `/api/v1/jobs`                 | `201 Job created successfully`, `data.job`                        |
-| `GET`    | `/api/v1/jobs`                 | `200 Jobs retrieved successfully`, `data.jobs`, `data.pagination` |
-| `GET`    | `/api/v1/jobs/:id`             | `200 Job retrieved successfully`, `data.job`                      |
-| `PATCH`  | `/api/v1/jobs/:id`             | `200 Job updated successfully`, `data.job`                        |
-| `DELETE` | `/api/v1/jobs/:id`             | `200 Job deleted successfully`, `data: null`                      |
-| `GET`    | `/api/v1/jobs/stats/overview`  | `200 Job stats retrieved successfully`, the counts in `data`      |
-| `POST`   | `/api/v1/jobs/:id/assignments` | `201 Job assigned to gang successfully`, `data.job`               |
-| `PATCH`  | `/api/v1/jobs/:id/assignments` | `200 Job moved to another gang successfully`, `data.job`          |
-| `DELETE` | `/api/v1/jobs/:id/assignments` | `200 Job unassigned from gang successfully`, `data.job`           |
+| Method   | Endpoint                       | Success                                                                   |
+| -------- | ------------------------------ | ------------------------------------------------------------------------- |
+| `POST`   | `/api/v1/jobs`                 | `201 Job created successfully`, `data.job`                                |
+| `GET`    | `/api/v1/jobs`                 | `200 Jobs retrieved successfully`, `data.jobs`, `data.pagination`         |
+| `GET`    | `/api/v1/jobs/today`           | `200 Today's jobs retrieved successfully`, `data.jobs`, `data.pagination` |
+| `GET`    | `/api/v1/jobs/:id`             | `200 Job retrieved successfully`, `data.job`                              |
+| `PATCH`  | `/api/v1/jobs/:id`             | `200 Job updated successfully`, `data.job`                                |
+| `DELETE` | `/api/v1/jobs/:id`             | `200 Job deleted successfully`, `data: null`                              |
+| `GET`    | `/api/v1/jobs/stats/overview`  | `200 Job stats retrieved successfully`, the counts in `data`              |
+| `POST`   | `/api/v1/jobs/:id/assignments` | `201 Job assigned to gang successfully`, `data.job`                       |
+| `PATCH`  | `/api/v1/jobs/:id/assignments` | `200 Job moved to another gang successfully`, `data.job`                  |
+| `DELETE` | `/api/v1/jobs/:id/assignments` | `200 Job unassigned from gang successfully`, `data.job`                   |
 
 ## 3. Create
 
@@ -73,6 +74,16 @@ Pick the company first, then offer only its clients (`GET /api/v1/clients?compan
 | `sortOrder`                                                                            | `desc`      | `asc` or `desc`                                                     |
 
 List items have no `jobChangeHistoryDetails`.
+
+### Today's jobs
+
+`GET /api/v1/jobs/today` is for roofing operatives only. It returns the jobs that have a visit today for the operative's own gang, so the gang is never sent. Every other role, `roofingPlanner` included, gets `403`.
+
+- **Today is the UK day** (`Europe/London`, with summer time), not the UTC day. A visit counts when its `visitDate` is from 00:00 to 23:59:59 UK time today. A visit saved as a date only counts for that UK day.
+- A job whose only visits today are `cancelled` is not returned. `planned` and `completed` visits count.
+- A job with several visits today is returned once. Each job has the shape in section 5, without `jobChangeHistoryDetails`, newest first.
+- Query parameters: `page` (default `1`) and `limit` (default `10`, at most 100). Any other parameter returns `400 Validation failed`.
+- Response: `200 Today's jobs retrieved successfully` with `data.jobs` and `data.pagination`; `data.jobs` is empty when the gang has no visit today.
 
 ## 5. Response Shape
 
