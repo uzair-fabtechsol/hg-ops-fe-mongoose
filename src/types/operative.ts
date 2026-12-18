@@ -107,13 +107,20 @@ export type OperativeJobActionsMenuProps = {
 
 export type OperativeJobListCardProps = {
   job: Job;
+  // "today" is the formal layout of the jobs to do today
+  variant?: OperativeJobsVariant;
+  // Position in the list, shown on the "today" layout
+  number?: number;
 };
+
+export type OperativeJobsVariant = "default" | "today";
 
 export type OperativeJobsSectionProps = {
   title: string;
   icon: LucideIcon;
   // Shown when the section has no jobs
   emptyText: string;
+  variant?: OperativeJobsVariant;
   jobs: Job[];
   page: number;
   pageCount: number;

@@ -5,7 +5,7 @@ A job is a piece of roofing or scaffolding work for a client, done by a company,
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/jobs`), which roofing operatives can also call, and `GET /api/v1/jobs/today`, which is for roofing operatives only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/jobs`) and the stats overview (`GET /api/v1/jobs/stats/overview`), which roofing operatives can also call, and `GET /api/v1/jobs/today`, which is for roofing operatives only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status` is not a field you can send: a new job is always `new`.
 - **Looked-up records.** A job carries `companyDetails`, `clientDetails`, `contractDetails`, `priorityRuleDetails` and `jobAssignmentDetails` instead of the ids. Request bodies and query parameters still use the ids.
 - **History.** Updates, gang assignments, gang moves, unassignments and deletes are recorded in the job's change history, which stays on the server after the job is deleted. Creates, updates, assignments and deletes are also recorded in the audit log (area `jobs`).

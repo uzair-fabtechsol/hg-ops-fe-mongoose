@@ -2,6 +2,7 @@
 import AppLoader from "@/components/common/AppLoader";
 import AppPagination from "@/components/common/AppPagination";
 import SectionCard from "@/components/common/SectionCard";
+import { JOBS_PER_PAGE } from "@/constants/jobColumns";
 import type { OperativeJobsSectionProps } from "@/types/operative";
 
 import OperativeJobListCard from "./OperativeJobListCard";
@@ -12,6 +13,7 @@ const OperativeJobsSection = ({
   title,
   icon,
   emptyText,
+  variant = "default",
   jobs,
   page,
   pageCount,
@@ -33,8 +35,13 @@ const OperativeJobsSection = ({
           {jobs.length === 0 && (
             <p className="text-muted-foreground">{emptyText}</p>
           )}
-          {jobs.map((job) => (
-            <OperativeJobListCard key={job._id} job={job} />
+          {jobs.map((job, index) => (
+            <OperativeJobListCard
+              key={job._id}
+              job={job}
+              variant={variant}
+              number={index + 1 + (page - 1) * JOBS_PER_PAGE}
+            />
           ))}
 
           {pageCount > 1 && (

@@ -53,6 +53,7 @@ const Jobs = () => {
         title="Jobs for today"
         icon={CalendarDays}
         emptyText="Your gang has no visit today."
+        variant="today"
         jobs={today.data?.data.jobs ?? []}
         page={today.data?.data.pagination.page ?? todayPage}
         pageCount={today.data?.data.pagination.totalPages ?? 1}
