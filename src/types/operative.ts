@@ -103,3 +103,7 @@ export type DeviceSetting = {
 export type OperativeJobActionsMenuProps = {
   job: Job;
 };
+
+export type OperativeJobListCardProps = {
+  job: Job;
+};
