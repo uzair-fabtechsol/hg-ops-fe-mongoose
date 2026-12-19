@@ -14,7 +14,6 @@ import JobPhotosTab from "@/components/shared/JobPhotosTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "@/components/shared/JobSorTab";
 import JobSummaryTab from "./JobSummaryTab";
-import JobVisitsTab from "./JobVisitsTab";
 import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
 
 // One job of the day: its header and the tabs for the summary, photos, notes, materials, SOR codes and RAMS
@@ -63,7 +62,6 @@ const JobWorkspace = ({ job, visitId }: JobWorkspaceProps) => {
         />
       )}
       {view === "rams" && <JobRamsTab job={job} />}
-      {view === "visits" && <JobVisitsTab jobRef={job.ref} />}
     </PageFlexCol>
   );
 };
