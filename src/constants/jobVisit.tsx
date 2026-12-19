@@ -10,6 +10,7 @@ import type {
   JobVisitStatus,
 } from "@/response-types/jobVisitResponseType";
 import type { AppTableColumn, StatusTone } from "@/types/ui";
+import { toInputDate } from "@/utils/date";
 import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 import type { JobVisitValues } from "@/types/planner";
 
@@ -19,13 +20,21 @@ export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
   notes: "",
 };
 
-export const JOB_VISIT_SCHEMA = z.object({
-  visitDate: z.string().min(1, "Choose the visit date"),
-  notes: z
-    .string()
-    .trim()
-    .transform((notes) => notes || undefined),
-});
+// NOTE: a visit cannot be planned for a day that has passed. A visit being edited may keep its own date, so its notes can still change.
+export const getJobVisitSchema = (currentDate?: string) =>
+  z.object({
+    visitDate: z
+      .string()
+      .min(1, "Choose the visit date")
+      .refine(
+        (date) => date === currentDate || date >= toInputDate(new Date()),
+        "The visit date cannot be in the past. Choose today or a later day",
+      ),
+    notes: z
+      .string()
+      .trim()
+      .transform((notes) => notes || undefined),
+  });
 
 // HELPER FUNCTIONS
 // The API returns date-times; the date inputs and the checks use the day

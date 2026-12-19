@@ -11,7 +11,7 @@ import FormTextareaField from "@/components/common/FormTextareaField";
 import {
   getVisitDateWarning,
   JOB_VISIT_FORM_DEFAULT_VALUES,
-  JOB_VISIT_SCHEMA,
+  getJobVisitSchema,
 } from "@/constants/jobVisit";
 import { useCreateJobVisit, useUpdateJobVisit } from "@/hooks/useJobVisitHook";
 import type {
@@ -19,6 +19,7 @@ import type {
   JobVisitResponseData,
   UpdateJobVisitRequestBody,
 } from "@/response-types/jobVisitResponseType";
+import { toInputDate } from "@/utils/date";
 import type { JobVisitDialogProps, JobVisitValues } from "@/types/planner";
 
 // TYPES
@@ -53,7 +54,7 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
     handleSubmit,
     formState: { errors },
   } = useForm<JobVisitValues, unknown, JobVisitBody>({
-    resolver: zodResolver(JOB_VISIT_SCHEMA),
+    resolver: zodResolver(getJobVisitSchema(visit?.visitDate.slice(0, 10))),
     defaultValues: visit ? getFormValues(visit) : JOB_VISIT_FORM_DEFAULT_VALUES,
   });
   const visitDate = useWatch({ control, name: "visitDate" });
@@ -109,6 +110,7 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
         name="visitDate"
         label="Visit date"
         type="date"
+        min={toInputDate(new Date())}
         error={errors.visitDate?.message}
       />
 
