@@ -46,3 +46,14 @@ export const QUANTITY_SCHEMA = z.object({
     .string()
     .refine((value) => value !== "" && Number(value) >= 0, "Enter a quantity"),
 });
+
+// The tabs of the job workspace
+export const JOB_WORKSPACE_TABS = [
+  { value: "summary", label: "Summary" },
+  { value: "photos", label: "Photos" },
+  { value: "notes", label: "Notes" },
+  { value: "materials", label: "Materials" },
+  { value: "sor", label: "SOR" },
+  { value: "rams", label: "RAMS" },
+  { value: "visits", label: "Visits" },
+];

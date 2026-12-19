@@ -5,7 +5,8 @@ import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
 import StatusBadge from "@/components/common/StatusBadge";
-import type { OperativeJob } from "@/types/operative";
+import { JOB_WORKSPACE_TABS } from "@/constants/operativeJob";
+import type { JobWorkspaceProps } from "@/types/operative";
 
 import JobMaterialsTab from "@/components/shared/JobMaterialsTab";
 import JobNotesTab from "@/components/shared/JobNotesTab";
@@ -14,32 +15,17 @@ import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "@/components/shared/JobSorTab";
 import JobSummaryTab from "./JobSummaryTab";
 import JobVisitsTab from "./JobVisitsTab";
-
-// TYPES
-type JobWorkspaceProps = {
-  job: OperativeJob;
-};
-
-// CONSTANTS
-const TABS = [
-  { value: "summary", label: "Summary" },
-  { value: "photos", label: "Photos" },
-  { value: "notes", label: "Notes" },
-  { value: "materials", label: "Materials" },
-  { value: "sor", label: "SOR" },
-  { value: "rams", label: "RAMS" },
-  { value: "visits", label: "Visits" },
-];
+import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
 
 // One job of the day: its header and the tabs for the summary, photos, notes, materials, SOR codes and RAMS
-// CMP CMP CMP
-const JobWorkspace = ({ job }: JobWorkspaceProps) => {
+// CMP
+const JobWorkspace = ({ job, visitId }: JobWorkspaceProps) => {
   // VARS
   const [view, setView] = useState("summary");
 
   // FUNCTIONS
 
-  // JSX JSX JSX
+  // JSX
   return (
     <PageFlexCol backButton>
       <PageHeader
@@ -54,9 +40,11 @@ const JobWorkspace = ({ job }: JobWorkspaceProps) => {
         }
       />
 
+      <OperativeJobVisitDetail visitId={visitId} />
+
       <div className="overflow-x-auto overflow-y-hidden">
         <SegmentedToggle
-          options={TABS}
+          options={JOB_WORKSPACE_TABS}
           value={view}
           onChange={setView}
           ariaLabel="Job section"
