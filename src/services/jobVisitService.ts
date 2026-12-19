@@ -12,9 +12,7 @@ import type {
   PauseJobVisitTimerResponse,
   ResumeJobVisitTimerResponse,
   StartAllJobVisitTimersResponse,
-  StartJobVisitTimerResponse,
   StopAllJobVisitTimersResponse,
-  StopJobVisitTimerResponse,
   UpdateJobVisitRequestBody,
   UpdateJobVisitResponse,
 } from "@/response-types/jobVisitResponseType";
@@ -82,22 +80,6 @@ export const updateJobVisit = async ({
   return response.data;
 };
 
-// NOTE: POST /job-visits/:id/timers/:userId/start. Only the leader of the visit's gang can call it.
-// FUNCTION
-export const startJobVisitTimer = async ({
-  jobVisitId,
-  userId,
-}: {
-  jobVisitId: string;
-  userId: string;
-}) => {
-  const response = await axiosClient.post<Success<StartJobVisitTimerResponse>>(
-    `/job-visits/${jobVisitId}/timers/${userId}/start`,
-  );
-
-  return response.data;
-};
-
 // NOTE: POST /job-visits/:id/timers/:userId/pause. A reason is required.
 // FUNCTION
 export const pauseJobVisitTimer = async ({
@@ -124,22 +106,6 @@ export const resumeJobVisitTimer = async ({
 }) => {
   const response = await axiosClient.post<Success<ResumeJobVisitTimerResponse>>(
     `/job-visits/${jobVisitId}/timers/${userId}/resume`,
-  );
-
-  return response.data;
-};
-
-// NOTE: POST /job-visits/:id/timers/:userId/stop
-// FUNCTION
-export const stopJobVisitTimer = async ({
-  jobVisitId,
-  userId,
-}: {
-  jobVisitId: string;
-  userId: string;
-}) => {
-  const response = await axiosClient.post<Success<StopJobVisitTimerResponse>>(
-    `/job-visits/${jobVisitId}/timers/${userId}/stop`,
   );
 
   return response.data;

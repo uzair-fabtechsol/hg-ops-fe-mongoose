@@ -9,9 +9,7 @@ import {
   usePauseJobVisitTimer,
   useResumeJobVisitTimer,
   useStartAllJobVisitTimers,
-  useStartJobVisitTimer,
   useStopAllJobVisitTimers,
-  useStopJobVisitTimer,
   useGetJobVisitDetails,
 } from "@/hooks/useJobVisitHook";
 import type {
@@ -42,27 +40,21 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     useGetJobVisitDetails(visitId);
   const gang = gangResponse?.data.gang;
   const visit = visitResponse?.data.jobVisit;
-  const startOne = useStartJobVisitTimer();
   const pauseOne = usePauseJobVisitTimer();
   const resumeOne = useResumeJobVisitTimer();
-  const stopOne = useStopJobVisitTimer();
   const startAll = useStartAllJobVisitTimers();
   const pauseAll = usePauseAllJobVisitTimers();
   const stopAll = useStopAllJobVisitTimers();
   const isTimerPending = [
-    startOne,
     pauseOne,
     resumeOne,
-    stopOne,
     startAll,
     pauseAll,
     stopAll,
   ].some((mutation) => mutation.isPending);
   const actions: VisitTimerActions = {
-    onStart: (userId) => startOne.mutate({ jobVisitId: visitId, userId }),
     onPause: (userId) => setPauseTarget({ userId }),
     onResume: (userId) => resumeOne.mutate({ jobVisitId: visitId, userId }),
-    onStop: (userId) => stopOne.mutate({ jobVisitId: visitId, userId }),
     onStartAll: () => startAll.mutate(visitId),
     onPauseAll: () => setPauseTarget({ userId: null }),
     onStopAll: () => stopAll.mutate(visitId),

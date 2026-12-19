@@ -21,9 +21,7 @@ import {
   pauseJobVisitTimer,
   resumeJobVisitTimer,
   startAllJobVisitTimers,
-  startJobVisitTimer,
   stopAllJobVisitTimers,
-  stopJobVisitTimer,
   updateJobVisit,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
@@ -41,10 +39,8 @@ export const JOB_VISIT_KEYS = {
   update: ["jobVisits", "update"],
   delete: ["jobVisits", "delete"],
   create: ["jobVisits", "create"],
-  startTimer: ["jobVisits", "startTimer"],
   pauseTimer: ["jobVisits", "pauseTimer"],
   resumeTimer: ["jobVisits", "resumeTimer"],
-  stopTimer: ["jobVisits", "stopTimer"],
   startAllTimers: ["jobVisits", "startAllTimers"],
   pauseAllTimers: ["jobVisits", "pauseAllTimers"],
   stopAllTimers: ["jobVisits", "stopAllTimers"],
@@ -142,23 +138,6 @@ const useSaveTimerVisit = () => {
 };
 
 // FUNCTION
-export const useStartJobVisitTimer = () => {
-  const saveVisit = useSaveTimerVisit();
-
-  return useMutation({
-    mutationKey: JOB_VISIT_KEYS.startTimer,
-    mutationFn: startJobVisitTimer,
-    onSuccess: (response, { jobVisitId }) => {
-      handleApiSuccess(response);
-      saveVisit(jobVisitId, response);
-    },
-    onError: (error) => {
-      handleApiError(error);
-    },
-  });
-};
-
-// FUNCTION
 export const usePauseJobVisitTimer = () => {
   const saveVisit = useSaveTimerVisit();
 
@@ -182,23 +161,6 @@ export const useResumeJobVisitTimer = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.resumeTimer,
     mutationFn: resumeJobVisitTimer,
-    onSuccess: (response, { jobVisitId }) => {
-      handleApiSuccess(response);
-      saveVisit(jobVisitId, response);
-    },
-    onError: (error) => {
-      handleApiError(error);
-    },
-  });
-};
-
-// FUNCTION
-export const useStopJobVisitTimer = () => {
-  const saveVisit = useSaveTimerVisit();
-
-  return useMutation({
-    mutationKey: JOB_VISIT_KEYS.stopTimer,
-    mutationFn: stopJobVisitTimer,
     onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);

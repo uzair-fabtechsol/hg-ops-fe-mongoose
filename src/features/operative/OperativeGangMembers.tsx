@@ -1,5 +1,5 @@
 // IMPORTS
-import { Crown, Pause, Play, Square } from "lucide-react";
+import { Crown, Pause, Play } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
@@ -127,16 +127,6 @@ const OperativeGangMembers = ({
 
                     {canChangeTimers && (
                       <div className="flex gap-2">
-                        {status === "notStarted" && (
-                          <AppButton
-                            size="sm"
-                            leftIcon={<AppIcon icon={Play} inheritColor />}
-                            disabled={!canChange}
-                            onClick={() => actions.onStart(workingUser._id)}
-                          >
-                            Start
-                          </AppButton>
-                        )}
                         {status === "running" && (
                           <AppButton
                             size="sm"
@@ -156,17 +146,6 @@ const OperativeGangMembers = ({
                             onClick={() => actions.onResume(workingUser._id)}
                           >
                             Resume
-                          </AppButton>
-                        )}
-                        {(status === "running" || status === "paused") && (
-                          <AppButton
-                            size="sm"
-                            variant="destructive"
-                            leftIcon={<AppIcon icon={Square} inheritColor />}
-                            disabled={!canChange}
-                            onClick={() => actions.onStop(workingUser._id)}
-                          >
-                            Stop
                           </AppButton>
                         )}
                       </div>

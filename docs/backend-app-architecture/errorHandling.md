@@ -602,6 +602,7 @@ Job visits have no model yet, so the visit counts read the `jobVisits` collectio
 | `404` | `The selected job visit was not found. Refresh the visit list and select it again`                          | Read, update, delete                                        |
 | `404` | `The selected job was not found. Refresh the job list and select it again`                                  | Create; update (when a new date is sent)                    |
 | `400` | `A visit can only be created for a job that is allocated to a gang. Assign a gang to the job first`         | Create                                                      |
+| `400` | `A visit cannot be created in the past. Select today or a future date`                                      | Create                                                      |
 | `404` | `The selected gang was not found. Refresh the gang list and select it again`                                | Create                                                      |
 | `400` | `Gang <gangCode> is inactive and cannot take a visit. Make the gang active or move the job to another gang` | Create                                                      |
 | `400` | `Only planned visits can be changed`                                                                        | Update                                                      |
@@ -611,10 +612,8 @@ Job visits have no model yet, so the visit counts read the `jobVisits` collectio
 | `404` | `The selected gang was not found. Refresh the gang list and select it again`                                | Change timer                                                |
 | `404` | `The selected user was not found. Refresh the user list and select it again`                                | Change timer                                                |
 | `400` | `Timers can only be changed on a planned visit`                                                             | Change timer                                                |
-| `400` | `This person is not working with this gang today. Only the people on the gang can have a timer`             | Start timer                                                 |
-| `400` | `The timer of <name> was already started on this visit`                                                     | Start timer                                                 |
-| `400` | `The timer of <name> has not been started on this visit`                                                    | Pause, resume, stop timer                                   |
-| `400` | `The timer of <name> was already stopped on this visit`                                                     | Pause, resume, stop timer                                   |
+| `400` | `The timer of <name> has not been started on this visit`                                                    | Pause, resume timer                                         |
+| `400` | `The timer of <name> was already stopped on this visit`                                                     | Pause, resume timer                                         |
 | `400` | `The timer of <name> is already paused`                                                                     | Pause timer                                                 |
 | `400` | `The timer of <name> is not paused`                                                                         | Resume timer                                                |
 | `400` | `No one is working with this gang today, so there is no timer to start`                                     | Start all timers                                            |
