@@ -5,25 +5,26 @@ A job is a piece of roofing or scaffolding work for a client, done by a company,
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/jobs`) and the stats overview (`GET /api/v1/jobs/stats/overview`), which roofing operatives can also call, and `GET /api/v1/jobs/today`, which is for roofing operatives only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/jobs`), the stats overview (`GET /api/v1/jobs/stats/overview`) and the gang stats overview (`GET /api/v1/jobs/stats/overview/:gangId`), which roofing operatives can also call, and `GET /api/v1/jobs/today`, which is for roofing operatives only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status` is not a field you can send: a new job is always `new`.
 - **Looked-up records.** A job carries `companyDetails`, `clientDetails`, `contractDetails`, `priorityRuleDetails` and `jobAssignmentDetails` instead of the ids. Request bodies and query parameters still use the ids.
 - **History.** Updates, gang assignments, gang moves, unassignments and deletes are recorded in the job's change history, which stays on the server after the job is deleted. Creates, updates, assignments and deletes are also recorded in the audit log (area `jobs`).
 
 ## 2. Endpoints
 
-| Method   | Endpoint                       | Success                                                                   |
-| -------- | ------------------------------ | ------------------------------------------------------------------------- |
-| `POST`   | `/api/v1/jobs`                 | `201 Job created successfully`, `data.job`                                |
-| `GET`    | `/api/v1/jobs`                 | `200 Jobs retrieved successfully`, `data.jobs`, `data.pagination`         |
-| `GET`    | `/api/v1/jobs/today`           | `200 Today's jobs retrieved successfully`, `data.jobs`, `data.pagination` |
-| `GET`    | `/api/v1/jobs/:id`             | `200 Job retrieved successfully`, `data.job`                              |
-| `PATCH`  | `/api/v1/jobs/:id`             | `200 Job updated successfully`, `data.job`                                |
-| `DELETE` | `/api/v1/jobs/:id`             | `200 Job deleted successfully`, `data: null`                              |
-| `GET`    | `/api/v1/jobs/stats/overview`  | `200 Job stats retrieved successfully`, the counts in `data`              |
-| `POST`   | `/api/v1/jobs/:id/assignments` | `201 Job assigned to gang successfully`, `data.job`                       |
-| `PATCH`  | `/api/v1/jobs/:id/assignments` | `200 Job moved to another gang successfully`, `data.job`                  |
-| `DELETE` | `/api/v1/jobs/:id/assignments` | `200 Job unassigned from gang successfully`, `data.job`                   |
+| Method   | Endpoint                              | Success                                                                   |
+| -------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| `POST`   | `/api/v1/jobs`                        | `201 Job created successfully`, `data.job`                                |
+| `GET`    | `/api/v1/jobs`                        | `200 Jobs retrieved successfully`, `data.jobs`, `data.pagination`         |
+| `GET`    | `/api/v1/jobs/today`                  | `200 Today's jobs retrieved successfully`, `data.jobs`, `data.pagination` |
+| `GET`    | `/api/v1/jobs/:id`                    | `200 Job retrieved successfully`, `data.job`                              |
+| `PATCH`  | `/api/v1/jobs/:id`                    | `200 Job updated successfully`, `data.job`                                |
+| `DELETE` | `/api/v1/jobs/:id`                    | `200 Job deleted successfully`, `data: null`                              |
+| `GET`    | `/api/v1/jobs/stats/overview`         | `200 Job stats retrieved successfully`, the counts in `data`              |
+| `GET`    | `/api/v1/jobs/stats/overview/:gangId` | `200 Gang job stats retrieved successfully`, the counts in `data`         |
+| `POST`   | `/api/v1/jobs/:id/assignments`        | `201 Job assigned to gang successfully`, `data.job`                       |
+| `PATCH`  | `/api/v1/jobs/:id/assignments`        | `200 Job moved to another gang successfully`, `data.job`                  |
+| `DELETE` | `/api/v1/jobs/:id/assignments`        | `200 Job unassigned from gang successfully`, `data.job`                   |
 
 ## 3. Create
 
@@ -255,3 +256,15 @@ Offer only active gangs of the job's company and type: `GET /api/v1/gangs?compan
 | `overdueJobs`   | Not completed and the due date is before today (UTC): `clientDueDate`, or `plannedDueDate` if it has none |
 
 Overdue jobs are also counted under `newJobs` or `activeJobs`.
+
+## 11. Gang Stats Overview
+
+`GET /api/v1/jobs/stats/overview/:gangId` returns the same counts as the stats overview, for the jobs assigned to that gang only: `200 Gang job stats retrieved successfully`, with `totalJobs`, `newJobs`, `activeJobs`, `completedJobs` and `overdueJobs` in `data` (see section 10). A gang with no jobs returns every count as `0`. It takes no query parameters.
+
+Roofing planners can ask for any gang. A roofing operative can ask only for the gang they signed in on.
+
+| Status | Message                                                                      | When                                             |
+| ------ | ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| `400`  | `Invalid gang ID format`                                                     | `gangId` is not a valid id (`Validation failed`) |
+| `403`  | `You can only view the job overview of your own gang`                        | A roofing operative sends another gang's id      |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again` | No gang has this id                              |

@@ -451,3 +451,13 @@ export type ReassignJobGangResponse =
 export type UnassignJobGangResponse =
   | SuccessApiResponse<JobResponseData, "Job unassigned from gang successfully">
   | ApiErrorResponse;
+
+// ============================================================================
+// API 11: GET /api/v1/jobs/stats/overview/:gangId (Job counts of one gang)
+// ============================================================================
+
+// No request body. The counts are the same as API 6, for the jobs assigned to
+// this gang only
+export type GetGangJobStatsResponse =
+  | SuccessApiResponse<JobStats, "Gang job stats retrieved successfully">
+  | ApiErrorResponse;

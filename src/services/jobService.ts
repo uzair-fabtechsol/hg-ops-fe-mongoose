@@ -7,6 +7,7 @@ import type {
   CreateJobResponse,
   DeleteJobResponse,
   GetJobDetailsResponse,
+  GetGangJobStatsResponse,
   GetJobStatsResponse,
   GetJobsQueryParams,
   GetJobsResponse,
@@ -141,6 +142,16 @@ export const getTodayJobs = async (query: GetTodayJobsQueryParams) => {
   const response = await axiosClient.get<Success<GetTodayJobsResponse>>(
     "/jobs/today",
     { params: query },
+  );
+
+  return response.data;
+};
+
+// NOTE: GET /jobs/stats/overview/:gangId. A roofing operative can only read the stats of their own gang.
+// FUNCTION
+export const getGangJobStats = async (gangId: string) => {
+  const response = await axiosClient.get<Success<GetGangJobStatsResponse>>(
+    `/jobs/stats/overview/${gangId}`,
   );
 
   return response.data;

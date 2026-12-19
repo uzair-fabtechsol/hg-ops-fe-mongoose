@@ -11,8 +11,8 @@ import { JOBS_PER_PAGE } from "@/constants/jobColumns";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetMe } from "@/hooks/useAuthHook";
 import {
+  useGetGangJobStats,
   useGetJobs,
-  useGetJobStats,
   useGetTodayJobs,
 } from "@/hooks/useJobHook";
 
@@ -30,7 +30,7 @@ const Jobs = () => {
     { gangId, page: allPage, limit: JOBS_PER_PAGE },
     { enabled: !!gangId },
   );
-  const stats = useGetJobStats().data?.data;
+  const stats = useGetGangJobStats(gangId).data?.data;
 
   // FUNCTIONS
 

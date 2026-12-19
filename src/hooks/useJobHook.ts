@@ -15,6 +15,7 @@ import {
   createJob,
   deleteJob,
   getJobDetails,
+  getGangJobStats,
   getJobs,
   getJobStats,
   getTodayJobs,
@@ -34,6 +35,7 @@ export const JOB_KEYS = {
   today: ["jobs", "today"],
   details: ["jobs", "details"],
   stats: ["jobs", "stats"],
+  gangStats: ["jobs", "gangStats"],
   update: ["jobs", "update"],
   assignGang: ["jobs", "assignGang"],
   reassignGang: ["jobs", "reassignGang"],
@@ -216,4 +218,13 @@ export const useGetTodayJobs = (query: GetTodayJobsQueryParams = {}) =>
     queryKey: [...JOB_KEYS.today, query],
     queryFn: () => getTodayJobs(query),
     placeholderData: keepPreviousData,
+  });
+
+// Waits until there is a gang ID
+// FUNCTION
+export const useGetGangJobStats = (gangId: string | undefined) =>
+  useQuery({
+    queryKey: [...JOB_KEYS.gangStats, gangId],
+    queryFn: () => getGangJobStats(gangId as string),
+    enabled: Boolean(gangId),
   });
