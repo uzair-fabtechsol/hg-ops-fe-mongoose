@@ -22,7 +22,7 @@ import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
 // CMP
 const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
   // VARS
-  const [view, setView] = useState("summary");
+  const [view, setView] = useState("clock");
 
   // FUNCTIONS
 
