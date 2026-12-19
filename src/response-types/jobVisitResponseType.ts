@@ -267,7 +267,19 @@ export type PauseAllJobVisitTimersResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 8: POST /api/v1/job-visits/:id/timers/stop (Stop everyone's timer)
+// API 8: POST /api/v1/job-visits/:id/timers/resume (Resume everyone's timer)
+// ============================================================================
+
+// No request body. Resumes every paused timer, all with the same time
+export type ResumeAllJobVisitTimersResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit timers resumed successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 9: POST /api/v1/job-visits/:id/timers/stop (Stop everyone's timer)
 // ============================================================================
 
 // No request body. Stops every timer that is not stopped yet, all with the same
@@ -280,7 +292,7 @@ export type StopAllJobVisitTimersResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 9: POST /api/v1/job-visits/:id/timers/:userId/pause (Pause one member's timer)
+// API 10: POST /api/v1/job-visits/:id/timers/:userId/pause (Pause one member's timer)
 // ============================================================================
 
 // The request body is PauseJobVisitTimerRequestBody (API 7)
@@ -292,7 +304,7 @@ export type PauseJobVisitTimerResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 10: POST /api/v1/job-visits/:id/timers/:userId/resume (Resume one member's timer)
+// API 11: POST /api/v1/job-visits/:id/timers/:userId/resume (Resume one member's timer)
 // ============================================================================
 
 // No request body. Only a paused timer can resume

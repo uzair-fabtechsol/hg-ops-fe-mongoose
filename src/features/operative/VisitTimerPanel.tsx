@@ -85,6 +85,18 @@ const VisitTimerPanel = ({
                 </AppButton>
                 <AppButton
                   fullWidth
+                  variant="outline"
+                  leftIcon={<AppIcon icon={Play} inheritColor />}
+                  disabled={
+                    !canChange ||
+                    !statuses.some((status) => status === "paused")
+                  }
+                  onClick={actions.onResumeAll}
+                >
+                  Resume everyone
+                </AppButton>
+                <AppButton
+                  fullWidth
                   variant="destructive"
                   leftIcon={<AppIcon icon={Square} inheritColor />}
                   disabled={

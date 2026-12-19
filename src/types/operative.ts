@@ -181,6 +181,7 @@ export type VisitTimerActions = {
   onResume: (userId: string) => void;
   onStartAll: () => void;
   onPauseAll: () => void;
+  onResumeAll: () => void;
   onStopAll: () => void;
 };
 

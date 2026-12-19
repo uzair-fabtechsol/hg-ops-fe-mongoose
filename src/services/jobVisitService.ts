@@ -10,6 +10,7 @@ import type {
   PauseAllJobVisitTimersResponse,
   PauseJobVisitTimerRequestBody,
   PauseJobVisitTimerResponse,
+  ResumeAllJobVisitTimersResponse,
   ResumeJobVisitTimerResponse,
   StartAllJobVisitTimersResponse,
   StopAllJobVisitTimersResponse,
@@ -140,6 +141,16 @@ export const stopAllJobVisitTimers = async (jobVisitId: string) => {
   const response = await axiosClient.post<
     Success<StopAllJobVisitTimersResponse>
   >(`/job-visits/${jobVisitId}/timers/stop`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/timers/resume. Resumes every paused timer.
+// FUNCTION
+export const resumeAllJobVisitTimers = async (jobVisitId: string) => {
+  const response = await axiosClient.post<
+    Success<ResumeAllJobVisitTimersResponse>
+  >(`/job-visits/${jobVisitId}/timers/resume`);
 
   return response.data;
 };

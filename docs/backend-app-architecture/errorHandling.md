@@ -619,6 +619,7 @@ Job visits have no model yet, so the visit counts read the `jobVisits` collectio
 | `400` | `No one is working with this gang today, so there is no timer to start`                                     | Start all timers                                            |
 | `400` | `Everyone working with this gang today already has a timer on this visit`                                   | Start all timers                                            |
 | `400` | `No timer is running on this visit, so there is nothing to pause`                                           | Pause all timers                                            |
+| `400` | `No timer is paused on this visit, so there is nothing to resume`                                           | Resume all timers                                           |
 | `400` | `No timer is running or paused on this visit, so there is nothing to stop`                                  | Stop all timers                                             |
 | `409` | `Another visit was added to this gang's day at the same moment. Please try again`                           | Create, update (to another day): the visit number was taken |
 

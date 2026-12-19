@@ -7,6 +7,7 @@ import { useGetMe } from "@/hooks/useAuthHook";
 import {
   usePauseAllJobVisitTimers,
   usePauseJobVisitTimer,
+  useResumeAllJobVisitTimers,
   useResumeJobVisitTimer,
   useStartAllJobVisitTimers,
   useStopAllJobVisitTimers,
@@ -44,12 +45,14 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   const resumeOne = useResumeJobVisitTimer();
   const startAll = useStartAllJobVisitTimers();
   const pauseAll = usePauseAllJobVisitTimers();
+  const resumeAll = useResumeAllJobVisitTimers();
   const stopAll = useStopAllJobVisitTimers();
   const isTimerPending = [
     pauseOne,
     resumeOne,
     startAll,
     pauseAll,
+    resumeAll,
     stopAll,
   ].some((mutation) => mutation.isPending);
   const actions: VisitTimerActions = {
@@ -57,6 +60,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     onResume: (userId) => resumeOne.mutate({ jobVisitId: visitId, userId }),
     onStartAll: () => startAll.mutate(visitId),
     onPauseAll: () => setPauseTarget({ userId: null }),
+    onResumeAll: () => resumeAll.mutate(visitId),
     onStopAll: () => stopAll.mutate(visitId),
   };
 

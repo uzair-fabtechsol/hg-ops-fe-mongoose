@@ -19,6 +19,7 @@ import {
   getJobVisits,
   pauseAllJobVisitTimers,
   pauseJobVisitTimer,
+  resumeAllJobVisitTimers,
   resumeJobVisitTimer,
   startAllJobVisitTimers,
   stopAllJobVisitTimers,
@@ -43,6 +44,7 @@ export const JOB_VISIT_KEYS = {
   resumeTimer: ["jobVisits", "resumeTimer"],
   startAllTimers: ["jobVisits", "startAllTimers"],
   pauseAllTimers: ["jobVisits", "pauseAllTimers"],
+  resumeAllTimers: ["jobVisits", "resumeAllTimers"],
   stopAllTimers: ["jobVisits", "stopAllTimers"],
 } as const;
 
@@ -212,6 +214,23 @@ export const useStopAllJobVisitTimers = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.stopAllTimers,
     mutationFn: stopAllJobVisitTimers,
+    onSuccess: (response, jobVisitId) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useResumeAllJobVisitTimers = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.resumeAllTimers,
+    mutationFn: resumeAllJobVisitTimers,
     onSuccess: (response, jobVisitId) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);

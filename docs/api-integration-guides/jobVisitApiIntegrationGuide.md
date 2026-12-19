@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -21,6 +21,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `DELETE` | `/api/v1/job-visits/:id`                       | `200 Job visit deleted successfully`, `data: null`                           |
 | `POST`   | `/api/v1/job-visits/:id/timers/start`          | `200 Job visit timers started successfully`, `data.jobVisit`                 |
 | `POST`   | `/api/v1/job-visits/:id/timers/pause`          | `200 Job visit timers paused successfully`, `data.jobVisit`                  |
+| `POST`   | `/api/v1/job-visits/:id/timers/resume`         | `200 Job visit timers resumed successfully`, `data.jobVisit`                 |
 | `POST`   | `/api/v1/job-visits/:id/timers/stop`           | `200 Job visit timers stopped successfully`, `data.jobVisit`                 |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`  | `200 Job visit timer paused successfully`, `data.jobVisit`                   |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume` | `200 Job visit timer resumed successfully`, `data.jobVisit`                  |
@@ -144,15 +145,16 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 
 The validation messages for `visitDate` are `Visit date must be a date (YYYY-MM-DD) or a date and time (YYYY-MM-DDTHH:mm:ssZ)`, and for the other fields `Invalid job ID format` and `Notes cannot be empty`.
 
-## 9. Start, Pause and Stop Everyone's Timer
+## 9. Start, Pause, Resume and Stop Everyone's Timer
 
-These three endpoints start, pause and stop the timers of the whole gang at once. A timer starts and stops only for everyone together: there is no start or stop for one person. Only a roofing operative who leads the visit's gang today can call them: the regular leader, or the person covering the leader while the cover lasts. Roofing planners and every other role get `403`. The visit must still be `planned`. Success is `200` with `data.jobVisit`, in the shape of section 3. Every person changed gets the same event with the same time, in one write, so either all of them change or none does. The time is the server's time when the request arrives, and it cannot be changed afterwards.
+These four endpoints start, pause, resume and stop the timers of the whole gang at once. A timer starts and stops only for everyone together: there is no start or stop for one person. Only a roofing operative who leads the visit's gang today can call them: the regular leader, or the person covering the leader while the cover lasts. Roofing planners and every other role get `403`. The visit must still be `planned`. Success is `200` with `data.jobVisit`, in the shape of section 3. Every person changed gets the same event with the same time, in one write, so either all of them change or none does. The time is the server's time when the request arrives, and it cannot be changed afterwards.
 
-| Endpoint                                   | Body                  | Success                                     | Changes                                                                           |
-| ------------------------------------------ | --------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
-| `POST /api/v1/job-visits/:id/timers/start` | none                  | `200 Job visit timers started successfully` | Everyone working with the gang today who has no timer yet                         |
-| `POST /api/v1/job-visits/:id/timers/pause` | `{ "reason": "..." }` | `200 Job visit timers paused successfully`  | Every running timer. Paused and stopped timers are left as they are               |
-| `POST /api/v1/job-visits/:id/timers/stop`  | none                  | `200 Job visit timers stopped successfully` | Every timer that is not stopped, running or paused. Stopped timers are left as is |
+| Endpoint                                    | Body                  | Success                                     | Changes                                                                           |
+| ------------------------------------------- | --------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `POST /api/v1/job-visits/:id/timers/start`  | none                  | `200 Job visit timers started successfully` | Everyone working with the gang today who has no timer yet                         |
+| `POST /api/v1/job-visits/:id/timers/pause`  | `{ "reason": "..." }` | `200 Job visit timers paused successfully`  | Every running timer. Paused and stopped timers are left as they are               |
+| `POST /api/v1/job-visits/:id/timers/resume` | none                  | `200 Job visit timers resumed successfully` | Every paused timer. Running and stopped timers are left as they are               |
+| `POST /api/v1/job-visits/:id/timers/stop`   | none                  | `200 Job visit timers stopped successfully` | Every timer that is not stopped, running or paused. Stopped timers are left as is |
 
 Each person gets an entry in `visitTimeSheet`, and each call adds one event to it:
 
@@ -174,7 +176,8 @@ Each person gets an entry in `visitTimeSheet`, and each call adds one event to i
 ```
 
 - **Start:** "working with the gang today" is the leader and members who are present, and anyone covering one while the cover lasts. A member who is covered or uncovered has no timer, their cover does. People who already have a timer are skipped.
-- **Pause:** `reason` is required, a string that is not empty, and is saved on every pause event. A timer can be paused as many times as needed, each pause needing a resume (section 10) before the next one.
+- **Pause:** `reason` is required, a string that is not empty, and is saved on every pause event. A timer can be paused as many times as needed, each pause needing a resume (section 10, or all at once with the resume endpoint above) before the next one.
+- **Resume:** resumes every paused timer, all with the same time. Use section 10 to resume one person.
 - **Stop:** sets `endedAt` on each timer it stops. A timer stops only once, and it cannot be paused or resumed after that.
 
 On-site time is the time from a `start` or `resume` event to the next `pause` or `end`. It is not stored: work it out from `events`.
@@ -189,6 +192,7 @@ On-site time is the time from a `start` or `resume` event to the next `pause` or
 | `400`  | `No one is working with this gang today, so there is no timer to start`            | Start, and nobody on the gang is present or covering              |
 | `400`  | `Everyone working with this gang today already has a timer on this visit`          | Start, and every person already has a timer                       |
 | `400`  | `No timer is running on this visit, so there is nothing to pause`                  | Pause, and no timer is running                                    |
+| `400`  | `No timer is paused on this visit, so there is nothing to resume`                  | Resume, and no timer is paused                                    |
 | `400`  | `No timer is running or paused on this visit, so there is nothing to stop`         | Stop, and every timer is stopped or there is none                 |
 | `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again                         |
 
