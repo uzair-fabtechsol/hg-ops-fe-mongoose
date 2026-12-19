@@ -139,3 +139,7 @@ export type OperativeJobVisitCardProps = {
 export type JobVisitsProps = {
   jobId: string;
 };
+
+export type OperativeJobVisitDetailProps = {
+  visitId: string;
+};
