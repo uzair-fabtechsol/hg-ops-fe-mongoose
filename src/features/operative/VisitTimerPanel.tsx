@@ -25,6 +25,7 @@ const VisitTimerPanel = ({
   actions,
 }: VisitTimerPanelProps) => {
   // VARS
+  // NOTE: a visit saved before the timers existed has no visitTimeSheet, so it counts as empty
   const timeSheets = visit?.visitTimeSheet ?? [];
   const ownTimeSheet = timeSheets.find((sheet) => sheet.userId === userId);
   const ownStatus = getTimerStatus(ownTimeSheet);

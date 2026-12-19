@@ -70,7 +70,7 @@ const OperativeGangMembers = ({
             const { userDetails, coverStatus, coverUserDetails } = assignment;
             const name = userDetails?.fullName ?? "Unknown user";
             const workingUser = getWorkingUser(assignment);
-            const timeSheet = visit?.visitTimeSheet.find(
+            const timeSheet = visit?.visitTimeSheet?.find(
               (sheet) => sheet.userId === workingUser?._id,
             );
             const status = getTimerStatus(timeSheet);
