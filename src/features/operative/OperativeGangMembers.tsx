@@ -46,7 +46,7 @@ const OperativeGangMembers = ({
 
   // JSX
   return (
-    <Card>
+    <Card className="rounded-sm">
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -80,7 +80,7 @@ const OperativeGangMembers = ({
               // NOTE: userDetails is null for a deleted user, so the position is the fallback key
               <div
                 key={userDetails?._id ?? index}
-                className="flex flex-col gap-3 rounded-md border p-3"
+                className="flex flex-col gap-3 rounded-sm border p-3"
               >
                 <div className="flex items-center gap-3">
                   <Avatar size="lg">

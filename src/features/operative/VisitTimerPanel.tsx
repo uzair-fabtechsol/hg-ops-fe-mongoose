@@ -40,7 +40,7 @@ const VisitTimerPanel = ({
 
   // JSX
   return (
-    <Card className="rounded-lg">
+    <Card className="rounded-sm">
       <CardContent className="flex flex-col items-center gap-4 text-center">
         {isLoading && <AppLoader />}
 
