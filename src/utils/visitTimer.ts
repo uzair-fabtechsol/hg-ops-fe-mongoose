@@ -1,0 +1,66 @@
+// IMPORTS
+import type { Gang, GangAssignment } from "@/response-types/gangResponseType";
+import type { JobVisitTimeSheet } from "@/response-types/jobVisitResponseType";
+import type { VisitTimerStatus } from "@/types/operative";
+
+// FUNCTION
+// The state of a person's timer, from the last event the server recorded
+export const getTimerStatus = (
+  timeSheet: JobVisitTimeSheet | undefined,
+): VisitTimerStatus => {
+  const lastEvent = timeSheet?.events.at(-1);
+
+  if (!lastEvent) return "notStarted";
+  if (lastEvent.type === "end") return "stopped";
+  if (lastEvent.type === "pause") return "paused";
+
+  return "running";
+};
+
+// FUNCTION
+// NOTE: the time on site is never stored. It is the time from each start or resume to the next pause or end, so it is worked out from the server's event times and keeps counting with the tab closed
+export const getWorkedMilliseconds = (
+  timeSheet: JobVisitTimeSheet | undefined,
+  nowMilliseconds: number,
+) => {
+  let total = 0;
+  let runningSince: number | null = null;
+
+  for (const { type, occurredAt } of timeSheet?.events ?? []) {
+    const time = Date.parse(occurredAt);
+
+    if (type === "start" || type === "resume") {
+      runningSince = time;
+    } else if (runningSince !== null) {
+      total += time - runningSince;
+      runningSince = null;
+    }
+  }
+
+  if (runningSince !== null)
+    total += Math.max(0, nowMilliseconds - runningSince);
+
+  return total;
+};
+
+// FUNCTION
+// The person who works for a place in the gang today: the person, or their cover. Nobody while it is not covered.
+export const getWorkingUser = ({
+  coverStatus,
+  userDetails,
+  coverUserDetails,
+}: GangAssignment) => {
+  if (coverStatus === "present") return userDetails;
+
+  return coverStatus === "covered" ? coverUserDetails : null;
+};
+
+// FUNCTION
+export const getWorkingUserIds = (gang: Gang | undefined) =>
+  gang
+    ? [gang.gangLeader, ...gang.gangMembers].flatMap((assignment) => {
+        const user = getWorkingUser(assignment);
+
+        return user ? [user._id] : [];
+      })
+    : [];

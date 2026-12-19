@@ -1,3 +1,4 @@
+import type { Gang } from "@/response-types/gangResponseType";
 import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
@@ -156,6 +157,59 @@ export type OperativeJobInfoProps = {
   jobId: string;
 };
 
+export type VisitTimerStatus = "notStarted" | "running" | "paused" | "stopped";
+
+export type PauseTimerValues = {
+  reason: string;
+};
+
+// The person whose timer a pause applies to, or null for everyone
+export type PauseTimerTarget = {
+  userId: string | null;
+};
+
+export type PauseTimerDialogProps = {
+  // The pause to ask a reason for, or null when the dialog is closed
+  target: PauseTimerTarget | null;
+  onClose: () => void;
+  onSubmit: (values: PauseTimerValues) => void;
+  isPending: boolean;
+};
+
+export type VisitTimerActions = {
+  onStart: (userId: string) => void;
+  onPause: (userId: string) => void;
+  onResume: (userId: string) => void;
+  onStop: (userId: string) => void;
+  onStartAll: () => void;
+  onPauseAll: () => void;
+  onStopAll: () => void;
+};
+
 export type OperativeGangMembersProps = {
-  gangId: string | undefined;
+  gang: Gang | undefined;
+  isLoading: boolean;
+  visit: JobVisitResponseData | undefined;
+  now: Date;
+  // Only the leader of the gang can change the timers
+  canChangeTimers: boolean;
+  isTimerPending: boolean;
+  actions: VisitTimerActions;
+};
+
+export type VisitTimerPanelProps = {
+  visit: JobVisitResponseData | undefined;
+  isLoading: boolean;
+  now: Date;
+  // The signed-in person, whose own time is shown big
+  userId: string | undefined;
+  // The people who can have a timer today
+  workingUserIds: string[];
+  canChangeTimers: boolean;
+  isTimerPending: boolean;
+  actions: VisitTimerActions;
+};
+
+export type OperativeClockProps = {
+  visitId: string;
 };

@@ -72,6 +72,31 @@ export interface JobVisitSorLine {
   quantity: number;
 }
 
+export type JobVisitTimerEventType = "start" | "pause" | "resume" | "end";
+
+// One event on a person's visit timer. Events are only added, never changed
+export interface JobVisitTimerEvent {
+  type: JobVisitTimerEventType;
+  // ISO 8601 date-time string: when it happened, as the tablet recorded it
+  occurredAt: string;
+  // ISO 8601 date-time string: when the server received it
+  recordedAt: string;
+  // The user who recorded the event, usually the gang leader
+  byUserId: string;
+  // Why it happened. Always given for a pause
+  reason: string | null;
+}
+
+// The time of one person on the visit. Empty on a new visit: the leader starts
+// the timers later
+export interface JobVisitTimeSheet {
+  userId: string;
+  // ISO 8601 date-time strings, null until the timer starts or ends
+  startedAt: string | null;
+  endedAt: string | null;
+  events: JobVisitTimerEvent[];
+}
+
 // A job visit. jobId and gangId are not sent: use jobDetails._id and
 // gangDetails._id
 export interface JobVisitResponseData {
@@ -88,6 +113,7 @@ export interface JobVisitResponseData {
   // null until the gang ends the visit
   outcome: string | null;
   status: JobVisitStatus;
+  visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists
   jobDetails: JobVisitJob | null;
@@ -202,3 +228,100 @@ export type UpdateJobVisitResponse =
 
 export type DeleteJobVisitResponse =
   SuccessApiResponse<null, "Job visit deleted successfully"> | ApiErrorResponse;
+
+// ============================================================================
+// API 6: POST /api/v1/job-visits/:id/timers/:userId/start (Start a member's timer)
+// ============================================================================
+
+// No request body. Only the roofing operative who leads the visit's gang can
+// call it. The person gets an entry in visitTimeSheet with a start event
+export interface StartJobVisitTimerResponseData {
+  jobVisit: JobVisitResponseData;
+}
+
+export type StartJobVisitTimerResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timer started successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 7: POST /api/v1/job-visits/:id/timers/:userId/pause (Pause a member's timer)
+// ============================================================================
+
+// A running timer can pause as many times as needed
+export interface PauseJobVisitTimerRequestBody {
+  // Why the timer is paused, not empty
+  reason: string;
+}
+
+export type PauseJobVisitTimerResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timer paused successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 8: POST /api/v1/job-visits/:id/timers/:userId/resume (Resume a member's timer)
+// ============================================================================
+
+// No request body. Only a paused timer can resume
+export type ResumeJobVisitTimerResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timer resumed successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 9: POST /api/v1/job-visits/:id/timers/:userId/stop (Stop a member's timer)
+// ============================================================================
+
+// No request body. A running or paused timer can stop, once. endedAt is set
+export type StopJobVisitTimerResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timer stopped successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 10: POST /api/v1/job-visits/:id/timers/start (Start everyone's timer)
+// ============================================================================
+
+// No request body. Starts the timer of everyone working with the gang today who
+// has none yet, all with the same time
+export type StartAllJobVisitTimersResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timers started successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 11: POST /api/v1/job-visits/:id/timers/pause (Pause everyone's timer)
+// ============================================================================
+
+// Pauses every running timer, all with the same time and reason. The request
+// body is PauseJobVisitTimerRequestBody (API 7)
+export type PauseAllJobVisitTimersResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timers paused successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 12: POST /api/v1/job-visits/:id/timers/stop (Stop everyone's timer)
+// ============================================================================
+
+// No request body. Stops every timer that is not stopped yet, all with the same
+// time
+export type StopAllJobVisitTimersResponse =
+  | SuccessApiResponse<
+      StartJobVisitTimerResponseData,
+      "Job visit timers stopped successfully"
+    >
+  | ApiErrorResponse;

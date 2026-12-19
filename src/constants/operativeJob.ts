@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import type { NoteScope } from "@/types/operative";
+import type { NoteScope, VisitTimerStatus } from "@/types/operative";
+import type { StatusTone } from "@/types/ui";
 
 export const NOTE_SCOPE_OPTIONS: { value: NoteScope; label: string }[] = [
   { value: "visit", label: "This visit" },
@@ -57,3 +58,17 @@ export const JOB_WORKSPACE_TABS = [
   { value: "sor", label: "SOR" },
   { value: "rams", label: "RAMS" },
 ];
+
+export const PAUSE_TIMER_SCHEMA = z.object({
+  reason: z.string().trim().min(1, "Give a reason for the pause"),
+});
+
+export const VISIT_TIMER_STATUS_BADGES: Record<
+  VisitTimerStatus,
+  { label: string; tone: StatusTone }
+> = {
+  notStarted: { label: "Not started", tone: "neutral" },
+  running: { label: "Running", tone: "success" },
+  paused: { label: "Paused", tone: "warning" },
+  stopped: { label: "Stopped", tone: "danger" },
+};

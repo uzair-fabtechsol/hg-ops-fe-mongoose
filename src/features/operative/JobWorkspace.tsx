@@ -66,7 +66,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
         />
       )}
       {view === "rams" && <JobRamsTab job={job} />}
-      {view === "clock" && <Clock />}
+      {view === "clock" && <Clock visitId={visitId} />}
     </PageFlexCol>
   );
 };

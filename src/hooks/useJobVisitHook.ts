@@ -7,16 +7,30 @@ import {
 } from "@tanstack/react-query";
 
 import { JOB_KEYS } from "@/hooks/useJobHook";
-import type { ListJobVisitsQuery } from "@/response-types/jobVisitResponseType";
+import type {
+  GetJobVisitResponse,
+  JobVisitResponseData,
+  ListJobVisitsQuery,
+} from "@/response-types/jobVisitResponseType";
 import {
   createJobVisit,
   deleteJobVisit,
   getJobVisitDetails,
   getJobVisits,
+  pauseAllJobVisitTimers,
+  pauseJobVisitTimer,
+  resumeJobVisitTimer,
+  startAllJobVisitTimers,
+  startJobVisitTimer,
+  stopAllJobVisitTimers,
+  stopJobVisitTimer,
   updateJobVisit,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
+
+// TYPES
+type GetJobVisitSuccess = Extract<GetJobVisitResponse, { status: "success" }>;
 
 // CONSTANTS
 // Every job visit key lives here, so any other code reuses it from this object
@@ -27,6 +41,13 @@ export const JOB_VISIT_KEYS = {
   update: ["jobVisits", "update"],
   delete: ["jobVisits", "delete"],
   create: ["jobVisits", "create"],
+  startTimer: ["jobVisits", "startTimer"],
+  pauseTimer: ["jobVisits", "pauseTimer"],
+  resumeTimer: ["jobVisits", "resumeTimer"],
+  stopTimer: ["jobVisits", "stopTimer"],
+  startAllTimers: ["jobVisits", "startAllTimers"],
+  pauseAllTimers: ["jobVisits", "pauseAllTimers"],
+  stopAllTimers: ["jobVisits", "stopAllTimers"],
 } as const;
 
 // FUNCTION
@@ -98,6 +119,140 @@ export const useUpdateJobVisit = () => {
       handleApiSuccess(response);
       // NOTE: returned, so the mutation stays pending until the new data is in
       return queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// NOTE: every timer call returns the whole visit, so it replaces the cached details and the timers on screen update at once
+// FUNCTION
+const useSaveTimerVisit = () => {
+  const queryClient = useQueryClient();
+
+  return (
+    jobVisitId: string,
+    response: { data: { jobVisit: JobVisitResponseData } },
+  ) =>
+    queryClient.setQueryData<GetJobVisitSuccess>(
+      [...JOB_VISIT_KEYS.details, jobVisitId],
+      (old) => old && { ...old, data: response.data },
+    );
+};
+
+// FUNCTION
+export const useStartJobVisitTimer = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.startTimer,
+    mutationFn: startJobVisitTimer,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const usePauseJobVisitTimer = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.pauseTimer,
+    mutationFn: pauseJobVisitTimer,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useResumeJobVisitTimer = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.resumeTimer,
+    mutationFn: resumeJobVisitTimer,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useStopJobVisitTimer = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.stopTimer,
+    mutationFn: stopJobVisitTimer,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useStartAllJobVisitTimers = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.startAllTimers,
+    mutationFn: startAllJobVisitTimers,
+    onSuccess: (response, jobVisitId) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const usePauseAllJobVisitTimers = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.pauseAllTimers,
+    mutationFn: pauseAllJobVisitTimers,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useStopAllJobVisitTimers = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.stopAllTimers,
+    mutationFn: stopAllJobVisitTimers,
+    onSuccess: (response, jobVisitId) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
     },
     onError: (error) => {
       handleApiError(error);
