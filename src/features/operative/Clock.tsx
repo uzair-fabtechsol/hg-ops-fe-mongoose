@@ -10,10 +10,12 @@ import {
   OPEN_JOB_REF,
   TODAY_LABEL,
 } from "@/dummy-data/operative/clock";
+import { useGetMe } from "@/hooks/useAuthHook";
 import type { JobVisit } from "@/types/ui";
 
 import ClockPanel from "@/components/common/ClockPanel";
 import MyDayPanel from "@/components/common/MyDayPanel";
+import OperativeGangMembers from "./OperativeGangMembers";
 
 // TYPES
 type JobOn = { job: string; since: Date };
@@ -26,6 +28,8 @@ const Clock = () => {
   const [clockedOutAt, setClockedOutAt] = useState<Date | null>(null);
   const [onJob, setOnJob] = useState<JobOn | null>(null);
   const [visits, setVisits] = useState<JobVisit[]>([]);
+
+  const gangId = useGetMe().data?.data.gang?._id;
 
   const isLive = clockedInAt !== null && clockedOutAt === null;
 
@@ -116,6 +120,8 @@ const Clock = () => {
           onLeave={handleLeave}
         />
       </div>
+
+      <OperativeGangMembers gangId={gangId} />
     </PageFlexCol>
   );
 };

@@ -13,7 +13,7 @@ Related: the gang size limits come from the [Roofing](./roofingGangSettingApiInt
 ## 1. General Rules
 
 - **Response envelope.** Every response, success or error, has the shape `{ "status": "success" | "fail" | "error", "message": "...", "data": { ... } | null }`. `status` is `fail` for a `4xx` and `error` for a `5xx`.
-- **Signed in, role-restricted.** Every gang endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `administrator` and `roofingPlanner` can use every endpoint. The roles of each endpoint are in the Endpoints table; any other role gets `403`. See the [Auth guide](./authApiIntegrationGuide.md) for sign-in, token rotation and inactive accounts.
+- **Signed in, role-restricted.** Every gang endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `administrator` and `roofingPlanner` can use every endpoint. `roofingOperative` can also read one gang (`GET /api/v1/gangs/:id`). The roles of each endpoint are in the Endpoints table; any other role gets `403`. See the [Auth guide](./authApiIntegrationGuide.md) for sign-in, token rotation and inactive accounts.
 
   | Status | Message                                             | When                                                  |
   | ------ | --------------------------------------------------- | ----------------------------------------------------- |
@@ -34,15 +34,15 @@ Related: the gang size limits come from the [Roofing](./roofingGangSettingApiInt
 
 ## 2. Endpoints Overview
 
-| Method   | Endpoint                                   | Roles                             | Description                                   |
-| -------- | ------------------------------------------ | --------------------------------- | --------------------------------------------- |
-| `POST`   | `/api/v1/gangs`                            | `administrator`, `roofingPlanner` | Create a gang with its leader and members     |
-| `GET`    | `/api/v1/gangs`                            | `administrator`, `roofingPlanner` | List gangs, with search, filters and paging   |
-| `GET`    | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner` | One gang                                      |
-| `PATCH`  | `/api/v1/gangs/:id/code-and-status`        | `administrator`, `roofingPlanner` | Change the gang code or status                |
-| `PATCH`  | `/api/v1/gangs/:id/leader-cover`           | `administrator`, `roofingPlanner` | Mark the leader present, covered or uncovered |
-| `PATCH`  | `/api/v1/gangs/:id/member-cover/:memberId` | `administrator`, `roofingPlanner` | Mark a member present, covered or uncovered   |
-| `DELETE` | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner` | Delete a gang                                 |
+| Method   | Endpoint                                   | Roles                                                 | Description                                   |
+| -------- | ------------------------------------------ | ----------------------------------------------------- | --------------------------------------------- |
+| `POST`   | `/api/v1/gangs`                            | `administrator`, `roofingPlanner`                     | Create a gang with its leader and members     |
+| `GET`    | `/api/v1/gangs`                            | `administrator`, `roofingPlanner`                     | List gangs, with search, filters and paging   |
+| `GET`    | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner`, `roofingOperative` | One gang                                      |
+| `PATCH`  | `/api/v1/gangs/:id/code-and-status`        | `administrator`, `roofingPlanner`                     | Change the gang code or status                |
+| `PATCH`  | `/api/v1/gangs/:id/leader-cover`           | `administrator`, `roofingPlanner`                     | Mark the leader present, covered or uncovered |
+| `PATCH`  | `/api/v1/gangs/:id/member-cover/:memberId` | `administrator`, `roofingPlanner`                     | Mark a member present, covered or uncovered   |
+| `DELETE` | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner`                     | Delete a gang                                 |
 
 ---
 

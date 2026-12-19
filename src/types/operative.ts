@@ -155,3 +155,7 @@ export type JobWorkspaceProps = {
 export type OperativeJobInfoProps = {
   jobId: string;
 };
+
+export type OperativeGangMembersProps = {
+  gangId: string | undefined;
+};
