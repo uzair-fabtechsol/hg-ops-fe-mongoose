@@ -24,6 +24,7 @@ import { getWorkingUserIds } from "@/utils/visitTimer";
 
 import OperativeGangMembers from "./OperativeGangMembers";
 import PauseTimerDialog from "./PauseTimerDialog";
+import VisitTimeSheetCard from "./VisitTimeSheetCard";
 import VisitTimerPanel from "./VisitTimerPanel";
 
 // The live timers of a visit: the signed-in person's own time on the left, the gang with each person's timer on the right
@@ -112,6 +113,8 @@ const Clock = ({ visitId }: OperativeClockProps) => {
           actions={actions}
         />
       </div>
+
+      <VisitTimeSheetCard visit={visit} gang={gang} now={now} />
 
       <PauseTimerDialog
         target={pauseTarget}

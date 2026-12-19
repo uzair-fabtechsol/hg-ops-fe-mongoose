@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseType";
 import type { NoteScope, VisitTimerStatus } from "@/types/operative";
 import type { StatusTone } from "@/types/ui";
 
@@ -72,3 +73,11 @@ export const VISIT_TIMER_STATUS_BADGES: Record<
   paused: { label: "Paused", tone: "warning" },
   stopped: { label: "Stopped", tone: "danger" },
 };
+
+export const VISIT_TIMER_EVENT_LABELS: Record<JobVisitTimerEventType, string> =
+  {
+    start: "Started",
+    pause: "Paused",
+    resume: "Resumed",
+    end: "Stopped",
+  };

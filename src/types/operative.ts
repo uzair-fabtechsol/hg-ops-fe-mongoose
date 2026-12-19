@@ -213,3 +213,9 @@ export type VisitTimerPanelProps = {
 export type OperativeClockProps = {
   visitId: string;
 };
+
+export type VisitTimeSheetCardProps = {
+  visit: JobVisitResponseData | undefined;
+  gang: Gang | undefined;
+  now: Date;
+};

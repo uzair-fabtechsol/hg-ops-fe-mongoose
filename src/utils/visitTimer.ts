@@ -64,3 +64,20 @@ export const getWorkingUserIds = (gang: Gang | undefined) =>
         return user ? [user._id] : [];
       })
     : [];
+
+// FUNCTION
+// The names of everyone who can be on a timer, by user ID: the people of the gang and their covers
+export const getGangUserNames = (gang: Gang | undefined) => {
+  const names = new Map<string, string>();
+
+  for (const { userDetails, coverUserDetails } of gang
+    ? [gang.gangLeader, ...gang.gangMembers]
+    : []) {
+    if (userDetails) names.set(userDetails._id, userDetails.fullName);
+    if (coverUserDetails) {
+      names.set(coverUserDetails._id, coverUserDetails.fullName);
+    }
+  }
+
+  return names;
+};
