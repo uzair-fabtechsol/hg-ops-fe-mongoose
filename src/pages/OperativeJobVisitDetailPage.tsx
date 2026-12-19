@@ -15,7 +15,7 @@ const OperativeJobVisitDetailPage = () => {
 
   // JSX
   // TODO: read the photos, notes, materials, SOR codes and RAMS tabs from the API instead of the sample job
-  return <JobWorkspace key={visitId} job={job} visitId={visitId} />;
+  return <JobWorkspace key={visitId} job={job} jobId={id} visitId={visitId} />;
 };
 
 export default OperativeJobVisitDetailPage;

@@ -14,11 +14,12 @@ import JobPhotosTab from "@/components/shared/JobPhotosTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "@/components/shared/JobSorTab";
 import JobSummaryTab from "./JobSummaryTab";
+import OperativeJobInfo from "./OperativeJobInfo";
 import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
 
 // One job of the day: its header and the tabs for the summary, photos, notes, materials, SOR codes and RAMS
 // CMP
-const JobWorkspace = ({ job, visitId }: JobWorkspaceProps) => {
+const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
   // VARS
   const [view, setView] = useState("summary");
 
@@ -38,6 +39,8 @@ const JobWorkspace = ({ job, visitId }: JobWorkspaceProps) => {
           </div>
         }
       />
+
+      <OperativeJobInfo jobId={jobId} />
 
       <OperativeJobVisitDetail visitId={visitId} />
 

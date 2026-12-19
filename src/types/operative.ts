@@ -146,6 +146,12 @@ export type OperativeJobVisitDetailProps = {
 
 export type JobWorkspaceProps = {
   job: OperativeJob;
+  // The job read from the API, shown above the visit
+  jobId: string;
   // The visit read from the API, shown above the tabs
   visitId: string;
+};
+
+export type OperativeJobInfoProps = {
+  jobId: string;
 };

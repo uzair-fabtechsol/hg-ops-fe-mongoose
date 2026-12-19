@@ -11,6 +11,7 @@ import { JOB_VISITS_PER_PAGE } from "@/constants/jobVisit";
 import { useGetJobVisits } from "@/hooks/useJobVisitHook";
 import type { JobVisitsProps } from "@/types/operative";
 
+import OperativeJobInfo from "./OperativeJobInfo";
 import OperativeJobVisitCard from "./OperativeJobVisitCard";
 
 // The visits of one job, newest first
@@ -35,6 +36,8 @@ const JobVisits = ({ jobId }: JobVisitsProps) => {
         pageHeading="Job visits"
         pageDescription="Visits of this job"
       />
+
+      <OperativeJobInfo jobId={jobId} />
 
       <SectionCard title="Visits" icon={CalendarDays}>
         {isLoadingVisits ? (
