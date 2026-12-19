@@ -280,6 +280,8 @@ export interface GetJobsQueryParams {
   clientId?: string;
   contractId?: string;
   priorityRuleId?: string;
+  // Only the jobs assigned to this gang
+  gangId?: string;
   // Integer >= 1, default 1
   page?: number;
   // Integer 1 to 100, default 10

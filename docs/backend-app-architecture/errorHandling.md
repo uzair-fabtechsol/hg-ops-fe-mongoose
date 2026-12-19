@@ -373,6 +373,7 @@ All are `AppError`s thrown by services. `data` is `null` unless a table gives it
 | `403` | `You cannot change your own account status`                 | Account status update                                    |
 | `400` | `Only a scaffolding operative can be made an inspector`     | Inspector update                                         |
 | `404` | `User not found`                                            | Details and updates                                      |
+| `404` | `Wallboard user not found`                                  | Wallboard access code change, no wallboard user exists   |
 
 Creating a user checks in this order: hourly rate, company, then the role's own fields. The unique indexes on email, employee ID and the wallboard role also block a duplicate created by two requests at the same moment (`400` `A record with this value already exists`).
 

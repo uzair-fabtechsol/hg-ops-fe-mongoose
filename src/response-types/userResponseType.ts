@@ -348,3 +348,21 @@ export interface DeleteUserBlockedErrorData {
 
 export type DeleteUserResponse =
   SuccessApiResponse<null, "User deleted successfully"> | ApiErrorResponse;
+
+// ============================================================================
+// API 10: PATCH /api/v1/users/wallboard/access-code (Change the wallboard access code)
+// ============================================================================
+
+// No request body and no id: there is only one wallboard user. The new access
+// code is returned once, here only
+export interface ResetWallboardAccessCodeResponseData {
+  user: User;
+  accessCode: string;
+}
+
+export type ResetWallboardAccessCodeResponse =
+  | SuccessApiResponse<
+      ResetWallboardAccessCodeResponseData,
+      "Wallboard access code changed successfully"
+    >
+  | ApiErrorResponse;

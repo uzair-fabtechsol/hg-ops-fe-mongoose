@@ -65,13 +65,13 @@ Pick the company first, then offer only its clients (`GET /api/v1/clients?compan
 
 ## 4. List
 
-| Parameter                                                                              | Default     | Description                                                         |
-| -------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------- |
-| `search`                                                                               | none        | Part of `address` or `connectReference`; do not send it empty       |
-| `jobType`, `source`, `status`, `companyId`, `clientId`, `contractId`, `priorityRuleId` | none        | Exact filters                                                       |
-| `page`, `limit`                                                                        | `1`, `10`   | `limit` at most 100                                                 |
-| `sortBy`                                                                               | `createdAt` | `createdAt`, `clientDueDate`, `plannedDueDate`, `address`, `status` |
-| `sortOrder`                                                                            | `desc`      | `asc` or `desc`                                                     |
+| Parameter                                                                                        | Default     | Description                                                         |
+| ------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------- |
+| `search`                                                                                         | none        | Part of `address` or `connectReference`; do not send it empty       |
+| `jobType`, `source`, `status`, `companyId`, `clientId`, `contractId`, `priorityRuleId`, `gangId` | none        | Exact filters                                                       |
+| `page`, `limit`                                                                                  | `1`, `10`   | `limit` at most 100                                                 |
+| `sortBy`                                                                                         | `createdAt` | `createdAt`, `clientDueDate`, `plannedDueDate`, `address`, `status` |
+| `sortOrder`                                                                                      | `desc`      | `asc` or `desc`                                                     |
 
 List items have no `jobChangeHistoryDetails`.
 

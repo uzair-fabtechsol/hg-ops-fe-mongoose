@@ -9,6 +9,7 @@ import StatCard from "@/components/common/StatCard";
 import { JOB_STAT_CARDS } from "@/constants/job";
 import { JOBS_PER_PAGE } from "@/constants/jobColumns";
 import { EMPTY_VALUE } from "@/constants/ui";
+import { useGetMe } from "@/hooks/useAuthHook";
 import {
   useGetJobs,
   useGetJobStats,
@@ -23,7 +24,12 @@ const Jobs = () => {
   const [todayPage, setTodayPage] = useState(1);
   const [allPage, setAllPage] = useState(1);
   const today = useGetTodayJobs({ page: todayPage, limit: JOBS_PER_PAGE });
-  const all = useGetJobs({ page: allPage, limit: JOBS_PER_PAGE });
+  // NOTE: the operative sees only the jobs of the gang the session acts for, so wait for the gang before listing
+  const gangId = useGetMe().data?.data.gang?._id;
+  const all = useGetJobs(
+    { gangId, page: allPage, limit: JOBS_PER_PAGE },
+    { enabled: !!gangId },
+  );
   const stats = useGetJobStats().data?.data;
 
   // FUNCTIONS

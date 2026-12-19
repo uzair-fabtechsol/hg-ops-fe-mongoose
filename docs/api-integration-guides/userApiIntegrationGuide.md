@@ -33,17 +33,18 @@ TypeScript types for every request and response are in [`src/response-types/user
 
 ## 2. Endpoints Overview
 
-| Method   | Endpoint                             | Description                                               |
-| -------- | ------------------------------------ | --------------------------------------------------------- |
-| `POST`   | `/api/v1/users`                      | Create a user of any role, with their sign-in credentials |
-| `GET`    | `/api/v1/users/:id`                  | One user                                                  |
-| `GET`    | `/api/v1/users`                      | List users, with search, filters and paging               |
-| `PATCH`  | `/api/v1/users/:id/account-status`   | Activate or deactivate a user                             |
-| `PATCH`  | `/api/v1/users/:id/hourly-rate`      | Set an operative's hourly rate                            |
-| `PATCH`  | `/api/v1/users/:id/inspector-status` | Make a scaffolding operative an inspector, or remove it   |
-| `GET`    | `/api/v1/users/stats/overview`       | Total, active, inactive and inspector counts              |
-| `PATCH`  | `/api/v1/users/:id`                  | Update name, email or company                             |
-| `DELETE` | `/api/v1/users/:id`                  | Delete a user that nothing uses                           |
+| Method   | Endpoint                              | Description                                               |
+| -------- | ------------------------------------- | --------------------------------------------------------- |
+| `POST`   | `/api/v1/users`                       | Create a user of any role, with their sign-in credentials |
+| `GET`    | `/api/v1/users/:id`                   | One user                                                  |
+| `GET`    | `/api/v1/users`                       | List users, with search, filters and paging               |
+| `PATCH`  | `/api/v1/users/:id/account-status`    | Activate or deactivate a user                             |
+| `PATCH`  | `/api/v1/users/:id/hourly-rate`       | Set an operative's hourly rate                            |
+| `PATCH`  | `/api/v1/users/:id/inspector-status`  | Make a scaffolding operative an inspector, or remove it   |
+| `GET`    | `/api/v1/users/stats/overview`        | Total, active, inactive and inspector counts              |
+| `PATCH`  | `/api/v1/users/:id`                   | Update name, email or company                             |
+| `DELETE` | `/api/v1/users/:id`                   | Delete a user that nothing uses                           |
+| `PATCH`  | `/api/v1/users/wallboard/access-code` | Replace the wallboard's access code                       |
 
 ---
 
@@ -569,3 +570,34 @@ Success is `200` `User updated successfully`, with the user and its `companyDeta
 | `400`  | `<user> cannot be deleted because gangs or history records use this user. Make the account inactive instead` (`data.gangs`, `gangHistories`, `jobHistories`, `auditLogs`, `rateChanges`) |
 
 A user who has done any tracked action has audit logs, so offer **deactivate** (`PATCH /api/v1/users/:id/account-status`) when delete is refused.
+
+## Change the Wallboard Access Code
+
+`PATCH /api/v1/users/wallboard/access-code` (administrators only). No body and no id: there is only one wallboard user. The wallboard is one shared screen with no person behind it, so only an administrator changes its code.
+
+The server generates a new access code and returns it **once**, as in [Create a User](#5-create-a-user). It is never shown again, so show it to the administrator to copy. The old code stops working at once. The wallboard's refresh token is also revoked, so a screen signed in with the old code cannot renew its session: it is signed out when its access token expires.
+
+Success is `200` `Wallboard access code changed successfully`:
+
+```json
+{
+  "status": "success",
+  "message": "Wallboard access code changed successfully",
+  "data": {
+    "user": {
+      "_id": "673f443b2fcf79db12a3456a",
+      "fullName": "Wallboard",
+      "role": "wallboard",
+      "accountStatus": "active",
+      "...": "..."
+    },
+    "accessCode": "k7PqZ3wE"
+  }
+}
+```
+
+`data.user` is the whole user (section 4).
+
+| Status | Message                    | When                     |
+| ------ | -------------------------- | ------------------------ |
+| `404`  | `Wallboard user not found` | No wallboard user exists |
