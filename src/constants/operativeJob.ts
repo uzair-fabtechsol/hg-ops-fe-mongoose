@@ -55,4 +55,5 @@ export const JOB_WORKSPACE_TABS = [
   { value: "materials", label: "Materials" },
   { value: "sor", label: "SOR" },
   { value: "rams", label: "RAMS" },
+  { value: "clock", label: "Clock" },
 ];

@@ -1,4 +1,4 @@
-import { Clock, List, Settings, Truck } from "lucide-react";
+import { List, Settings, Truck } from "lucide-react";
 
 import AppTabletLayout from "@/components/layout/AppTabletLayout";
 import { useGetMe } from "@/hooks/useAuthHook";
@@ -6,7 +6,6 @@ import type { NavItem } from "@/types/navigation";
 
 const ITEMS: NavItem[] = [
   { label: "Jobs", to: "/operative/jobs", icon: List },
-  { label: "Clock", to: "/operative/clock", icon: Clock },
   { label: "Van stock", to: "/operative/van-stock", icon: Truck },
   { label: "Device", to: "/operative/device", icon: Settings },
 ];

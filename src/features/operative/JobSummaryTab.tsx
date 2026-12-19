@@ -64,13 +64,13 @@ const JobSummaryTab = ({ job, onOpenTab }: JobSummaryTabProps) => {
           Start/End Job is done by your Operative Leader. Clock yourself in on
           the{" "}
           <Button
-            to="/operative/clock"
+            onClick={() => onOpenTab("clock")}
             variant="link"
             className="h-auto p-0 text-sm"
           >
             Clock
           </Button>{" "}
-          page.
+          tab.
         </AlertDescription>
       </Alert>
 

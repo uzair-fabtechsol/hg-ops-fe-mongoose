@@ -13,6 +13,7 @@ import JobNotesTab from "@/components/shared/JobNotesTab";
 import JobPhotosTab from "@/components/shared/JobPhotosTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "@/components/shared/JobSorTab";
+import Clock from "./Clock";
 import JobSummaryTab from "./JobSummaryTab";
 import OperativeJobInfo from "./OperativeJobInfo";
 import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
@@ -65,6 +66,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
         />
       )}
       {view === "rams" && <JobRamsTab job={job} />}
+      {view === "clock" && <Clock />}
     </PageFlexCol>
   );
 };
