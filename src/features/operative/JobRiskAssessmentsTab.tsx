@@ -62,7 +62,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         jobVisitId: visitId,
         riskAssessmentId: selected.riskAssessmentId,
         answer: value === "yes" ? "yes" : "no",
-        photos,
+        // Photos are accepted only on questions that require them
+        photos: selected.isPhotoRequired ? photos : [],
       },
       // After a failure the dialog stays open, so the leader can try again
       { onSuccess: handleClose },

@@ -372,6 +372,6 @@ export type ResumeJobVisitTimerResponse =
 // leader of the visit's gang, on a planned visit
 export interface AnswerJobVisitRiskAssessmentRequestBody {
   answer: "yes" | "no";
-  // Up to 10. At least one when the question has isPhotoRequired. Default []
+  // Up to 10. At least one when the question has isPhotoRequired, none when it does not. Default []
   photos?: string[];
 }

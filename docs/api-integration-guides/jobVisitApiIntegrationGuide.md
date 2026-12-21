@@ -252,10 +252,10 @@ One question at a time. `:riskAssessmentId` is the `riskAssessmentId` of an entr
 { "answer": "no", "photos": ["https://example.com/photo-1.jpg"] }
 ```
 
-| Field    | Type              | Notes                                                                                                    |
-| -------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `answer` | `"yes"` \| `"no"` | Required                                                                                                 |
-| `photos` | `string[]`        | Optional, default `[]`, up to 10, none empty. At least one when the question has `isPhotoRequired: true` |
+| Field    | Type              | Notes                                                                                                                                      |
+| -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `answer` | `"yes"` \| `"no"` | Required                                                                                                                                   |
+| `photos` | `string[]`        | Optional, default `[]`, up to 10, none empty. At least one when the question has `isPhotoRequired: true`; must be empty when it is `false` |
 
 Success is `200 Job visit risk assessment answered successfully` with `data.jobVisit`, in the shape of section 3. The answered entry in `riskAssessments` has `answer` and `photos`; entries not answered yet have `answer: null` and `photos: []`. A `no` on a critical question is stored like any answer; it does not block the visit yet.
 
@@ -263,6 +263,7 @@ Success is `200 Job visit risk assessment answered successfully` with `data.jobV
 | ------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `400`  | `Validation failed`, with `data.errors`                                                                    | An invalid id, `Answer must be yes or no`, `A photo cannot be empty`, `A maximum of 10 photos can be sent`, or an unknown field |
 | `400`  | `This question needs at least one photo. Add a photo and submit again`                                     | The question has `isPhotoRequired` and `photos` is empty                                                                        |
+| `400`  | `This question does not need a photo. Submit the answer without photos`                                    | The question has `isPhotoRequired: false` and `photos` is not empty                                                             |
 | `400`  | `The risk assessment can only be answered on a planned visit`                                              | The visit is completed or cancelled                                                                                             |
 | `403`  | `Only the leader of this gang can answer the risk assessment of its visits`                                | The signed-in operative does not lead the visit's gang                                                                          |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                         | No visit has this id                                                                                                            |

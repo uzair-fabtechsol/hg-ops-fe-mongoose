@@ -36,7 +36,9 @@ const RiskAssessmentAnswerDialog = ({
     ),
     values: {
       answer: riskAssessment?.answer ?? "",
-      photos: riskAssessment?.photos ?? [],
+      photos: riskAssessment?.isPhotoRequired
+        ? (riskAssessment.photos ?? [])
+        : [],
     },
   });
 
@@ -81,23 +83,19 @@ const RiskAssessmentAnswerDialog = ({
         error={errors.answer?.message}
       />
 
-      <FormPhotoNamesField
-        control={control}
-        name="photos"
-        label={
-          riskAssessment.isPhotoRequired ? "Photos *" : "Photos (optional)"
-        }
-        emptyText={
-          riskAssessment.isPhotoRequired
-            ? "At least one photo is needed for this question."
-            : "No photo added."
-        }
-        buttonLabel="Take or upload"
-        sampleLabel="Sample photo (demo)"
-        isMultiple
-        usesCamera
-        error={errors.photos?.message}
-      />
+      {riskAssessment.isPhotoRequired && (
+        <FormPhotoNamesField
+          control={control}
+          name="photos"
+          label="Photos *"
+          emptyText="At least one photo is needed for this question."
+          buttonLabel="Take or upload"
+          sampleLabel="Sample photo (demo)"
+          isMultiple
+          usesCamera
+          error={errors.photos?.message}
+        />
+      )}
     </AppDialog>
   );
 };
