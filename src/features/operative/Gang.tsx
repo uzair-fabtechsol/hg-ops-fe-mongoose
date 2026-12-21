@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
 import AppIcon from "@/components/common/AppIcon";
-import AppPageLoader from "@/components/common/AppPageLoader";
+import AppLoader from "@/components/common/AppLoader";
 import GangMemberCoverDialog from "@/components/common/GangMemberCoverDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -32,7 +32,7 @@ const Gang = () => {
   // FUNCTIONS
 
   // JSX
-  if (gangId && isPending) return <AppPageLoader />;
+  if (gangId && isPending) return <AppLoader className="min-h-[60vh]" />;
 
   if (!gang) {
     return (
