@@ -52,12 +52,12 @@ export const QUANTITY_SCHEMA = z.object({
 // The tabs of the job workspace
 export const JOB_WORKSPACE_TABS = [
   { value: "clock", label: "Clock" },
+  { value: "rams", label: "RAMS" },
   { value: "summary", label: "Summary" },
   { value: "photos", label: "Photos" },
   { value: "notes", label: "Notes" },
   { value: "materials", label: "Materials" },
   { value: "sor", label: "SOR" },
-  { value: "rams", label: "RAMS" },
 ];
 
 export const PAUSE_TIMER_SCHEMA = z.object({
