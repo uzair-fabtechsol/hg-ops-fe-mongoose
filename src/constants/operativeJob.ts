@@ -60,6 +60,12 @@ export const JOB_WORKSPACE_TABS = [
   { value: "sor", label: "SOR" },
 ];
 
+// The tabs inside the RAMS tab
+export const JOB_RAMS_TABS = [
+  { value: "riskAssessments", label: "Risk Assessments" },
+  { value: "methodStatements", label: "Method Statements" },
+];
+
 export const PAUSE_TIMER_SCHEMA = z.object({
   reason: z.string().trim().min(1, "Give a reason for the pause"),
 });
