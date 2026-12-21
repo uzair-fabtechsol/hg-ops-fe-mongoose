@@ -4,6 +4,7 @@ import { useState } from "react";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
 import { JOB_WORKSPACE_TABS } from "@/constants/operativeJob";
+import { useGetJobDetails } from "@/hooks/useJobHook";
 import type { JobWorkspaceProps } from "@/types/operative";
 
 import JobMaterialsTab from "@/components/shared/JobMaterialsTab";
@@ -21,6 +22,11 @@ import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
 const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
   // VARS
   const [view, setView] = useState("clock");
+  const { data } = useGetJobDetails(jobId);
+  // NOTE: a private job has no SOR codes, so its tab shows only once the job is known to be a Connect job
+  const tabs = JOB_WORKSPACE_TABS.filter(
+    ({ value }) => value !== "sor" || data?.data.job.source === "connect",
+  );
 
   // FUNCTIONS
 
@@ -33,7 +39,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
 
       <div className="overflow-x-auto overflow-y-hidden">
         <SegmentedToggle
-          options={JOB_WORKSPACE_TABS}
+          options={tabs}
           value={view}
           onChange={setView}
           ariaLabel="Job section"
@@ -44,7 +50,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
       {view === "photos" && <JobPhotosTab />}
       {view === "notes" && <JobNotesTab />}
       {view === "materials" && <JobMaterialsTab jobRef={job.ref} />}
-      {view === "sor" && (
+      {view === "sor" && tabs.some(({ value }) => value === "sor") && (
         <JobSorTab
           sorLines={job.sorLines}
           backLabel="Back to work"
