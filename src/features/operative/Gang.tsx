@@ -1,21 +1,20 @@
 // IMPORTS
-import { UserRoundCheck } from "lucide-react";
+import { Building2, Users } from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
-import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
-import FormSection from "@/components/common/FormSection";
 import GangMemberCoverDialog from "@/components/common/GangMemberCoverDialog";
-import GangRoster from "@/components/common/GangRoster";
 import PageFlexCol from "@/components/common/PageFlexCol";
-import PageHeader from "@/components/common/PageHeader";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Card, CardContent } from "@/components/ui/card";
+import OperativeGangMemberCard from "@/features/operative/OperativeGangMemberCard";
 import { useGetGangDetails } from "@/hooks/gangHooks";
 import { useGetMe } from "@/hooks/useAuthHook";
 import type { GangAssignment } from "@/response-types/gangResponseType";
 
-// The crew of the signed-in operative's gang. The gang's leader can set the cover of any member.
+// The gang of the signed-in operative: a summary, then one tile per person. The gang's leader can set the cover of any member.
 // CMP
 const Gang = () => {
   // VARS
@@ -45,31 +44,53 @@ const Gang = () => {
 
   return (
     <PageFlexCol>
-      <PageHeader
-        pageHeading={`Gang ${gang.gangCode}`}
-        pageDescription={gang.companyDetails?.registeredBusinessName ?? "–"}
-      />
+      <Card className="rounded-sm">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-bold">Gang {gang.gangCode}</h1>
+            <p className="flex items-center gap-2 text-muted-foreground">
+              <AppIcon icon={Building2} className="size-4" />
+              {gang.companyDetails?.registeredBusinessName ?? "–"}
+            </p>
+          </div>
 
-      <FormSection number={1} title={`Crew (${gang.gangMembers.length + 1})`}>
-        <GangRoster
-          leader={gang.gangLeader}
-          members={gang.gangMembers}
-          showsCoverDetails
-          memberAction={
-            isLeader
-              ? (member) => (
-                  <AppButton
-                    size="sm"
-                    leftIcon={<AppIcon icon={UserRoundCheck} inheritColor />}
-                    onClick={() => setSelectedMember(member)}
-                  >
-                    Member cover
-                  </AppButton>
-                )
-              : undefined
-          }
-        />
-      </FormSection>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge
+              label={`${gang.totalMembers} working`}
+              tone="neutral"
+            />
+            {gang.isUnderstaffed && (
+              <StatusBadge label="Understaffed" tone="warning" />
+            )}
+            <StatusBadge
+              label={gang.status === "active" ? "Active" : "Inactive"}
+              tone={gang.status === "active" ? "success" : "danger"}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex items-center gap-2">
+        <AppIcon icon={Users} className="size-5" />
+        <h2 className="text-lg font-bold">
+          Crew ({gang.gangMembers.length + 1})
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <OperativeGangMemberCard assignment={gang.gangLeader} isLeader />
+        {gang.gangMembers.map((member, index) => (
+          <OperativeGangMemberCard
+            // NOTE: userDetails is null for a deleted user, so the position is the fallback key
+            key={member.userDetails?._id ?? index}
+            assignment={member}
+            isLeader={false}
+            onChangeCover={
+              isLeader ? () => setSelectedMember(member) : undefined
+            }
+          />
+        ))}
+      </div>
 
       {selectedMember && (
         <GangMemberCoverDialog

@@ -1,4 +1,4 @@
-import type { Gang } from "@/response-types/gangResponseType";
+import type { Gang, GangAssignment } from "@/response-types/gangResponseType";
 import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
@@ -217,4 +217,11 @@ export type VisitTimeSheetCardProps = {
   visit: JobVisitResponseData | undefined;
   gang: Gang | undefined;
   now: Date;
+};
+
+export type OperativeGangMemberCardProps = {
+  assignment: GangAssignment;
+  isLeader: boolean;
+  // Set only when the signed-in person can change this person's cover
+  onChangeCover?: () => void;
 };
