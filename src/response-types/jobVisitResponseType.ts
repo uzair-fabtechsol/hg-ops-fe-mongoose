@@ -161,6 +161,8 @@ export interface JobVisitResponseData {
   // null until the gang ends the visit
   outcome: string | null;
   status: JobVisitStatus;
+  // true once every risk assessment question of the visit has an answer. false on a new visit
+  ramsCompleted: boolean;
   // The active steps of the visit's type when it was created, in step order
   methodStatements: JobVisitMethodStatement[];
   // The active checks of the visit's type when it was created, oldest first
