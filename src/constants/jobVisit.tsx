@@ -89,6 +89,11 @@ export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [
     render: ({ visitNumber }) => `#${visitNumber}`,
   },
   {
+    key: "jobVisitType",
+    label: "Visit type",
+    render: ({ jobVisitType }) => camelToTitleCase(jobVisitType),
+  },
+  {
     key: "gangDetails",
     label: "Gang",
     render: ({ gangDetails }) => gangDetails?.gangCode ?? EMPTY_VALUE,

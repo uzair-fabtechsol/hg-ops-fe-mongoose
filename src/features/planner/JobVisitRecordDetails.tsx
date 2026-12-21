@@ -87,6 +87,10 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
         pageHeaderRightSection={
           <div className="flex flex-wrap items-center justify-end gap-2">
             <StatusBadge
+              label={camelToTitleCase(visit.jobVisitType)}
+              tone="neutral"
+            />
+            <StatusBadge
               label={camelToTitleCase(visit.status)}
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />

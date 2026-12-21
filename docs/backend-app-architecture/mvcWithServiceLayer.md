@@ -56,6 +56,7 @@ src/
   constants/         Runtime constant values
   utils/             Reusable helper functions
   lib/               Configuration
+  migrations/        One-off data migrations, run by hand with `npx tsx`
   response-types/    Request and response types for the frontend, never imported by the backend
 ```
 
@@ -269,4 +270,4 @@ export const someService = async (args) => {
 
 These parts of the old backend are not part of this architecture yet. Add them to this document when they are built:
 
-- Data migrations.
+Nothing at the moment.

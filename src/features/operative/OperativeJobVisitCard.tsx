@@ -20,6 +20,7 @@ const OperativeJobVisitCard = ({
   const navigate = useNavigate();
   const fields = [
     { label: "Visit date", value: formatUtcDate(visitDate) },
+    { label: "Visit type", value: camelToTitleCase(visit.jobVisitType) },
     { label: "Gang", value: visit.gangDetails?.gangCode ?? EMPTY_VALUE },
     { label: "Notes", value: notes ?? EMPTY_VALUE },
   ];

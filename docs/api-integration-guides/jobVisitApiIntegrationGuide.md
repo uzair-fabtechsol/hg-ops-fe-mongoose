@@ -6,7 +6,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 - Every response is `{ status, message, data }`.
 - **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
-- An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
+- An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
 
@@ -52,21 +52,22 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 `data.jobVisit` of the `201`:
 
-| Field            | Type             | Notes                                                                                                         |
-| ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `_id`            | `string`         |                                                                                                               |
-| `visitDate`      | `string`         | ISO 8601 date-time                                                                                            |
-| `visitNumber`    | `number`         | Set by the server                                                                                             |
-| `isOutOfRange`   | `boolean`        | `true` when outside the contract dates or after the due date                                                  |
-| `notes`          | `string \| null` |                                                                                                               |
-| `outcome`        | `string \| null` | `null` until the gang ends the visit                                                                          |
-| `status`         | `"planned"`      | `"completed"` and `"cancelled"` come later                                                                    |
-| `visitTimeSheet` | `array`          | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9) |
-| `sorLines`       | `array`          | Empty on a new visit                                                                                          |
-| `jobDetails`     | `object \| null` | `_id`, `jobType`, `source`, `connectReference`, `address`, `status`                                           |
-| `gangDetails`    | `object \| null` | `_id`, `gangCode`, `type`, `status`                                                                           |
-| `createdAt`      | `string`         | ISO 8601 date-time                                                                                            |
-| `updatedAt`      | `string`         | ISO 8601 date-time                                                                                            |
+| Field            | Type                         | Notes                                                                                                         |
+| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `_id`            | `string`                     |                                                                                                               |
+| `visitDate`      | `string`                     | ISO 8601 date-time                                                                                            |
+| `jobVisitType`   | `"roofing" \| "scaffolding"` | Copied from the job's `jobType` when the visit is created. You cannot send it                                 |
+| `visitNumber`    | `number`                     | Set by the server                                                                                             |
+| `isOutOfRange`   | `boolean`                    | `true` when outside the contract dates or after the due date                                                  |
+| `notes`          | `string \| null`             |                                                                                                               |
+| `outcome`        | `string \| null`             | `null` until the gang ends the visit                                                                          |
+| `status`         | `"planned"`                  | `"completed"` and `"cancelled"` come later                                                                    |
+| `visitTimeSheet` | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9) |
+| `sorLines`       | `array`                      | Empty on a new visit                                                                                          |
+| `jobDetails`     | `object \| null`             | `_id`, `jobType`, `source`, `connectReference`, `address`, `status`                                           |
+| `gangDetails`    | `object \| null`             | `_id`, `gangCode`, `type`, `status`                                                                           |
+| `createdAt`      | `string`                     | ISO 8601 date-time                                                                                            |
+| `updatedAt`      | `string`                     | ISO 8601 date-time                                                                                            |
 
 ## 4. List
 
@@ -76,6 +77,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | --------------- | ------------------------------------------------- | ----------- | ------------------------------------------------------------ |
 | `jobId`         | a job id                                          |             | The visits of one job                                        |
 | `gangId`        | a gang id                                         |             | The visits of one gang                                       |
+| `jobVisitType`  | `roofing`, `scaffolding`                          |             |                                                              |
 | `status`        | `planned`, `completed`, `cancelled`               |             |                                                              |
 | `visitDateFrom` | `YYYY-MM-DD`                                      |             | Visits from the start of this day                            |
 | `visitDateTo`   | `YYYY-MM-DD`                                      |             | Visits up to the end of this day. Not before `visitDateFrom` |

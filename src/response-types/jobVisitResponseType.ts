@@ -42,6 +42,8 @@ export interface Pagination {
 
 // planned: created by the planner. completed and cancelled are set by later
 // APIs
+export type JobVisitType = "roofing" | "scaffolding";
+
 export type JobVisitStatus = "planned" | "completed" | "cancelled";
 
 // The job of a visit. jobId is not sent: the job id is jobDetails._id
@@ -119,6 +121,8 @@ export interface JobVisitResponseData {
   // The order of this visit among the gang's visits of the same UTC day, 1 or
   // more. Set by the server
   visitNumber: number;
+  // Copied from the job's jobType when the visit is created
+  jobVisitType: JobVisitType;
   // true when the visit day is outside the contract's dates (Connect jobs) or
   // after the job's due date. Only a tag: it never stops a visit
   isOutOfRange: boolean;
@@ -169,6 +173,7 @@ export type CreateJobVisitResponse =
 export interface ListJobVisitsQuery {
   jobId?: string;
   gangId?: string;
+  jobVisitType?: JobVisitType;
   status?: JobVisitStatus;
   // YYYY-MM-DD, whole days: visits from the start of visitDateFrom to the end
   // of visitDateTo. visitDateTo cannot be before visitDateFrom

@@ -19,6 +19,7 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const fields = visit && [
     { label: "Visit number", value: `#${visit.visitNumber}` },
     { label: "Visit date", value: formatUtcDate(visit.visitDate) },
+    { label: "Visit type", value: camelToTitleCase(visit.jobVisitType) },
     { label: "Gang", value: visit.gangDetails?.gangCode ?? EMPTY_VALUE },
     { label: "Job address", value: visit.jobDetails?.address ?? EMPTY_VALUE },
     {
