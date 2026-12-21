@@ -1,5 +1,9 @@
 import type { Gang, GangAssignment } from "@/response-types/gangResponseType";
-import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
+import type {
+  JobVisitMethodStatement,
+  JobVisitResponseData,
+  JobVisitRiskAssessment,
+} from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
 export type OperativeSorLine = {
@@ -235,4 +239,12 @@ export type JobMethodStatementsTabProps = {
 
 export type JobRiskAssessmentsTabProps = {
   visitId: string;
+};
+
+export type OperativeRiskAssessmentCardProps = {
+  riskAssessment: JobVisitRiskAssessment;
+};
+
+export type OperativeMethodStatementCardProps = {
+  methodStatement: JobVisitMethodStatement;
 };
