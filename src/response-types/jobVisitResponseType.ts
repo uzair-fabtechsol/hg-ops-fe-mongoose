@@ -72,6 +72,16 @@ export interface JobVisitSorLine {
   quantity: number;
 }
 
+// A person named on a visit's time sheet. The id of the user is userDetails._id
+// or byUserDetails._id: userId and byUserId are not sent. No secrets or pay
+export interface JobVisitUser {
+  _id: string;
+  fullName: string;
+  // null for a user without an employee ID
+  employeeId: string | null;
+  role: string;
+}
+
 export type JobVisitTimerEventType = "start" | "pause" | "resume" | "end";
 
 // One event on a person's visit timer. Events are only added, never changed
@@ -81,8 +91,9 @@ export interface JobVisitTimerEvent {
   occurredAt: string;
   // ISO 8601 date-time string: when the server received it
   recordedAt: string;
-  // The user who recorded the event, usually the gang leader
-  byUserId: string;
+  // The user who recorded the event, usually the gang leader. byUserId is not
+  // sent. null if the user no longer exists
+  byUserDetails: JobVisitUser | null;
   // Why it happened. Always given for a pause
   reason: string | null;
 }
@@ -90,7 +101,9 @@ export interface JobVisitTimerEvent {
 // The time of one person on the visit. Empty on a new visit: the leader starts
 // the timers later
 export interface JobVisitTimeSheet {
-  userId: string;
+  // The person who worked the visit. userId is not sent. null if the user no
+  // longer exists
+  userDetails: JobVisitUser | null;
   // ISO 8601 date-time strings, null until the timer starts or ends
   startedAt: string | null;
   endedAt: string | null;

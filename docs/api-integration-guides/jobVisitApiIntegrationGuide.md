@@ -52,21 +52,21 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 `data.jobVisit` of the `201`:
 
-| Field            | Type             | Notes                                                               |
-| ---------------- | ---------------- | ------------------------------------------------------------------- |
-| `_id`            | `string`         |                                                                     |
-| `visitDate`      | `string`         | ISO 8601 date-time                                                  |
-| `visitNumber`    | `number`         | Set by the server                                                   |
-| `isOutOfRange`   | `boolean`        | `true` when outside the contract dates or after the due date        |
-| `notes`          | `string \| null` |                                                                     |
-| `outcome`        | `string \| null` | `null` until the gang ends the visit                                |
-| `status`         | `"planned"`      | `"completed"` and `"cancelled"` come later                          |
-| `visitTimeSheet` | `array`          | One entry per person with their own timer. Empty on a new visit     |
-| `sorLines`       | `array`          | Empty on a new visit                                                |
-| `jobDetails`     | `object \| null` | `_id`, `jobType`, `source`, `connectReference`, `address`, `status` |
-| `gangDetails`    | `object \| null` | `_id`, `gangCode`, `type`, `status`                                 |
-| `createdAt`      | `string`         | ISO 8601 date-time                                                  |
-| `updatedAt`      | `string`         | ISO 8601 date-time                                                  |
+| Field            | Type             | Notes                                                                                                         |
+| ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `_id`            | `string`         |                                                                                                               |
+| `visitDate`      | `string`         | ISO 8601 date-time                                                                                            |
+| `visitNumber`    | `number`         | Set by the server                                                                                             |
+| `isOutOfRange`   | `boolean`        | `true` when outside the contract dates or after the due date                                                  |
+| `notes`          | `string \| null` |                                                                                                               |
+| `outcome`        | `string \| null` | `null` until the gang ends the visit                                                                          |
+| `status`         | `"planned"`      | `"completed"` and `"cancelled"` come later                                                                    |
+| `visitTimeSheet` | `array`          | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9) |
+| `sorLines`       | `array`          | Empty on a new visit                                                                                          |
+| `jobDetails`     | `object \| null` | `_id`, `jobType`, `source`, `connectReference`, `address`, `status`                                           |
+| `gangDetails`    | `object \| null` | `_id`, `gangCode`, `type`, `status`                                                                           |
+| `createdAt`      | `string`         | ISO 8601 date-time                                                                                            |
+| `updatedAt`      | `string`         | ISO 8601 date-time                                                                                            |
 
 ## 4. List
 
@@ -160,7 +160,12 @@ Each person gets an entry in `visitTimeSheet`, and each call adds one event to i
 
 ```json
 {
-  "userId": "6755e5a6e4b0a1b2c3d4e910",
+  "userDetails": {
+    "_id": "6755e5a6e4b0a1b2c3d4e910",
+    "fullName": "Sam Carter",
+    "employeeId": "1042",
+    "role": "roofingOperative"
+  },
   "startedAt": "2026-12-22T08:02:11.000Z",
   "endedAt": null,
   "events": [
@@ -168,7 +173,12 @@ Each person gets an entry in `visitTimeSheet`, and each call adds one event to i
       "type": "start",
       "occurredAt": "2026-12-22T08:02:11.000Z",
       "recordedAt": "2026-12-22T08:02:11.000Z",
-      "byUserId": "6755e5a6e4b0a1b2c3d4e911",
+      "byUserDetails": {
+        "_id": "6755e5a6e4b0a1b2c3d4e911",
+        "fullName": "Alex Hughes",
+        "employeeId": "1001",
+        "role": "roofingOperative"
+      },
       "reason": null
     }
   ]
@@ -179,6 +189,8 @@ Each person gets an entry in `visitTimeSheet`, and each call adds one event to i
 - **Pause:** `reason` is required, a string that is not empty, and is saved on every pause event. A timer can be paused as many times as needed, each pause needing a resume (section 10, or all at once with the resume endpoint above) before the next one.
 - **Resume:** resumes every paused timer of someone working with the gang today, all with the same time. A paused timer of a person who was covered or uncovered since is left paused: stop it. Use section 10 to resume one person.
 - **Stop:** sets `endedAt` on each timer it stops. A timer stops only once, and it cannot be paused or resumed after that.
+
+The person is in `userDetails` and the user who recorded an event in `byUserDetails`, each with `_id`, `fullName`, `employeeId` (`null` if none) and `role`. `userId` and `byUserId` are not sent. Both are `null` if the user no longer exists. The same shape is in the visit list and the visit details.
 
 On-site time is the time from a `start` or `resume` event to the next `pause` or `end`. It is not stored: work it out from `events`.
 

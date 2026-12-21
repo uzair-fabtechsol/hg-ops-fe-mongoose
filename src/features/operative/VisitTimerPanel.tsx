@@ -27,10 +27,12 @@ const VisitTimerPanel = ({
   // VARS
   // NOTE: a visit saved before the timers existed has no visitTimeSheet, so it counts as empty
   const timeSheets = visit?.visitTimeSheet ?? [];
-  const ownTimeSheet = timeSheets.find((sheet) => sheet.userId === userId);
+  const ownTimeSheet = timeSheets.find(
+    (sheet) => sheet.userDetails?._id === userId,
+  );
   const ownStatus = getTimerStatus(ownTimeSheet);
   const statuses = workingUserIds.map((id) =>
-    getTimerStatus(timeSheets.find((sheet) => sheet.userId === id)),
+    getTimerStatus(timeSheets.find((sheet) => sheet.userDetails?._id === id)),
   );
   const isPlanned = visit?.status === "planned";
   const canChange = canChangeTimers && isPlanned && !isTimerPending;

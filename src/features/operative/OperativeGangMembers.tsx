@@ -71,7 +71,7 @@ const OperativeGangMembers = ({
             const name = userDetails?.fullName ?? "Unknown user";
             const workingUser = getWorkingUser(assignment);
             const timeSheet = visit?.visitTimeSheet?.find(
-              (sheet) => sheet.userId === workingUser?._id,
+              (sheet) => sheet.userDetails?._id === workingUser?._id,
             );
             const status = getTimerStatus(timeSheet);
             const badge = VISIT_TIMER_STATUS_BADGES[status];

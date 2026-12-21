@@ -215,7 +215,6 @@ export type OperativeClockProps = {
 
 export type VisitTimeSheetCardProps = {
   visit: JobVisitResponseData | undefined;
-  gang: Gang | undefined;
   now: Date;
 };
 

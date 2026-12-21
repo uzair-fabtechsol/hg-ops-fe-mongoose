@@ -110,7 +110,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
         />
       </div>
 
-      <VisitTimeSheetCard visit={visit} gang={gang} now={now} />
+      <VisitTimeSheetCard visit={visit} now={now} />
 
       <PauseTimerDialog
         target={pauseTarget}

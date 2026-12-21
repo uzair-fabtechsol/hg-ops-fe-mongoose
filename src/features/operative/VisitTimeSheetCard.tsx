@@ -10,22 +10,19 @@ import {
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { VisitTimeSheetCardProps } from "@/types/operative";
 import { formatClockTime, formatVisitClock } from "@/utils/date";
-import {
-  getGangUserNames,
-  getTimerStatus,
-  getWorkedMilliseconds,
-} from "@/utils/visitTimer";
+import { getTimerStatus, getWorkedMilliseconds } from "@/utils/visitTimer";
+
+// CONSTANTS
+const UNKNOWN_USER = "Unknown user";
 
 // The time sheet of the visit: for each person the time on site and every start, pause, resume and stop the server recorded
 // CMP
-const VisitTimeSheetCard = ({ visit, gang, now }: VisitTimeSheetCardProps) => {
+const VisitTimeSheetCard = ({ visit, now }: VisitTimeSheetCardProps) => {
   // VARS
   // NOTE: a visit saved before the timers existed has no visitTimeSheet, so it counts as empty
   const timeSheets = visit?.visitTimeSheet ?? [];
-  const names = getGangUserNames(gang);
 
   // FUNCTIONS
-  const getName = (userId: string) => names.get(userId) ?? "Unknown user";
 
   // JSX
   return (
@@ -42,13 +39,13 @@ const VisitTimeSheetCard = ({ visit, gang, now }: VisitTimeSheetCardProps) => {
 
           return (
             <div
-              key={timeSheet.userId}
+              key={timeSheet.userDetails?._id}
               className="flex flex-col gap-3 rounded-md border p-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="font-semibold">
-                    {getName(timeSheet.userId)}
+                    {timeSheet.userDetails?.fullName ?? UNKNOWN_USER}
                   </span>
                   <StatusBadge label={badge.label} tone={badge.tone} />
                 </div>
@@ -95,7 +92,7 @@ const VisitTimeSheetCard = ({ visit, gang, now }: VisitTimeSheetCardProps) => {
                       </span>
                     )}
                     <span className="ml-auto text-xs text-muted-foreground">
-                      by {getName(event.byUserId)}
+                      by {event.byUserDetails?.fullName ?? UNKNOWN_USER}
                     </span>
                   </li>
                 ))}
