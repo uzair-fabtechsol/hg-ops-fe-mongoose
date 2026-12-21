@@ -4,12 +4,13 @@ import { useState } from "react";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
 import { JOB_RAMS_TABS } from "@/constants/operativeJob";
+import type { JobRamsTabProps } from "@/types/operative";
 
 import JobMethodStatementsTab from "./JobMethodStatementsTab";
 import JobRiskAssessmentsTab from "./JobRiskAssessmentsTab";
 
 // CMP
-const JobRamsTab = () => {
+const JobRamsTab = ({ visitId }: JobRamsTabProps) => {
   // VARS
   const [view, setView] = useState("riskAssessments");
 
@@ -28,7 +29,9 @@ const JobRamsTab = () => {
       </div>
 
       {view === "riskAssessments" && <JobRiskAssessmentsTab />}
-      {view === "methodStatements" && <JobMethodStatementsTab />}
+      {view === "methodStatements" && (
+        <JobMethodStatementsTab visitId={visitId} />
+      )}
     </PageFlexCol>
   );
 };

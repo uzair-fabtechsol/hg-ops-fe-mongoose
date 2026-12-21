@@ -533,9 +533,10 @@ Every update reads the check first to record the old hazard title and status in 
 
 ### Roofing method statements
 
-| Code  | Message                                                                                     | When           |
-| ----- | ------------------------------------------------------------------------------------------- | -------------- |
-| `404` | `The selected roofing method statement was not found. Refresh the list and select it again` | Update, delete |
+| Code  | Message                                                                                                                                 | When           |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `400` | `This roofing method statement cannot be deleted because <n> job visit(s) use it. Make it inactive instead`, with `data: { jobVisits }` | Delete         |
+| `404` | `The selected roofing method statement was not found. Refresh the list and select it again`                                             | Update, delete |
 
 Every update reads the step first to record the old title, step order and status in the audit log, so a missing step is reported by that read.
 
@@ -549,9 +550,10 @@ Every update reads the check first to record the old hazard title and status in 
 
 ### Scaffolding method statements
 
-| Code  | Message                                                                                         | When           |
-| ----- | ----------------------------------------------------------------------------------------------- | -------------- |
-| `404` | `The selected scaffolding method statement was not found. Refresh the list and select it again` | Update, delete |
+| Code  | Message                                                                                                                                     | When           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `400` | `This scaffolding method statement cannot be deleted because <n> job visit(s) use it. Make it inactive instead`, with `data: { jobVisits }` | Delete         |
+| `404` | `The selected scaffolding method statement was not found. Refresh the list and select it again`                                             | Update, delete |
 
 Every update reads the step first to record the old activity type, title, step order and status in the audit log, so a missing step is reported by that read.
 

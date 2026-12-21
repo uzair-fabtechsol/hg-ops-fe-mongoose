@@ -224,3 +224,11 @@ export type OperativeGangMemberCardProps = {
   // Set only when the signed-in person can change this person's cover
   onChangeCover?: () => void;
 };
+
+export type JobRamsTabProps = {
+  visitId: string;
+};
+
+export type JobMethodStatementsTabProps = {
+  visitId: string;
+};

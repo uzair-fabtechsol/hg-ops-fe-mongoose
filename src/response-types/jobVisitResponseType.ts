@@ -112,6 +112,18 @@ export interface JobVisitTimeSheet {
   events: JobVisitTimerEvent[];
 }
 
+// An exact copy of one method statement step, taken when the visit is created.
+// Later edits of the step never change it
+export interface JobVisitMethodStatement {
+  // The roofing or scaffolding step it was copied from
+  methodStatementId: string;
+  // "erection", "alteration" or "dismantling" for scaffolding, null for roofing
+  activityType: string | null;
+  stepOrder: number;
+  title: string;
+  description: string | null;
+}
+
 // A job visit. jobId and gangId are not sent: use jobDetails._id and
 // gangDetails._id
 export interface JobVisitResponseData {
@@ -130,6 +142,8 @@ export interface JobVisitResponseData {
   // null until the gang ends the visit
   outcome: string | null;
   status: JobVisitStatus;
+  // The active steps of the visit's type when it was created, in step order
+  methodStatements: JobVisitMethodStatement[];
   visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists

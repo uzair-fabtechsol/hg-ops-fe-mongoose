@@ -6,24 +6,18 @@ import AppLoader from "@/components/common/AppLoader";
 import EmptyState from "@/components/common/EmptyState";
 import ItemsList from "@/components/common/ItemsList";
 import SectionCard from "@/components/common/SectionCard";
-import { useGetRoofingMethodStatements } from "@/hooks/useRoofingMethodStatementHook";
+import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
+import type { JobMethodStatementsTabProps } from "@/types/operative";
 import type { ItemsListItem } from "@/types/ui";
 
+// The method statement steps copied onto this visit when it was created
 // CMP
-const JobMethodStatementsTab = () => {
+const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
   // VARS
-  // NOTE: the API allows at most 100 per page, and a method has far fewer steps
-  const {
-    data: response,
-    isPending,
-    isError,
-    refetch,
-  } = useGetRoofingMethodStatements({
-    status: "active",
-    limit: 100,
-  });
+  const { data, isPending, isError, refetch } = useGetJobVisitDetails(visitId);
+  // NOTE: the copy is already in step order
   const items: ItemsListItem[] = (
-    response?.data.roofingMethodStatements ?? []
+    data?.data.jobVisit.methodStatements ?? []
   ).map(({ stepOrder, title, description }) => ({
     tag: String(stepOrder),
     title,
@@ -50,7 +44,7 @@ const JobMethodStatementsTab = () => {
       <EmptyState
         icon={ClipboardList}
         title="No method statements found"
-        description="No active method statement has been set up yet."
+        description="This visit has no method statement steps."
       />
     );
 

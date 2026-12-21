@@ -25,6 +25,7 @@ TypeScript types for every request and response are in [`src/response-types/roof
 - **Request body.** Send `Content-Type: application/json`. Malformed JSON returns `400 Invalid JSON in request body`; a body over 10 kB returns `413 Request body is too large`.
 - **IDs and dates.** Ids are 24-character hexadecimal strings under `_id`. Dates are ISO 8601 strings in UTC.
 - **No single read.** There is no endpoint for one step: read it from the list, or from the response of a create or update.
+- **Used steps cannot be deleted.** Every new job visit of this type copies the active steps. A step that any visit copied cannot be deleted (`400`): set its `status` to `inactive` instead. Editing a step never changes the copies already on visits.
 - **Delete is permanent.** A deleted step cannot be restored. To hide a step but keep it, set its `status` to `inactive`.
 - **Audit log.** A successful create, update or delete is recorded on the server (area `roofingMethodStatements`). This changes no request or response.
 
@@ -231,7 +232,8 @@ No body. The other steps keep their `stepOrder`, so deleting a step leaves a gap
 
 ### Errors
 
-| Status | Message                                                                                     | When                                                                              |
-| ------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `400`  | `Validation failed`                                                                         | `:id` is not a 24-character hex id (`Invalid roofing method statement ID format`) |
-| `404`  | `The selected roofing method statement was not found. Refresh the list and select it again` | No step has this id, e.g. it was already deleted                                  |
+| Status | Message                                                                                                                       | When                                                                              |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`                                                                                                           | `:id` is not a 24-character hex id (`Invalid roofing method statement ID format`) |
+| `400`  | `This roofing method statement cannot be deleted because <n> job visit(s) use it. Make it inactive instead`, `data.jobVisits` | A job visit copied this step                                                      |
+| `404`  | `The selected roofing method statement was not found. Refresh the list and select it again`                                   | No step has this id, e.g. it was already deleted                                  |

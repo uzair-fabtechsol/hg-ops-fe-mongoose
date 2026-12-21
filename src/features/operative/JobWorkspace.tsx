@@ -57,7 +57,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
           onBack={() => setView("summary")}
         />
       )}
-      {view === "rams" && <JobRamsTab />}
+      {view === "rams" && <JobRamsTab visitId={visitId} />}
       {view === "clock" && <Clock visitId={visitId} />}
     </PageFlexCol>
   );
