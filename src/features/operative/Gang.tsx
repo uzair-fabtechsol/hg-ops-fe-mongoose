@@ -44,7 +44,7 @@ const Gang = () => {
 
   return (
     <PageFlexCol>
-      <Card className="rounded-sm">
+      <Card className="rounded-sm bg-white">
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-bold">Gang {gang.gangCode}</h1>

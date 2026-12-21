@@ -32,7 +32,7 @@ const OperativeGangMemberCard = ({
 
   // JSX
   return (
-    <div className="flex flex-col gap-4 rounded-sm border p-4">
+    <div className="flex flex-col gap-4 rounded-sm border bg-white p-4">
       <div className="flex items-center gap-4">
         <Avatar size="lg">
           <AvatarFallback className="bg-primary text-primary-foreground">
