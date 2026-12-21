@@ -130,7 +130,11 @@ const getPeopleSummary = (
 
 // Multi step form that creates a gang. All the steps are one form.
 // CMP
-const GangCreationDialog = ({ open, onClose }: GangCreationDialogProps) => {
+const GangCreationDialog = ({
+  open,
+  onClose,
+  typeOptions = GANG_TYPE_OPTIONS,
+}: GangCreationDialogProps) => {
   // VARS
   // Index of the step on screen
   const [currentStep, setCurrentStep] = useState(0);
@@ -360,7 +364,7 @@ const GangCreationDialog = ({ open, onClose }: GangCreationDialogProps) => {
             control={control}
             name="type"
             label="Type"
-            options={GANG_TYPE_OPTIONS}
+            options={typeOptions}
             onChange={handleTypeChange}
             error={errors.type?.message}
           />

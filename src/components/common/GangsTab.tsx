@@ -34,9 +34,12 @@ import type { GangStatusFilter, GangsTabProps } from "@/types/gang";
 // The searchable, filtered and paged gangs of one type
 // NOTE: shared by the administrator and the roofing planner, each with their own gang details page
 // CMP
-const GangsTab = ({ gangDetailsBasePath }: GangsTabProps) => {
+const GangsTab = ({
+  gangDetailsBasePath,
+  typeOptions = GANG_TYPE_OPTIONS,
+}: GangsTabProps) => {
   // VARS
-  const [gangType, setGangType] = useState<GangType>("roofing");
+  const [gangType, setGangType] = useState<GangType>(typeOptions[0].value);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<GangStatusFilter>(ALL_FILTER);
   const [companyId, setCompanyId] = useState<string>(ALL_FILTER);
@@ -124,12 +127,14 @@ const GangsTab = ({ gangDetailsBasePath }: GangsTabProps) => {
       />
 
       <div className="flex flex-col gap-4">
-        <SegmentedToggle
-          options={GANG_TYPE_OPTIONS}
-          value={gangType}
-          onChange={handleTypeChange}
-          ariaLabel="Gang type"
-        />
+        {typeOptions.length > 1 && (
+          <SegmentedToggle
+            options={typeOptions}
+            value={gangType}
+            onChange={handleTypeChange}
+            ariaLabel="Gang type"
+          />
+        )}
 
         <div className="flex flex-wrap items-end gap-4">
           <AppSearchBar
@@ -195,7 +200,11 @@ const GangsTab = ({ gangDetailsBasePath }: GangsTabProps) => {
         />
       </div>
 
-      <GangCreationDialog open={isDialogOpen} onClose={handleCloseDialog} />
+      <GangCreationDialog
+        open={isDialogOpen}
+        onClose={handleCloseDialog}
+        typeOptions={typeOptions}
+      />
     </PageFlexCol>
   );
 };

@@ -24,6 +24,11 @@ export const GANG_TYPE_OPTIONS: { value: GangType; label: string }[] = [
   { value: "scaffolding", label: "Scaffolding" },
 ];
 
+// NOTE: the API refuses a roofing planner any scaffolding gang (403), so the planner only sees roofing
+export const PLANNER_GANG_TYPE_OPTIONS = GANG_TYPE_OPTIONS.filter(
+  ({ value }) => value === "roofing",
+);
+
 export const GANG_CREATION_STEPS = [
   "Step one",
   "Step two",

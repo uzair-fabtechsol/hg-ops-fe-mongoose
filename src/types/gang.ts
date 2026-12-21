@@ -7,6 +7,7 @@ import type {
   GangCoverStatus,
   GangMemberChangeHistory,
   GangStatus,
+  GangType,
   UpdateGangCoverRequestBody,
 } from "@/response-types/gangResponseType";
 import type { AllFilter } from "@/types/admin";
@@ -14,11 +15,15 @@ import type { FormCardOption, StatusBadgeItem } from "@/types/ui";
 
 // NOTE: the gang screens are shared by the administrator and the roofing planner
 
+export type GangTypeOption = { value: GangType; label: string };
+
 export type GangStatusFilter = GangStatus | AllFilter;
 
 export type GangsTabProps = {
   // Where a gang's details page is, without the gang ID, e.g. "/admin/gangs"
   gangDetailsBasePath: string;
+  // The gang types the user can see. All types when left out
+  typeOptions?: GangTypeOption[];
 };
 
 export type GangCardProps = {
@@ -134,6 +139,8 @@ export type GangCreationProblem = {
 export type GangCreationDialogProps = {
   open: boolean;
   onClose: () => void;
+  // The gang types the user can create. All types when left out
+  typeOptions?: GangTypeOption[];
 };
 
 export type GangChangeHistoryProps = {

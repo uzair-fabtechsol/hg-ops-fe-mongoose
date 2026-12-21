@@ -13,7 +13,7 @@ Related: the gang size limits come from the [Roofing](./roofingGangSettingApiInt
 ## 1. General Rules
 
 - **Response envelope.** Every response, success or error, has the shape `{ "status": "success" | "fail" | "error", "message": "...", "data": { ... } | null }`. `status` is `fail` for a `4xx` and `error` for a `5xx`.
-- **Signed in, role-restricted.** Every gang endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `administrator` and `roofingPlanner` can use every endpoint. `roofingOperative` can also read one gang (`GET /api/v1/gangs/:id`). The roles of each endpoint are in the Endpoints table; any other role gets `403`. See the [Auth guide](./authApiIntegrationGuide.md) for sign-in, token rotation and inactive accounts.
+- **Signed in, role-restricted.** Every gang endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `administrator` can use every endpoint on gangs of both types. `roofingPlanner` can use every endpoint on **roofing gangs only**; on a scaffolding gang it gets `403 You do not have permission to work on scaffolding gangs`, and its list always returns roofing gangs only. `roofingOperative` can also read one gang (`GET /api/v1/gangs/:id`). The roles of each endpoint are in the Endpoints table; any other role gets `403`. See the [Auth guide](./authApiIntegrationGuide.md) for sign-in, token rotation and inactive accounts.
 
   | Status | Message                                             | When                                                  |
   | ------ | --------------------------------------------------- | ----------------------------------------------------- |
@@ -249,6 +249,7 @@ The body is validated first. Then the checks run in this order, and only the fir
 
 | Status | Message                                                                                        | `data`                                                         |
 | ------ | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `403`  | `You do not have permission to work on scaffolding gangs`                                      | A `roofingPlanner` sends `type: "scaffolding"`                 |
 | `400`  | `Validation failed`                                                                            | `{ errors }`, see below                                        |
 | `400`  | `Roofing gang setting not found. Save it before creating a gang` (or `Scaffolding ...`)        | `null`                                                         |
 | `400`  | `Gang has more people than max members per gang allows`                                        | `{ totalMembers, maxMembersPerGang }`                          |
@@ -343,6 +344,8 @@ No match is not an error: `gangs` is `[]` and `totalDocuments` is `0`. A `page` 
 
 ### Errors
 
+`403 You do not have permission to work on scaffolding gangs`: a `roofingPlanner` sends `type=scaffolding`. Without `type`, a `roofingPlanner` gets roofing gangs only.
+
 `400 Validation failed`: an empty `search`, an unknown `type` or `status`, `Invalid company ID format`, a `page` or `limit` outside its range (`Too big: expected number to be <=100`), an unknown `sortBy` or `sortOrder`, or an unknown parameter.
 
 ---
@@ -363,10 +366,11 @@ No match is not an error: `gangs` is `[]` and `totalDocuments` is `0`. A `page` 
 
 ### Errors
 
-| Status | Message             | When                                                          |
-| ------ | ------------------- | ------------------------------------------------------------- |
-| `400`  | `Validation failed` | `:id` is not a 24-character hex id (`Invalid gang ID format`) |
-| `404`  | `Gang not found`    | No gang has this id                                           |
+| Status | Message                                                   | When                                                          |
+| ------ | --------------------------------------------------------- | ------------------------------------------------------------- |
+| `400`  | `Validation failed`                                       | `:id` is not a 24-character hex id (`Invalid gang ID format`) |
+| `404`  | `Gang not found`                                          | No gang has this id                                           |
+| `403`  | `You do not have permission to work on scaffolding gangs` | A `roofingPlanner` reads a scaffolding gang                   |
 
 ---
 
@@ -395,6 +399,7 @@ The message is `Gang updated successfully`; `data.gang` is the whole updated gan
 | ------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `400`  | `Validation failed`                                                                                | `Invalid gang ID format`, `Gang code cannot be empty`, an unknown `status`, `At least one field must be provided for update` (empty body), or another field such as `type` (`Unrecognized key`) |
 | `404`  | `Gang not found`                                                                                   | No gang has this id                                                                                                                                                                             |
+| `403`  | `You do not have permission to work on scaffolding gangs`                                          | A `roofingPlanner` updates a scaffolding gang                                                                                                                                                   |
 | `400`  | `A scaffolding gang with the code "SG-02" already exists. Choose another gang code` (or `roofing`) | Another gang of the same type has the code                                                                                                                                                      |
 | `400`  | `A record with this value already exists`                                                          | Rare: another request took the code at the same moment                                                                                                                                          |
 
@@ -468,6 +473,7 @@ The body is validated first. Then the checks run in the order of the table, and 
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `400`  | `Validation failed`                                                                                                                             | See the field messages below                                     |
 | `404`  | `Gang not found`                                                                                                                                | No gang has this id                                              |
+| `403`  | `You do not have permission to work on scaffolding gangs`                                                                                       | A `roofingPlanner` changes the cover of a scaffolding gang       |
 | `404`  | `Member not found in this gang`                                                                                                                 | Member: `:memberId` is not a member (the leader is not a member) |
 | `400`  | `The leader of the scaffolding gang SG-01 is already present, so there is no cover to remove`                                                   | Leader: `present` sent, and the leader is present                |
 | `400`  | `The member is already present, so there is no cover to remove`                                                                                 | Member: `present` sent, and the member is present                |
@@ -509,3 +515,4 @@ Success is `200` `Gang deleted successfully` with `data: null`.
 | `400`  | `Validation failed`                                                                                                                                                    | `Invalid gang ID format`                                                         |
 | `400`  | `The <type> gang <gangCode> cannot be deleted because it is used (job assignments: <n>, job visits: <n>, change history entries: <n>). Make the gang inactive instead` | The gang is used; `data` holds `jobAssignments`, `jobVisits` and `gangHistories` |
 | `404`  | `Gang not found`                                                                                                                                                       | No gang has this id                                                              |
+| `403`  | `You do not have permission to work on scaffolding gangs`                                                                                                              | A `roofingPlanner` deletes a scaffolding gang                                    |

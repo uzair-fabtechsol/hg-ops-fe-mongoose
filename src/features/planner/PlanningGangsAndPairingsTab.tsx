@@ -1,8 +1,11 @@
 // IMPORTS
 import GangsTab from "@/components/common/GangsTab";
-import { PLANNER_GANG_DETAILS_PATH } from "@/constants/gang";
+import {
+  PLANNER_GANG_DETAILS_PATH,
+  PLANNER_GANG_TYPE_OPTIONS,
+} from "@/constants/gang";
 
-// The gangs, the same as the administrator sees them, with the planner's own gang details page
+// The roofing gangs, with the planner's own gang details page
 // CMP
 const PlanningGangsAndPairingsTab = () => {
   // VARS
@@ -10,7 +13,12 @@ const PlanningGangsAndPairingsTab = () => {
   // FUNCTIONS
 
   // JSX
-  return <GangsTab gangDetailsBasePath={PLANNER_GANG_DETAILS_PATH} />;
+  return (
+    <GangsTab
+      gangDetailsBasePath={PLANNER_GANG_DETAILS_PATH}
+      typeOptions={PLANNER_GANG_TYPE_OPTIONS}
+    />
+  );
 };
 
 export default PlanningGangsAndPairingsTab;
