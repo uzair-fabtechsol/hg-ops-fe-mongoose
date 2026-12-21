@@ -65,6 +65,34 @@ export interface JobVisitGang {
   status: "active" | "inactive";
 }
 
+// One person of the gang snapshot. userId and coverUserId are not sent: the
+// ids are userDetails._id and coverUserDetails._id
+export interface JobVisitGangAssignment {
+  coverStatus: "present" | "covered" | "uncovered";
+  // null when present
+  coverReason: string | null;
+  // The regular leader or member
+  userDetails: JobVisitUser | null;
+  // The person covering, null when present or uncovered
+  coverUserDetails: JobVisitUser | null;
+  // ISO 8601 date-time strings, null when present
+  coverStartDate: string | null;
+  // null means until further notice
+  coverEndDate: string | null;
+}
+
+// An exact copy of the gang when the visit was created: who led it, who was
+// in it and who covered. Later changes to the gang never change it
+export interface JobVisitGangSnapshot {
+  gangCode: string;
+  type: "roofing" | "scaffolding";
+  status: "active" | "inactive";
+  gangLeader: JobVisitGangAssignment;
+  gangMembers: JobVisitGangAssignment[];
+  totalMembers: number;
+  isUnderstaffed: boolean;
+}
+
 // The quantity done of one contract SOR line. Empty on a new visit: the gang
 // records it later
 export interface JobVisitSorLine {
@@ -172,6 +200,9 @@ export interface JobVisitResponseData {
   // null if the job or gang no longer exists
   jobDetails: JobVisitJob | null;
   gangDetails: JobVisitGang | null;
+  // The gang as it was when the visit was created. null on a visit created
+  // before this field existed
+  gangSnapshot: JobVisitGangSnapshot | null;
   // ISO 8601 date-time strings
   createdAt: string;
   updatedAt: string;
