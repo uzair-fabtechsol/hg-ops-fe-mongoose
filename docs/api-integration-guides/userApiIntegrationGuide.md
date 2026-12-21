@@ -11,7 +11,7 @@ TypeScript types for every request and response are in [`src/response-types/user
 ## 1. General Rules
 
 - **Response envelope.** Every response, success or error, has the shape `{ "status": "success" | "fail" | "error", "message": "...", "data": { ... } | null }`. `status` is `fail` for a `4xx` and `error` for a `5xx`.
-- **Signed in, administrators only, except the list.** Every user endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `GET /api/v1/users` (the list) is also open to `roofingPlanner`; every other endpoint is for `administrator` only. Other roles get `403`. A user reads their own record through `GET /api/v1/auth/me` (see the [Auth guide](./authApiIntegrationGuide.md)).
+- **Signed in, administrators only, except the list.** Every user endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `GET /api/v1/users` (the list) is also open to `roofingPlanner` and `roofingOperative`; every other endpoint is for `administrator` only. Other roles get `403`. A user reads their own record through `GET /api/v1/auth/me` (see the [Auth guide](./authApiIntegrationGuide.md)).
 
   | Status | Message                                             | When                                                  |
   | ------ | --------------------------------------------------- | ----------------------------------------------------- |
@@ -364,7 +364,9 @@ Field messages:
 
 ## 7. List Users
 
-`GET /api/v1/users` (`administrator`, `roofingPlanner`)
+`GET /api/v1/users` (`administrator`, `roofingPlanner`, `roofingOperative`)
+
+For a `roofingOperative` every user comes back with `hourlyRateInPence: null` and `hourlyRateHistory: []`, because operatives never see pay.
 
 ### Query parameters
 

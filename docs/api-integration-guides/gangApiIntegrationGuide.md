@@ -13,7 +13,7 @@ Related: the gang size limits come from the [Roofing](./roofingGangSettingApiInt
 ## 1. General Rules
 
 - **Response envelope.** Every response, success or error, has the shape `{ "status": "success" | "fail" | "error", "message": "...", "data": { ... } | null }`. `status` is `fail` for a `4xx` and `error` for a `5xx`.
-- **Signed in, role-restricted.** Every gang endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `administrator` can use every endpoint on gangs of both types. `roofingPlanner` can use every endpoint on **roofing gangs only**; on a scaffolding gang it gets `403 You do not have permission to work on scaffolding gangs`, and its list always returns roofing gangs only. `roofingOperative` can also read one gang (`GET /api/v1/gangs/:id`). The roles of each endpoint are in the Endpoints table; any other role gets `403`. See the [Auth guide](./authApiIntegrationGuide.md) for sign-in, token rotation and inactive accounts.
+- **Signed in, role-restricted.** Every gang endpoint needs the `accessToken` cookie, so send requests with credentials included (`fetch(url, { credentials: "include" })`). `administrator` can use every endpoint on gangs of both types. `roofingPlanner` can use every endpoint on **roofing gangs only**; on a scaffolding gang it gets `403 You do not have permission to work on scaffolding gangs`, and its list always returns roofing gangs only. `roofingOperative` can also read one gang (`GET /api/v1/gangs/:id`) and, only as the leader of that gang, change the cover of its members (`PATCH /api/v1/gangs/:id/member-cover/:memberId`). The roles of each endpoint are in the Endpoints table; any other role gets `403`. See the [Auth guide](./authApiIntegrationGuide.md) for sign-in, token rotation and inactive accounts.
 
   | Status | Message                                             | When                                                  |
   | ------ | --------------------------------------------------- | ----------------------------------------------------- |
@@ -34,15 +34,15 @@ Related: the gang size limits come from the [Roofing](./roofingGangSettingApiInt
 
 ## 2. Endpoints Overview
 
-| Method   | Endpoint                                   | Roles                                                 | Description                                   |
-| -------- | ------------------------------------------ | ----------------------------------------------------- | --------------------------------------------- |
-| `POST`   | `/api/v1/gangs`                            | `administrator`, `roofingPlanner`                     | Create a gang with its leader and members     |
-| `GET`    | `/api/v1/gangs`                            | `administrator`, `roofingPlanner`                     | List gangs, with search, filters and paging   |
-| `GET`    | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner`, `roofingOperative` | One gang                                      |
-| `PATCH`  | `/api/v1/gangs/:id/code-and-status`        | `administrator`, `roofingPlanner`                     | Change the gang code or status                |
-| `PATCH`  | `/api/v1/gangs/:id/leader-cover`           | `administrator`, `roofingPlanner`                     | Mark the leader present, covered or uncovered |
-| `PATCH`  | `/api/v1/gangs/:id/member-cover/:memberId` | `administrator`, `roofingPlanner`                     | Mark a member present, covered or uncovered   |
-| `DELETE` | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner`                     | Delete a gang                                 |
+| Method   | Endpoint                                   | Roles                                                                           | Description                                   |
+| -------- | ------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------- |
+| `POST`   | `/api/v1/gangs`                            | `administrator`, `roofingPlanner`                                               | Create a gang with its leader and members     |
+| `GET`    | `/api/v1/gangs`                            | `administrator`, `roofingPlanner`                                               | List gangs, with search, filters and paging   |
+| `GET`    | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner`, `roofingOperative`                           | One gang                                      |
+| `PATCH`  | `/api/v1/gangs/:id/code-and-status`        | `administrator`, `roofingPlanner`                                               | Change the gang code or status                |
+| `PATCH`  | `/api/v1/gangs/:id/leader-cover`           | `administrator`, `roofingPlanner`                                               | Mark the leader present, covered or uncovered |
+| `PATCH`  | `/api/v1/gangs/:id/member-cover/:memberId` | `administrator`, `roofingPlanner`, `roofingOperative` (leader of the gang only) | Mark a member present, covered or uncovered   |
+| `DELETE` | `/api/v1/gangs/:id`                        | `administrator`, `roofingPlanner`                                               | Delete a gang                                 |
 
 ---
 
@@ -411,6 +411,8 @@ The message is `Gang updated successfully`; `data.gang` is the whole updated gan
 
 `PATCH /api/v1/gangs/:id/member-cover/:memberId`
 
+A `roofingOperative` can use only the member endpoint, and only on a gang they lead (`gangLeader.userDetails._id` is their own id); otherwise `403 Only the leader of this gang can change the cover of its members`. The leader endpoint stays with `administrator` and `roofingPlanner`.
+
 Both take the same body. The leader endpoint changes `gangLeader`; the member endpoint changes the member whose `userDetails._id` is `:memberId`.
 
 ### Request body
@@ -474,6 +476,7 @@ The body is validated first. Then the checks run in the order of the table, and 
 | `400`  | `Validation failed`                                                                                                                             | See the field messages below                                     |
 | `404`  | `Gang not found`                                                                                                                                | No gang has this id                                              |
 | `403`  | `You do not have permission to work on scaffolding gangs`                                                                                       | A `roofingPlanner` changes the cover of a scaffolding gang       |
+| `403`  | `Only the leader of this gang can change the cover of its members`                                                                              | A `roofingOperative` who is not the leader of this gang          |
 | `404`  | `Member not found in this gang`                                                                                                                 | Member: `:memberId` is not a member (the leader is not a member) |
 | `400`  | `The leader of the scaffolding gang SG-01 is already present, so there is no cover to remove`                                                   | Leader: `present` sent, and the leader is present                |
 | `400`  | `The member is already present, so there is no cover to remove`                                                                                 | Member: `present` sent, and the member is present                |

@@ -77,6 +77,7 @@ import OperativeLayout from "@/layouts/OperativeLayout";
 import OperativeJobsPage from "@/pages/OperativeJobsPage";
 import OperativeJobDetailPage from "@/pages/OperativeJobDetailPage";
 import OperativeJobVisitDetailPage from "@/pages/OperativeJobVisitDetailPage";
+import OperativeGangPage from "@/pages/OperativeGangPage";
 import OperativeVanStockPage from "@/pages/OperativeVanStockPage";
 import OperativeDevicePage from "@/pages/OperativeDevicePage";
 import OperativeProfilePage from "@/pages/OperativeProfilePage";
@@ -361,6 +362,7 @@ const App = () => {
                 path="/operative/jobs/:id/visits/:visitId"
                 element={<OperativeJobVisitDetailPage />}
               />
+              <Route path="/operative/gang" element={<OperativeGangPage />} />
               <Route
                 path="/operative/van-stock"
                 element={<OperativeVanStockPage />}
