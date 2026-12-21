@@ -232,3 +232,7 @@ export type JobRamsTabProps = {
 export type JobMethodStatementsTabProps = {
   visitId: string;
 };
+
+export type JobRiskAssessmentsTabProps = {
+  visitId: string;
+};

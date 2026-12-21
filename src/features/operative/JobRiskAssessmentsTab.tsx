@@ -6,24 +6,17 @@ import AppLoader from "@/components/common/AppLoader";
 import EmptyState from "@/components/common/EmptyState";
 import ItemsList from "@/components/common/ItemsList";
 import SectionCard from "@/components/common/SectionCard";
-import { useGetRoofingRiskAssessments } from "@/hooks/useRoofingRiskAssessmentHook";
+import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
+import type { JobRiskAssessmentsTabProps } from "@/types/operative";
 import type { ItemsListItem } from "@/types/ui";
 
+// The risk assessment checks copied onto this visit when it was created
 // CMP
-const JobRiskAssessmentsTab = () => {
+const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   // VARS
-  // NOTE: the API allows at most 100 per page, and the roofing checklist is far shorter
-  const {
-    data: response,
-    isPending,
-    isError,
-    refetch,
-  } = useGetRoofingRiskAssessments({
-    status: "active",
-    limit: 100,
-  });
+  const { data, isPending, isError, refetch } = useGetJobVisitDetails(visitId);
   const items: ItemsListItem[] = (
-    response?.data.roofingRiskAssessments ?? []
+    data?.data.jobVisit.riskAssessments ?? []
   ).map(
     (
       { hazardTitle, questionText, helpText, isCritical, isPhotoRequired },
@@ -58,7 +51,7 @@ const JobRiskAssessmentsTab = () => {
       <EmptyState
         icon={HardHat}
         title="No risk assessments found"
-        description="No active risk assessment has been set up yet."
+        description="This visit has no risk assessment checks."
       />
     );
 

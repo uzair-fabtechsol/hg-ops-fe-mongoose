@@ -28,7 +28,9 @@ const JobRamsTab = ({ visitId }: JobRamsTabProps) => {
         />
       </div>
 
-      {view === "riskAssessments" && <JobRiskAssessmentsTab />}
+      {view === "riskAssessments" && (
+        <JobRiskAssessmentsTab visitId={visitId} />
+      )}
       {view === "methodStatements" && (
         <JobMethodStatementsTab visitId={visitId} />
       )}

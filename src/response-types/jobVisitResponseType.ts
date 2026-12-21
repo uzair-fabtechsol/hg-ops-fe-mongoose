@@ -124,6 +124,21 @@ export interface JobVisitMethodStatement {
   description: string | null;
 }
 
+// An exact copy of one risk assessment check, taken when the visit is created.
+// Later edits of the check never change it
+export interface JobVisitRiskAssessment {
+  // The roofing or scaffolding check it was copied from
+  riskAssessmentId: string;
+  // The scaffolding work types the check applies to: "erection", "alteration" or "dismantling". Empty for roofing
+  activityTypes: string[];
+  hazardTitle: string;
+  questionText: string;
+  helpText: string | null;
+  // A "No" answer is a critical failure
+  isCritical: boolean;
+  isPhotoRequired: boolean;
+}
+
 // A job visit. jobId and gangId are not sent: use jobDetails._id and
 // gangDetails._id
 export interface JobVisitResponseData {
@@ -144,6 +159,8 @@ export interface JobVisitResponseData {
   status: JobVisitStatus;
   // The active steps of the visit's type when it was created, in step order
   methodStatements: JobVisitMethodStatement[];
+  // The active checks of the visit's type when it was created, oldest first
+  riskAssessments: JobVisitRiskAssessment[];
   visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists

@@ -525,9 +525,10 @@ An update that sends `title` or `status`, and every status update, reads the rul
 
 ### Roofing risk assessments
 
-| Code  | Message                                                                                    | When           |
-| ----- | ------------------------------------------------------------------------------------------ | -------------- |
-| `404` | `The selected roofing risk assessment was not found. Refresh the list and select it again` | Update, delete |
+| Code  | Message                                                                                                                                | When           |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `400` | `This roofing risk assessment cannot be deleted because <n> job visit(s) use it. Make it inactive instead`, with `data: { jobVisits }` | Delete         |
+| `404` | `The selected roofing risk assessment was not found. Refresh the list and select it again`                                             | Update, delete |
 
 Every update reads the check first to record the old hazard title and status in the audit log, so a missing check is reported by that read.
 
@@ -542,9 +543,10 @@ Every update reads the step first to record the old title, step order and status
 
 ### Scaffolding risk assessments
 
-| Code  | Message                                                                                        | When           |
-| ----- | ---------------------------------------------------------------------------------------------- | -------------- |
-| `404` | `The selected scaffolding risk assessment was not found. Refresh the list and select it again` | Update, delete |
+| Code  | Message                                                                                                                                    | When           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| `400` | `This scaffolding risk assessment cannot be deleted because <n> job visit(s) use it. Make it inactive instead`, with `data: { jobVisits }` | Delete         |
+| `404` | `The selected scaffolding risk assessment was not found. Refresh the list and select it again`                                             | Update, delete |
 
 Every update reads the check first to record the old hazard title and status in the audit log, so a missing check is reported by that read.
 
