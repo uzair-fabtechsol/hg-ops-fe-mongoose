@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 
 import PageFlexCol from "@/components/common/PageFlexCol";
-import { useGetGangDetails } from "@/hooks/gangHooks";
 import { useGetMe } from "@/hooks/useAuthHook";
 import {
   usePauseAllJobVisitTimers,
@@ -33,14 +32,11 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   const [now, setNow] = useState(() => new Date());
   const [pauseTarget, setPauseTarget] = useState<PauseTimerTarget | null>(null);
   const me = useGetMe().data?.data;
-  const gangId = me?.gang?._id;
-  const { data: gangResponse, isPending: isLoadingGang } = useGetGangDetails(
-    gangId ?? "",
-  );
   const { data: visitResponse, isPending: isLoadingVisit } =
     useGetJobVisitDetails(visitId);
-  const gang = gangResponse?.data.gang;
   const visit = visitResponse?.data.jobVisit;
+  // NOTE: the gang comes from the snapshot saved on the visit, not from the live gang
+  const gang = visit?.gangSnapshot;
   const pauseOne = usePauseJobVisitTimer();
   const resumeOne = useResumeJobVisitTimer();
   const startAll = useStartAllJobVisitTimers();
@@ -101,7 +97,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
         />
         <OperativeGangMembers
           gang={gang}
-          isLoading={Boolean(gangId) && isLoadingGang}
+          isLoading={isLoadingVisit}
           visit={visit}
           now={now}
           canChangeTimers={me?.isGangLeader ?? false}

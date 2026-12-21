@@ -8,7 +8,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { VISIT_TIMER_STATUS_BADGES } from "@/constants/operativeJob";
-import type { GangAssignment } from "@/response-types/gangResponseType";
+import type { JobVisitGangAssignment } from "@/response-types/jobVisitResponseType";
 import type { OperativeGangMembersProps } from "@/types/operative";
 import { formatVisitClock } from "@/utils/date";
 import { getInitials } from "@/utils/format";
@@ -30,15 +30,16 @@ const OperativeGangMembers = ({
   actions,
 }: OperativeGangMembersProps) => {
   // VARS
-  const people: { assignment: GangAssignment; isLeader: boolean }[] = gang
-    ? [
-        { assignment: gang.gangLeader, isLeader: true },
-        ...gang.gangMembers.map((assignment) => ({
-          assignment,
-          isLeader: false,
-        })),
-      ]
-    : [];
+  const people: { assignment: JobVisitGangAssignment; isLeader: boolean }[] =
+    gang
+      ? [
+          { assignment: gang.gangLeader, isLeader: true },
+          ...gang.gangMembers.map((assignment) => ({
+            assignment,
+            isLeader: false,
+          })),
+        ]
+      : [];
   const canChange =
     canChangeTimers && visit?.status === "planned" && !isTimerPending;
 
@@ -51,7 +52,7 @@ const OperativeGangMembers = ({
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold">
-              {gang ? `Gang ${gang.gangCode}` : "My gang"}
+              {gang ? `Gang ${gang.gangCode}` : "Gang"}
             </h2>
             <p className="text-sm text-muted-foreground">Who is on your crew</p>
           </div>
@@ -64,6 +65,12 @@ const OperativeGangMembers = ({
         </div>
 
         {isLoading && <AppLoader />}
+
+        {!isLoading && !gang && (
+          <p className="text-sm text-muted-foreground">
+            The gang of this visit was not recorded.
+          </p>
+        )}
 
         <div className="grid grid-cols-1 gap-3">
           {people.map(({ assignment, isLeader }, index) => {

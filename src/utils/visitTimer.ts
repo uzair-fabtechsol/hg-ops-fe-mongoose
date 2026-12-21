@@ -1,6 +1,9 @@
 // IMPORTS
-import type { Gang, GangAssignment } from "@/response-types/gangResponseType";
-import type { JobVisitTimeSheet } from "@/response-types/jobVisitResponseType";
+import type {
+  JobVisitGangAssignment,
+  JobVisitGangSnapshot,
+  JobVisitTimeSheet,
+} from "@/response-types/jobVisitResponseType";
 import type { VisitTimerStatus } from "@/types/operative";
 
 // FUNCTION
@@ -49,14 +52,16 @@ export const getWorkingUser = ({
   coverStatus,
   userDetails,
   coverUserDetails,
-}: GangAssignment) => {
+}: JobVisitGangAssignment) => {
   if (coverStatus === "present") return userDetails;
 
   return coverStatus === "covered" ? coverUserDetails : null;
 };
 
 // FUNCTION
-export const getWorkingUserIds = (gang: Gang | undefined) =>
+export const getWorkingUserIds = (
+  gang: JobVisitGangSnapshot | null | undefined,
+) =>
   gang
     ? [gang.gangLeader, ...gang.gangMembers].flatMap((assignment) => {
         const user = getWorkingUser(assignment);

@@ -1,5 +1,6 @@
-import type { Gang, GangAssignment } from "@/response-types/gangResponseType";
+import type { GangAssignment } from "@/response-types/gangResponseType";
 import type {
+  JobVisitGangSnapshot,
   JobVisitMethodStatement,
   JobVisitResponseData,
   JobVisitRiskAssessment,
@@ -190,7 +191,8 @@ export type VisitTimerActions = {
 };
 
 export type OperativeGangMembersProps = {
-  gang: Gang | undefined;
+  // The gang as it was when the visit was created. null on a visit created before the snapshot existed
+  gang: JobVisitGangSnapshot | null | undefined;
   isLoading: boolean;
   visit: JobVisitResponseData | undefined;
   now: Date;
