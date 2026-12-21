@@ -12,19 +12,20 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 ## 2. Endpoints
 
-| Method   | Endpoint                                       | Success                                                                      |
-| -------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `POST`   | `/api/v1/job-visits`                           | `201 Job visit created successfully`, `data.jobVisit`                        |
-| `GET`    | `/api/v1/job-visits`                           | `200 Job visits retrieved successfully`, `data.jobVisits`, `data.pagination` |
-| `GET`    | `/api/v1/job-visits/:id`                       | `200 Job visit retrieved successfully`, `data.jobVisit`                      |
-| `PATCH`  | `/api/v1/job-visits/:id`                       | `200 Job visit updated successfully`, `data.jobVisit`                        |
-| `DELETE` | `/api/v1/job-visits/:id`                       | `200 Job visit deleted successfully`, `data: null`                           |
-| `POST`   | `/api/v1/job-visits/:id/timers/start`          | `200 Job visit timers started successfully`, `data.jobVisit`                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/pause`          | `200 Job visit timers paused successfully`, `data.jobVisit`                  |
-| `POST`   | `/api/v1/job-visits/:id/timers/resume`         | `200 Job visit timers resumed successfully`, `data.jobVisit`                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/stop`           | `200 Job visit timers stopped successfully`, `data.jobVisit`                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`  | `200 Job visit timer paused successfully`, `data.jobVisit`                   |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume` | `200 Job visit timer resumed successfully`, `data.jobVisit`                  |
+| Method   | Endpoint                                                    | Success                                                                      |
+| -------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `POST`   | `/api/v1/job-visits`                                        | `201 Job visit created successfully`, `data.jobVisit`                        |
+| `GET`    | `/api/v1/job-visits`                                        | `200 Job visits retrieved successfully`, `data.jobVisits`, `data.pagination` |
+| `GET`    | `/api/v1/job-visits/:id`                                    | `200 Job visit retrieved successfully`, `data.jobVisit`                      |
+| `PATCH`  | `/api/v1/job-visits/:id`                                    | `200 Job visit updated successfully`, `data.jobVisit`                        |
+| `DELETE` | `/api/v1/job-visits/:id`                                    | `200 Job visit deleted successfully`, `data: null`                           |
+| `POST`   | `/api/v1/job-visits/:id/timers/start`                       | `200 Job visit timers started successfully`, `data.jobVisit`                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/pause`                       | `200 Job visit timers paused successfully`, `data.jobVisit`                  |
+| `POST`   | `/api/v1/job-visits/:id/timers/resume`                      | `200 Job visit timers resumed successfully`, `data.jobVisit`                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/stop`                        | `200 Job visit timers stopped successfully`, `data.jobVisit`                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`               | `200 Job visit timer paused successfully`, `data.jobVisit`                   |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`              | `200 Job visit timer resumed successfully`, `data.jobVisit`                  |
+| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId` | `200 Job visit risk assessment answered successfully`, `data.jobVisit`       |
 
 ## 3. Create
 
@@ -240,3 +241,30 @@ These two endpoints change the timer of one person, for example when one member 
 | `400`  | `The timer of <name> is not paused`                                                | Resume on a timer that is not paused                              |
 | `400`  | `<name> is not working with this gang today, so their timer cannot be resumed`     | Resume, and the person is covered, uncovered or not on the gang   |
 | `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again                         |
+
+## 11. Answer a Risk Assessment Question
+
+`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`
+
+One question at a time. `:riskAssessmentId` is the `riskAssessmentId` of an entry in the visit's `riskAssessments`. Only the roofing operative who leads the visit's gang today can answer, and the visit must be `planned`. Answering again replaces the earlier answer and photos.
+
+```json
+{ "answer": "no", "photos": ["https://example.com/photo-1.jpg"] }
+```
+
+| Field    | Type              | Notes                                                                                                    |
+| -------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `answer` | `"yes"` \| `"no"` | Required                                                                                                 |
+| `photos` | `string[]`        | Optional, default `[]`, up to 10, none empty. At least one when the question has `isPhotoRequired: true` |
+
+Success is `200 Job visit risk assessment answered successfully` with `data.jobVisit`, in the shape of section 3. The answered entry in `riskAssessments` has `answer` and `photos`; entries not answered yet have `answer: null` and `photos: []`. A `no` on a critical question is stored like any answer; it does not block the visit yet.
+
+| Status | Message                                                                                                    | When                                                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                                    | An invalid id, `Answer must be yes or no`, `A photo cannot be empty`, `A maximum of 10 photos can be sent`, or an unknown field |
+| `400`  | `This question needs at least one photo. Add a photo and submit again`                                     | The question has `isPhotoRequired` and `photos` is empty                                                                        |
+| `400`  | `The risk assessment can only be answered on a planned visit`                                              | The visit is completed or cancelled                                                                                             |
+| `403`  | `Only the leader of this gang can answer the risk assessment of its visits`                                | The signed-in operative does not lead the visit's gang                                                                          |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                         | No visit has this id                                                                                                            |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                               | The visit's gang no longer exists                                                                                               |
+| `404`  | `The selected risk assessment question was not found on this visit. Refresh the visit and select it again` | The id is not one of the visit's questions                                                                                      |

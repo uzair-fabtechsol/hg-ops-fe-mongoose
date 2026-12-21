@@ -243,6 +243,21 @@ export type JobRiskAssessmentsTabProps = {
 
 export type OperativeRiskAssessmentCardProps = {
   riskAssessment: JobVisitRiskAssessment;
+  // Set only for the leader of the gang today, on a planned visit
+  onAnswer?: (riskAssessment: JobVisitRiskAssessment) => void;
+};
+
+export type RiskAssessmentAnswerValues = {
+  answer: string;
+  photos: string[];
+};
+
+export type RiskAssessmentAnswerDialogProps = {
+  // The question to answer, or null when the dialog is closed
+  riskAssessment: JobVisitRiskAssessment | null;
+  onClose: () => void;
+  onSubmit: (values: RiskAssessmentAnswerValues) => void;
+  isPending: boolean;
 };
 
 export type OperativeMethodStatementCardProps = {

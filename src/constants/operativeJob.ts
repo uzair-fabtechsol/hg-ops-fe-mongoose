@@ -66,6 +66,32 @@ export const JOB_RAMS_TABS = [
   { value: "methodStatements", label: "Method Statements" },
 ];
 
+export const RISK_ASSESSMENT_ANSWER_OPTIONS = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
+
+export const RISK_ASSESSMENT_MAX_PHOTOS = 10;
+
+// The photos are needed only when the question asks for them
+export const getRiskAssessmentAnswerSchema = (isPhotoRequired: boolean) =>
+  z
+    .object({
+      answer: z
+        .string()
+        .refine(
+          (value) => value === "yes" || value === "no",
+          "Choose yes or no",
+        ),
+      photos: z
+        .array(z.string().min(1))
+        .max(RISK_ASSESSMENT_MAX_PHOTOS, "Add at most 10 photos"),
+    })
+    .refine((values) => !isPhotoRequired || values.photos.length > 0, {
+      path: ["photos"],
+      message: "This question needs at least one photo",
+    });
+
 export const PAUSE_TIMER_SCHEMA = z.object({
   reason: z.string().trim().min(1, "Give a reason for the pause"),
 });

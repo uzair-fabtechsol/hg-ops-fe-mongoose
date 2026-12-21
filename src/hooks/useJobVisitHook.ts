@@ -13,6 +13,7 @@ import type {
   ListJobVisitsQuery,
 } from "@/response-types/jobVisitResponseType";
 import {
+  answerJobVisitRiskAssessment,
   createJobVisit,
   deleteJobVisit,
   getJobVisitDetails,
@@ -46,6 +47,7 @@ export const JOB_VISIT_KEYS = {
   pauseAllTimers: ["jobVisits", "pauseAllTimers"],
   resumeAllTimers: ["jobVisits", "resumeAllTimers"],
   stopAllTimers: ["jobVisits", "stopAllTimers"],
+  answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
 } as const;
 
 // FUNCTION
@@ -232,6 +234,23 @@ export const useResumeAllJobVisitTimers = () => {
     mutationKey: JOB_VISIT_KEYS.resumeAllTimers,
     mutationFn: resumeAllJobVisitTimers,
     onSuccess: (response, jobVisitId) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useAnswerJobVisitRiskAssessment = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.answerRiskAssessment,
+    mutationFn: answerJobVisitRiskAssessment,
+    onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);
     },

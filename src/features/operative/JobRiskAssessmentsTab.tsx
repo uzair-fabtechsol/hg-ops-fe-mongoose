@@ -1,22 +1,73 @@
 // IMPORTS
 import { CloudOff, HardHat } from "lucide-react";
+import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import AppLoader from "@/components/common/AppLoader";
-import EmptyState from "@/components/common/EmptyState";
 import CardGrid from "@/components/common/CardGrid";
-import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
-import OperativeRiskAssessmentCard from "./OperativeRiskAssessmentCard";
-import type { JobRiskAssessmentsTabProps } from "@/types/operative";
+import EmptyState from "@/components/common/EmptyState";
+import { useGetMe } from "@/hooks/useAuthHook";
+import { useGetGangDetails } from "@/hooks/gangHooks";
+import {
+  useAnswerJobVisitRiskAssessment,
+  useGetJobVisitDetails,
+} from "@/hooks/useJobVisitHook";
+import type { JobVisitRiskAssessment } from "@/response-types/jobVisitResponseType";
+import type {
+  JobRiskAssessmentsTabProps,
+  RiskAssessmentAnswerValues,
+} from "@/types/operative";
 
-// The risk assessment checks copied onto this visit when it was created
+import OperativeRiskAssessmentCard from "./OperativeRiskAssessmentCard";
+import RiskAssessmentAnswerDialog from "./RiskAssessmentAnswerDialog";
+
+// The risk assessment checks copied onto this visit when it was created. The leader of the gang answers them.
 // CMP
 const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   // VARS
+  const [selected, setSelected] = useState<JobVisitRiskAssessment | null>(null);
+  const me = useGetMe().data?.data;
   const { data, isPending, isError, refetch } = useGetJobVisitDetails(visitId);
-  const riskAssessments = data?.data.jobVisit.riskAssessments ?? [];
+  const visit = data?.data.jobVisit;
+  const { data: gangResponse } = useGetGangDetails(
+    visit?.gangDetails?._id ?? "",
+  );
+  const { mutate: answer, isPending: isAnswering } =
+    useAnswerJobVisitRiskAssessment();
+  const riskAssessments = visit?.riskAssessments ?? [];
+  const gangLeader = gangResponse?.data.gang.gangLeader;
+  // NOTE: the leader today is the leader when present, or the person covering them
+  const leaderTodayId =
+    gangLeader?.coverStatus === "covered"
+      ? gangLeader.coverUserDetails?._id
+      : gangLeader?.coverStatus === "present"
+        ? gangLeader.userDetails?._id
+        : undefined;
+  const canAnswer =
+    visit?.status === "planned" &&
+    Boolean(me) &&
+    leaderTodayId === me?.user._id;
 
   // FUNCTIONS
+  const handleClose = () => setSelected(null);
+
+  const handleSubmit = ({
+    answer: value,
+    photos,
+  }: RiskAssessmentAnswerValues) => {
+    if (!selected) return;
+
+    answer(
+      {
+        jobVisitId: visitId,
+        riskAssessmentId: selected.riskAssessmentId,
+        answer: value === "yes" ? "yes" : "no",
+        photos,
+      },
+      // After a failure the dialog stays open, so the leader can try again
+      { onSuccess: handleClose },
+    );
+  };
 
   // JSX
   if (isPending) return <AppLoader />;
@@ -41,14 +92,24 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
     );
 
   return (
-    <CardGrid columns={2}>
-      {riskAssessments.map((riskAssessment) => (
-        <OperativeRiskAssessmentCard
-          key={riskAssessment.riskAssessmentId}
-          riskAssessment={riskAssessment}
-        />
-      ))}
-    </CardGrid>
+    <>
+      <CardGrid columns={2}>
+        {riskAssessments.map((riskAssessment) => (
+          <OperativeRiskAssessmentCard
+            key={riskAssessment.riskAssessmentId}
+            riskAssessment={riskAssessment}
+            onAnswer={canAnswer ? setSelected : undefined}
+          />
+        ))}
+      </CardGrid>
+
+      <RiskAssessmentAnswerDialog
+        riskAssessment={selected}
+        onClose={handleClose}
+        onSubmit={handleSubmit}
+        isPending={isAnswering}
+      />
+    </>
   );
 };
 

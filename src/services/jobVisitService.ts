@@ -1,10 +1,12 @@
 // IMPORTS
 import { axiosClient } from "@/lib/axios";
 import type {
+  AnswerJobVisitRiskAssessmentRequestBody,
   CreateJobVisitRequestBody,
   CreateJobVisitResponse,
   DeleteJobVisitResponse,
   GetJobVisitResponse,
+  JobVisitTimerResponseData,
   ListJobVisitsQuery,
   ListJobVisitsResponse,
   PauseAllJobVisitTimersResponse,
@@ -16,6 +18,7 @@ import type {
   StopAllJobVisitTimersResponse,
   UpdateJobVisitRequestBody,
   UpdateJobVisitResponse,
+  SuccessApiResponse,
 } from "@/response-types/jobVisitResponseType";
 
 // TYPES
@@ -151,6 +154,26 @@ export const resumeAllJobVisitTimers = async (jobVisitId: string) => {
   const response = await axiosClient.post<
     Success<ResumeAllJobVisitTimersResponse>
   >(`/job-visits/${jobVisitId}/timers/resume`);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/risk-assessments/:riskAssessmentId. The leader answers one question.
+// FUNCTION
+export const answerJobVisitRiskAssessment = async ({
+  jobVisitId,
+  riskAssessmentId,
+  ...body
+}: AnswerJobVisitRiskAssessmentRequestBody & {
+  jobVisitId: string;
+  riskAssessmentId: string;
+}) => {
+  const response = await axiosClient.patch<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit risk assessment answered successfully"
+    >
+  >(`/job-visits/${jobVisitId}/risk-assessments/${riskAssessmentId}`, body);
 
   return response.data;
 };

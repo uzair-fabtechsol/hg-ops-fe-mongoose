@@ -1,24 +1,60 @@
 // IMPORTS
-import { HardHat } from "lucide-react";
+import { HardHat, PencilLine } from "lucide-react";
 
+import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import type { OperativeRiskAssessmentCardProps } from "@/types/operative";
 
-// One risk assessment check copied onto the visit: the hazard, the question, the help text and its flags
+// One risk assessment check copied onto the visit: the hazard, the question, its flags and the leader's answer
 // CMP
 const OperativeRiskAssessmentCard = ({
   riskAssessment,
+  onAnswer,
 }: OperativeRiskAssessmentCardProps) => {
   // VARS
-  const { hazardTitle, questionText, helpText, isCritical, isPhotoRequired } =
-    riskAssessment;
+  const {
+    hazardTitle,
+    questionText,
+    helpText,
+    isCritical,
+    isPhotoRequired,
+    answer,
+    photos,
+  } = riskAssessment;
 
   // FUNCTIONS
 
   // JSX
   return (
-    <SectionCard title={hazardTitle} icon={HardHat}>
+    <SectionCard
+      title={hazardTitle}
+      icon={HardHat}
+      action={
+        <StatusBadge
+          label={answer ? (answer === "yes" ? "Yes" : "No") : "Not answered"}
+          tone={
+            answer === "yes"
+              ? "success"
+              : answer === "no"
+                ? "danger"
+                : "neutral"
+          }
+        />
+      }
+      footer={
+        onAnswer && (
+          <AppButton
+            variant="outline"
+            leftIcon={<AppIcon icon={PencilLine} inheritColor />}
+            onClick={() => onAnswer(riskAssessment)}
+          >
+            {answer ? "Change answer" : "Answer"}
+          </AppButton>
+        )
+      }
+    >
       <div className="flex flex-col gap-3">
         {/* Keeps the line breaks the user typed, and wraps a very long word */}
         <p className="font-medium wrap-anywhere whitespace-pre-line">
@@ -32,6 +68,9 @@ const OperativeRiskAssessmentCard = ({
         <div className="flex flex-wrap gap-2">
           {isCritical && <StatusBadge label="Critical" tone="danger" />}
           {isPhotoRequired && <StatusBadge label="Photo" tone="neutral" />}
+          {photos.length > 0 && (
+            <StatusBadge label={`${photos.length} photo(s)`} tone="neutral" />
+          )}
         </div>
       </div>
     </SectionCard>

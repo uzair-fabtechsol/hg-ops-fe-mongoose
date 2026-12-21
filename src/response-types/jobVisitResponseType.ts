@@ -137,6 +137,10 @@ export interface JobVisitRiskAssessment {
   // A "No" answer is a critical failure
   isCritical: boolean;
   isPhotoRequired: boolean;
+  // The gang leader's answer: null until answered
+  answer: "yes" | "no" | null;
+  // Photographs of the answer (links or storage keys). Empty until answered
+  photos: string[];
 }
 
 // A job visit. jobId and gangId are not sent: use jobDetails._id and
@@ -363,3 +367,11 @@ export type ResumeJobVisitTimerResponse =
       "Job visit timer resumed successfully"
     >
   | ApiErrorResponse;
+
+// PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId. Only the
+// leader of the visit's gang, on a planned visit
+export interface AnswerJobVisitRiskAssessmentRequestBody {
+  answer: "yes" | "no";
+  // Up to 10. At least one when the question has isPhotoRequired. Default []
+  photos?: string[];
+}
