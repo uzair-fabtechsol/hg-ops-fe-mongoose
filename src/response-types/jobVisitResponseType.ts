@@ -167,7 +167,7 @@ export interface JobVisitRiskAssessment {
   isPhotoRequired: boolean;
   // The gang leader's answer: null until answered
   answer: "yes" | "no" | null;
-  // Photographs of the answer, each a complete presigned URL valid for 15 minutes
+  // Photographs of the answer, each a complete presigned URL valid for 5 minutes
   // (use it in <img src>, do not store it, read the visit again when it expires).
   // Empty until answered
   photos: string[];

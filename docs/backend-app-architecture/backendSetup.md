@@ -1154,7 +1154,7 @@ npm install @aws-sdk/s3-request-presigner
 | Function                   | What it does                                                                                                                                                |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `createS3UploadUrlService` | Presigned `PUT` URL (5 minutes by default). Uploading to an existing key overwrites it, so it is also the update. The signature fixes the `Content-Type`.   |
-| `createS3ReadUrlService`   | Presigned `GET` URL (15 minutes by default). It does not check that the object exists.                                                                      |
+| `createS3ReadUrlService`   | Presigned `GET` URL (5 minutes by default). It does not check that the object exists.                                                                       |
 | `updateS3ObjectService`    | Presigned `PUT` URL for a key that already exists, to replace the file. The old file stays until the new upload succeeds, so a failed upload loses nothing. |
 | `deleteS3ObjectService`    | Deletes an object. A key that does not exist counts as deleted.                                                                                             |
 
@@ -1182,4 +1182,4 @@ npm install @aws-sdk/s3-request-presigner
 
 - **Answer API (Api 12):** each `photos` entry must be a key that `getJobVisitRiskAssessmentPhotoKey` could have built for the same visit and question (`isJobVisitRiskAssessmentPhotoKey`: the question's folder, then a UUID and `.jpg` or `.png`), and no key is sent twice. Otherwise `400`. The check does not look in S3, so it does not prove that the file was uploaded.
 - **Storage:** the database keeps only the keys.
-- **Reads:** `getJobVisitDetailsService` and `getJobVisitsService` replace every `riskAssessments[].photos` key with a presigned GET URL (15 minutes, `createS3ReadUrlService`) before returning. Every API that returns a visit goes through one of them. A stored value that does not start with `job-visits/` (an old test value) is returned as it is.
+- **Reads:** `getJobVisitDetailsService` and `getJobVisitsService` replace every `riskAssessments[].photos` key with a presigned GET URL (5 minutes, `createS3ReadUrlService`) before returning. Every API that returns a visit goes through one of them. A stored value that does not start with `job-visits/` (an old test value) is returned as it is.

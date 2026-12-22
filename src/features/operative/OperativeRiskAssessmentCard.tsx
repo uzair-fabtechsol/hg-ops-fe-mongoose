@@ -72,6 +72,26 @@ const OperativeRiskAssessmentCard = ({
             <StatusBadge label={`${photos.length} photo(s)`} tone="neutral" />
           )}
         </div>
+        {/* NOTE: the photos are presigned URLs that expire after 5 minutes, so they are only shown, never stored */}
+        {photos.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {photos.map((photo, index) => (
+              <a
+                key={photo}
+                href={photo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src={photo}
+                  alt={`${hazardTitle} photo ${index + 1}`}
+                  loading="lazy"
+                  className="size-20 rounded-md object-cover"
+                />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </SectionCard>
   );
