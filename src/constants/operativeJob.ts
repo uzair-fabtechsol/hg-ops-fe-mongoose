@@ -138,3 +138,18 @@ export const VISIT_TIMER_EVENT_LABELS: Record<JobVisitTimerEventType, string> =
     resume: "Resumed",
     end: "Stopped",
   };
+
+// A question added to one visit by the leader. The help text is optional
+export const CUSTOM_RISK_ASSESSMENT_SCHEMA = z.object({
+  hazardTitle: z.string().trim().min(1, "Hazard title is required"),
+  questionText: z.string().trim().min(1, "Question text is required"),
+  helpText: z.string().trim(),
+  isCritical: z.boolean(),
+  isPhotoRequired: z.boolean(),
+});
+
+// A step added to one visit by the leader. The description is optional
+export const CUSTOM_METHOD_STATEMENT_SCHEMA = z.object({
+  title: z.string().trim().min(1, "Title is required"),
+  description: z.string().trim(),
+});

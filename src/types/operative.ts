@@ -268,3 +268,30 @@ export type RiskAssessmentAnswerDialogProps = {
 export type OperativeMethodStatementCardProps = {
   methodStatement: JobVisitMethodStatement;
 };
+
+export type CustomRiskAssessmentValues = {
+  hazardTitle: string;
+  questionText: string;
+  helpText: string;
+  isCritical: boolean;
+  isPhotoRequired: boolean;
+};
+
+export type CustomMethodStatementValues = {
+  title: string;
+  description: string;
+};
+
+export type AddRiskAssessmentDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (values: CustomRiskAssessmentValues) => void;
+  isPending: boolean;
+};
+
+export type AddMethodStatementDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (values: CustomMethodStatementValues) => void;
+  isPending: boolean;
+};

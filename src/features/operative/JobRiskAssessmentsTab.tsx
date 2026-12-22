@@ -1,8 +1,9 @@
 // IMPORTS
-import { CloudOff, HardHat } from "lucide-react";
+import { CloudOff, HardHat, Plus } from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import CardGrid from "@/components/common/CardGrid";
 import EmptyState from "@/components/common/EmptyState";
@@ -10,16 +11,20 @@ import { useGetMe } from "@/hooks/useAuthHook";
 import { useGetGangDetails } from "@/hooks/gangHooks";
 import {
   useAnswerJobVisitRiskAssessment,
+  useCreateJobVisitCustomRiskAssessment,
   useGetJobVisitDetails,
   useUpdateJobVisitRiskAssessmentAnswer,
   useUploadJobVisitRiskAssessmentPhotos,
 } from "@/hooks/useJobVisitHook";
 import type { JobVisitRiskAssessment } from "@/response-types/jobVisitResponseType";
 import type {
+  CustomRiskAssessmentValues,
   JobRiskAssessmentsTabProps,
   RiskAssessmentAnswerValues,
 } from "@/types/operative";
+import { canAddVisitRams } from "@/utils/visitTimer";
 
+import AddRiskAssessmentDialog from "./AddRiskAssessmentDialog";
 import OperativeRiskAssessmentCard from "./OperativeRiskAssessmentCard";
 import RiskAssessmentAnswerDialog from "./RiskAssessmentAnswerDialog";
 
@@ -28,6 +33,7 @@ import RiskAssessmentAnswerDialog from "./RiskAssessmentAnswerDialog";
 const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   // VARS
   const [selected, setSelected] = useState<JobVisitRiskAssessment | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const me = useGetMe().data?.data;
   const { data, isPending, isError, refetch } = useGetJobVisitDetails(visitId);
   const visit = data?.data.jobVisit;
@@ -38,6 +44,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
     useAnswerJobVisitRiskAssessment();
   const { mutate: updateAnswer, isPending: isUpdating } =
     useUpdateJobVisitRiskAssessmentAnswer();
+  const { mutate: addRiskAssessment, isPending: isAdding } =
+    useCreateJobVisitCustomRiskAssessment();
   const { mutate: uploadPhotos, isPending: isUploading } =
     useUploadJobVisitRiskAssessmentPhotos();
   const riskAssessments = visit?.riskAssessments ?? [];
@@ -54,8 +62,26 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
     Boolean(me) &&
     leaderTodayId === me?.user._id;
 
+  const canAdd = canAddVisitRams(visit, me?.isGangLeader ?? false);
+
   // FUNCTIONS
   const handleClose = () => setSelected(null);
+
+  const handleAdd = (values: CustomRiskAssessmentValues) => {
+    addRiskAssessment(
+      {
+        jobVisitId: visitId,
+        hazardTitle: values.hazardTitle,
+        questionText: values.questionText,
+        // The help text is optional, so an empty one is not sent
+        ...(values.helpText && { helpText: values.helpText }),
+        isCritical: values.isCritical,
+        isPhotoRequired: values.isPhotoRequired,
+      },
+      // After a failure the dialog stays open, so the leader can try again
+      { onSuccess: () => setIsAddOpen(false) },
+    );
+  };
 
   const handleSubmit = ({
     answer: value,
@@ -110,26 +136,43 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
       />
     );
 
-  if (riskAssessments.length === 0)
-    return (
-      <EmptyState
-        icon={HardHat}
-        title="No risk assessments found"
-        description="This visit has no risk assessment checks."
-      />
-    );
-
   return (
     <>
-      <CardGrid columns={2}>
-        {riskAssessments.map((riskAssessment) => (
-          <OperativeRiskAssessmentCard
-            key={riskAssessment.riskAssessmentId}
-            riskAssessment={riskAssessment}
-            onAnswer={canAnswer ? setSelected : undefined}
-          />
-        ))}
-      </CardGrid>
+      {canAdd && (
+        <div className="flex justify-start">
+          <AppButton
+            leftIcon={<AppIcon icon={Plus} inheritColor />}
+            onClick={() => setIsAddOpen(true)}
+          >
+            Add Risk Assessment
+          </AppButton>
+        </div>
+      )}
+
+      {riskAssessments.length === 0 ? (
+        <EmptyState
+          icon={HardHat}
+          title="No risk assessments found"
+          description="This visit has no risk assessment checks."
+        />
+      ) : (
+        <CardGrid columns={2}>
+          {riskAssessments.map((riskAssessment) => (
+            <OperativeRiskAssessmentCard
+              key={riskAssessment.riskAssessmentId}
+              riskAssessment={riskAssessment}
+              onAnswer={canAnswer ? setSelected : undefined}
+            />
+          ))}
+        </CardGrid>
+      )}
+
+      <AddRiskAssessmentDialog
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onSubmit={handleAdd}
+        isPending={isAdding}
+      />
 
       <RiskAssessmentAnswerDialog
         riskAssessment={selected}

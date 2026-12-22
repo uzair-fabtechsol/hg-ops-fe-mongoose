@@ -15,6 +15,8 @@ import type {
 import {
   answerJobVisitRiskAssessment,
   createJobVisit,
+  createJobVisitCustomMethodStatement,
+  createJobVisitCustomRiskAssessment,
   deleteJobVisit,
   getJobVisitDetails,
   getJobVisits,
@@ -52,6 +54,8 @@ export const JOB_VISIT_KEYS = {
   answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
   updateRiskAssessmentAnswer: ["jobVisits", "updateRiskAssessmentAnswer"],
   uploadRiskAssessmentPhotos: ["jobVisits", "uploadRiskAssessmentPhotos"],
+  createCustomRiskAssessment: ["jobVisits", "createCustomRiskAssessment"],
+  createCustomMethodStatement: ["jobVisits", "createCustomMethodStatement"],
 } as const;
 
 // FUNCTION
@@ -282,6 +286,40 @@ export const useUpdateJobVisitRiskAssessmentAnswer = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.updateRiskAssessmentAnswer,
     mutationFn: updateJobVisitRiskAssessmentAnswer,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useCreateJobVisitCustomRiskAssessment = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createCustomRiskAssessment,
+    mutationFn: createJobVisitCustomRiskAssessment,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useCreateJobVisitCustomMethodStatement = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createCustomMethodStatement,
+    mutationFn: createJobVisitCustomMethodStatement,
     onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);

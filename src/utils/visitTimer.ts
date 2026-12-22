@@ -69,3 +69,17 @@ export const getWorkingUserIds = (
         return user ? [user._id] : [];
       })
     : [];
+
+// FUNCTION
+// NOTE: the leader can add questions and steps only on a planned visit whose timer is started and not stopped (someone is running or paused)
+export const canAddVisitRams = (
+  visit: { status: string; visitTimeSheet: JobVisitTimeSheet[] } | undefined,
+  isGangLeader: boolean,
+) =>
+  isGangLeader &&
+  visit?.status === "planned" &&
+  visit.visitTimeSheet.some((sheet) => {
+    const status = getTimerStatus(sheet);
+
+    return status === "running" || status === "paused";
+  });

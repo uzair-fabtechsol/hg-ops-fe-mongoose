@@ -4,6 +4,8 @@ import axios from "axios";
 import { axiosClient } from "@/lib/axios";
 import type {
   AnswerJobVisitRiskAssessmentRequestBody,
+  CreateJobVisitCustomMethodStatementRequestBody,
+  CreateJobVisitCustomRiskAssessmentRequestBody,
   CreateJobVisitRequestBody,
   CreateJobVisitResponse,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
@@ -267,4 +269,36 @@ export const uploadJobVisitRiskAssessmentPhotos = async ({
   );
 
   return photoUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/custom-risk-assessments. Adds a question to this visit only. It starts unanswered.
+// FUNCTION
+export const createJobVisitCustomRiskAssessment = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitCustomRiskAssessmentRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit risk assessment added successfully"
+    >
+  >(`/job-visits/${jobVisitId}/custom-risk-assessments`, body);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/custom-method-statements. Adds a step to this visit only, after the last step.
+// FUNCTION
+export const createJobVisitCustomMethodStatement = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitCustomMethodStatementRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit method statement added successfully"
+    >
+  >(`/job-visits/${jobVisitId}/custom-method-statements`, body);
+
+  return response.data;
 };

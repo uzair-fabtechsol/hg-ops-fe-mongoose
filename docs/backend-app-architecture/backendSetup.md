@@ -1199,3 +1199,14 @@ npm install @aws-sdk/s3-request-presigner
 - **Deleting:** after the save, each key taken off the answer is deleted with `deleteS3ObjectService`. A failed delete is logged (`S3 DELETE FAILED`) and does not fail the request: the answer is already saved and the file only stays in S3.
 - **IAM:** the policy of the S3 user must also allow `s3:DeleteObject` on `job-visits/*`.
 - **Audit log:** "Job visit risk assessment answer updated".
+
+## Step 43: Visit-Only Questions and Steps
+
+**Action:** The gang leader can add risk assessment questions and method statement steps to one visit only, and change or delete them. Six new APIs (Api 15 to 20) under `/api/v1/job-visits/:id/custom-risk-assessments` and `/custom-method-statements`. No new packages.
+
+- **Storage:** they are added to the visit's own `riskAssessments` and `methodStatements` arrays with `isCustom: true` and a new `ObjectId` as `riskAssessmentId` / `methodStatementId`. The catalogues are not touched, so the existing answer, photo and update APIs work on them unchanged.
+- **Rules (one shared helper, `getVisitForCustomRamsChangeService`):** the leader of the visit's gang today, a `planned` visit, and a timer that is started and not stopped (some `visitTimeSheet` entry has `startedAt` and no `endedAt`).
+- **RAMS completed:** adding a question sets `ramsCompleted` to `false` in the same update. Deleting the last unanswered question runs the same check as the answer API and may set it to `true`.
+- **Change or delete:** only `isCustom` items; a question that has an answer is locked, so deleting never has photos to remove from S3.
+- **Concurrency:** every write is guarded by the visit's `updatedAt` and, for an existing item, an `$elemMatch` on its id, `isCustom` and (for a question) `answer: null`; a miss is `409`.
+- **Audit log:** one action for each of the six.

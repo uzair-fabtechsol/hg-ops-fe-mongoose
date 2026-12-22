@@ -150,6 +150,8 @@ export interface JobVisitMethodStatement {
   stepOrder: number;
   title: string;
   description: string | null;
+  // true for a step the gang leader added to this visit only (APIs 18 to 20), false for a copy
+  isCustom: boolean;
 }
 
 // An exact copy of one risk assessment check, taken when the visit is created.
@@ -165,6 +167,8 @@ export interface JobVisitRiskAssessment {
   // A "No" answer is a critical failure
   isCritical: boolean;
   isPhotoRequired: boolean;
+  // true for a question the gang leader added to this visit only (APIs 15 to 17), false for a copy
+  isCustom: boolean;
   // The gang leader's answer: null until answered
   answer: "yes" | "no" | null;
   // Photographs of the answer, each a complete presigned URL valid for 5 minutes
@@ -458,3 +462,54 @@ export interface UpdateJobVisitRiskAssessmentAnswerRequestBody {
   // At least one when the question has isPhotoRequired, none when it does not. Default []
   photos?: string[];
 }
+
+// ============================================================================
+// APIS 15 TO 20: questions and steps that belong to one visit only
+// ============================================================================
+
+// Only the leader of the visit's gang, on a planned visit whose timer is
+// started and not stopped. Each success returns data.jobVisit (the shape of the
+// visit above). A new question has isCustom: true, answer null and no photos,
+// and sets ramsCompleted to false. A new step is added after the last one
+
+// API 15: POST /api/v1/job-visits/:id/custom-risk-assessments (201 Job visit risk assessment added successfully)
+export interface CreateJobVisitCustomRiskAssessmentRequestBody {
+  hazardTitle: string;
+  questionText: string;
+  helpText?: string;
+  // Default false
+  isCritical?: boolean;
+  // Default false
+  isPhotoRequired?: boolean;
+}
+
+// API 16: PATCH /api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId (200 Job visit risk assessment changed successfully)
+// Only a question added to this visit that is not answered yet. At least one field
+export interface UpdateJobVisitCustomRiskAssessmentRequestBody {
+  hazardTitle?: string;
+  questionText?: string;
+  // null clears it
+  helpText?: string | null;
+  isCritical?: boolean;
+  isPhotoRequired?: boolean;
+}
+
+// API 17: DELETE /api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId (200 Job visit risk assessment deleted successfully)
+// Only a question added to this visit that is not answered yet. No body
+
+// API 18: POST /api/v1/job-visits/:id/custom-method-statements (201 Job visit method statement added successfully)
+export interface CreateJobVisitCustomMethodStatementRequestBody {
+  title: string;
+  description?: string;
+}
+
+// API 19: PATCH /api/v1/job-visits/:id/custom-method-statements/:methodStatementId (200 Job visit method statement changed successfully)
+// Only a step added to this visit. At least one field
+export interface UpdateJobVisitCustomMethodStatementRequestBody {
+  title?: string;
+  // null clears it
+  description?: string | null;
+}
+
+// API 20: DELETE /api/v1/job-visits/:id/custom-method-statements/:methodStatementId (200 Job visit method statement deleted successfully)
+// Only a step added to this visit. No body
