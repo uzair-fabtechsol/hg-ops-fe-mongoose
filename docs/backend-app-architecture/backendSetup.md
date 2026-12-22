@@ -1120,3 +1120,66 @@ Every client route requires a signed-in administrator.
 - **List:** `APIFeatures`, filters `jobId`, `gangId`, `status` and the whole-day range `visitDateFrom` to `visitDateTo`; each visit carries its job and gang (`jobDetails`, `gangDetails`).
 - **Update and delete:** only a `planned` visit. Update changes the date and notes (not the job or gang), recalculates `isOutOfRange`, and gives the visit the next number when it moves to another day. Both save only while the visit is unchanged (`409` otherwise).
 - **Audit logs:** "Job visit created", "Job visit updated" and "Job visit deleted" in the new `jobVisits` area.
+
+## Step 38: AWS S3 Client
+
+**Action:** Add the shared AWS S3 client. Nothing uses it yet; the upload and read APIs for RAMS photos come later.
+
+**Commands to run:**
+
+```bash
+npm install @aws-sdk/client-s3
+```
+
+**Versions installed:** `@aws-sdk/client-s3` 3.1195.0 (Node 20 or later).
+
+**`src/lib/s3.ts`:** one `S3Client`, built from `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The bucket (`AWS_S3_BUCKET`) is private; files will be uploaded and read through presigned URLs, and the database will store only the object keys.
+
+**New environment variables** (added to `src/lib/env.ts`, no defaults): `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Set them in `.env` and in each Vercel environment. The access key belongs to an IAM user that may only `s3:PutObject` and `s3:GetObject` under the bucket's `job-visits/` prefix.
+
+## Step 39: S3 Services
+
+**Action:** Add the basic S3 services. They enforce no business rule: the service that calls them decides the file types, the key paths and who may upload.
+
+**Commands to run:**
+
+```bash
+npm install @aws-sdk/s3-request-presigner
+```
+
+**Versions installed:** `@aws-sdk/s3-request-presigner` 3.1195.0, the same version as `@aws-sdk/client-s3` (the two must match).
+
+**`src/services/s3Service.ts`:**
+
+| Function                   | What it does                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createS3UploadUrlService` | Presigned `PUT` URL (5 minutes by default). Uploading to an existing key overwrites it, so it is also the update. The signature fixes the `Content-Type`.   |
+| `createS3ReadUrlService`   | Presigned `GET` URL (15 minutes by default). It does not check that the object exists.                                                                      |
+| `updateS3ObjectService`    | Presigned `PUT` URL for a key that already exists, to replace the file. The old file stays until the new upload succeeds, so a failed upload loses nothing. |
+| `deleteS3ObjectService`    | Deletes an object. A key that does not exist counts as deleted.                                                                                             |
+
+- Defaults are in `src/constants/s3Constant.ts`; types are in `src/types/s3Type.ts`.
+- A presigned `PUT` cannot limit the file size, and the server does not see the upload happen.
+
+## Step 40: Risk Assessment Photo Upload URLs
+
+**Action:** Add the API that gives the gang leader presigned S3 upload URLs for the photos of a risk assessment question. No new packages. The answer API does not use the uploaded keys yet.
+
+| Api | Method | Path                                                                          |
+| --- | ------ | ----------------------------------------------------------------------------- |
+| 13  | POST   | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls` |
+
+- **Body:** `{ photos: [{ contentType }] }`, from 1 to 5 entries (`JOB_VISIT_RISK_ASSESSMENT_MAX_PHOTOS`, also the most photos one answer can save); `contentType` is `image/jpeg` or `image/png` (`JOB_VISIT_RISK_ASSESSMENT_PHOTO_CONTENT_TYPES`).
+- **Rules** (in `createJobVisitRiskAssessmentPhotoUploadUrlsService`): only the roofing operative who leads the visit's gang today, the visit must be `planned`, and the question must have `isPhotoRequired`.
+- **Key:** built by the server, `job-visits/<visitId>/risk-assessments/<riskAssessmentId>/<uuid>.<jpg|png>` (`getJobVisitRiskAssessmentPhotoKey`). The client never chooses a path.
+- **Signing:** one `createS3UploadUrlService` call per photo. Nothing is stored in the database, and the uploads are not checked.
+- **Response:** `data.photoUploadUrls`, each `{ key, uploadUrl, expiresInSeconds }`, in request order.
+- No audit log: nothing changes.
+
+## Step 41: Risk Assessment Photos in the Answer and in Responses
+
+**Action:** Make the answer API accept only uploaded keys, and make every visit response return the photos as presigned read URLs. No new packages.
+
+- **Answer API (Api 12):** each `photos` entry must be a key that `getJobVisitRiskAssessmentPhotoKey` could have built for the same visit and question (`isJobVisitRiskAssessmentPhotoKey`: the question's folder, then a UUID and `.jpg` or `.png`), and no key is sent twice. Otherwise `400`. The check does not look in S3, so it does not prove that the file was uploaded.
+- **Storage:** the database keeps only the keys.
+- **Reads:** `getJobVisitDetailsService` and `getJobVisitsService` replace every `riskAssessments[].photos` key with a presigned GET URL (15 minutes, `createS3ReadUrlService`) before returning. Every API that returns a visit goes through one of them. A stored value that does not start with `job-visits/` (an old test value) is returned as it is.

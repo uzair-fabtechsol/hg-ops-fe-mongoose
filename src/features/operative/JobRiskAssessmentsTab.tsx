@@ -11,6 +11,7 @@ import { useGetGangDetails } from "@/hooks/gangHooks";
 import {
   useAnswerJobVisitRiskAssessment,
   useGetJobVisitDetails,
+  useUploadJobVisitRiskAssessmentPhotos,
 } from "@/hooks/useJobVisitHook";
 import type { JobVisitRiskAssessment } from "@/response-types/jobVisitResponseType";
 import type {
@@ -34,6 +35,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   );
   const { mutate: answer, isPending: isAnswering } =
     useAnswerJobVisitRiskAssessment();
+  const { mutate: uploadPhotos, isPending: isUploading } =
+    useUploadJobVisitRiskAssessmentPhotos();
   const riskAssessments = visit?.riskAssessments ?? [];
   const gangLeader = gangResponse?.data.gang.gangLeader;
   // NOTE: the leader today is the leader when present, or the person covering them
@@ -57,16 +60,31 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   }: RiskAssessmentAnswerValues) => {
     if (!selected) return;
 
-    answer(
-      {
-        jobVisitId: visitId,
-        riskAssessmentId: selected.riskAssessmentId,
-        answer: value === "yes" ? "yes" : "no",
-        // Photos are accepted only on questions that require them
-        photos: selected.isPhotoRequired ? photos : [],
-      },
-      // After a failure the dialog stays open, so the leader can try again
-      { onSuccess: handleClose },
+    const { riskAssessmentId, isPhotoRequired } = selected;
+    // Photos are accepted only on questions that require them
+    const files = isPhotoRequired ? photos : [];
+
+    const saveAnswer = (photoKeys: string[]) =>
+      answer(
+        {
+          jobVisitId: visitId,
+          riskAssessmentId,
+          answer: value === "yes" ? "yes" : "no",
+          photos: photoKeys,
+        },
+        // After a failure the dialog stays open, so the leader can try again
+        { onSuccess: handleClose },
+      );
+
+    if (files.length === 0) {
+      saveAnswer([]);
+      return;
+    }
+
+    // The answer takes the keys of the uploaded photos, never the files
+    uploadPhotos(
+      { jobVisitId: visitId, riskAssessmentId, photos: files },
+      { onSuccess: saveAnswer },
     );
   };
 
@@ -108,7 +126,7 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         riskAssessment={selected}
         onClose={handleClose}
         onSubmit={handleSubmit}
-        isPending={isAnswering}
+        isPending={isUploading || isAnswering}
       />
     </>
   );

@@ -167,7 +167,9 @@ export interface JobVisitRiskAssessment {
   isPhotoRequired: boolean;
   // The gang leader's answer: null until answered
   answer: "yes" | "no" | null;
-  // Photographs of the answer (links or storage keys). Empty until answered
+  // Photographs of the answer, each a complete presigned URL valid for 15 minutes
+  // (use it in <img src>, do not store it, read the visit again when it expires).
+  // Empty until answered
   photos: string[];
 }
 
@@ -405,6 +407,39 @@ export type ResumeJobVisitTimerResponse =
 // leader of the visit's gang, on a planned visit
 export interface AnswerJobVisitRiskAssessmentRequestBody {
   answer: "yes" | "no";
-  // Up to 10. At least one when the question has isPhotoRequired, none when it does not. Default []
+  // Up to 5, each a key returned by the photo upload URLs API for this visit and question (not a URL), sent once. At least one when the question has isPhotoRequired, none when it does not. Default []
   photos?: string[];
 }
+
+// ============================================================================
+// API 13: POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls (Get photo upload URLs)
+// ============================================================================
+
+// Only the leader of the visit's gang, on a planned visit, for a question with isPhotoRequired
+export interface CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody {
+  // From 1 to 5, one entry per photo
+  photos: { contentType: "image/jpeg" | "image/png" }[];
+}
+
+// Send each file to its uploadUrl with PUT (the Content-Type header must be the
+// contentType you asked for, and no cookie is sent), then keep the key of every
+// photo that uploaded
+export interface JobVisitRiskAssessmentPhotoUploadUrl {
+  // The S3 key chosen by the server. The key is what is kept, not the URL
+  key: string;
+  // A presigned URL for the PUT, valid for expiresInSeconds
+  uploadUrl: string;
+  expiresInSeconds: number;
+}
+
+// The entries are in the order of the request
+export interface CreateJobVisitRiskAssessmentPhotoUploadUrlsResponseData {
+  photoUploadUrls: JobVisitRiskAssessmentPhotoUploadUrl[];
+}
+
+export type CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse =
+  | SuccessApiResponse<
+      CreateJobVisitRiskAssessmentPhotoUploadUrlsResponseData,
+      "Photo upload URLs created successfully"
+    >
+  | ApiErrorResponse;

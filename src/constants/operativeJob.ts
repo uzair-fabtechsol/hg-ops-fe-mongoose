@@ -71,7 +71,10 @@ export const RISK_ASSESSMENT_ANSWER_OPTIONS = [
   { value: "no", label: "No" },
 ];
 
-export const RISK_ASSESSMENT_MAX_PHOTOS = 10;
+// NOTE: the API accepts up to 5 photos per answer, and only these two file types
+export const RISK_ASSESSMENT_MAX_PHOTOS = 5;
+
+export const RISK_ASSESSMENT_PHOTO_TYPES = ["image/jpeg", "image/png"];
 
 // The photos are needed only when the question asks for them
 export const getRiskAssessmentAnswerSchema = (isPhotoRequired: boolean) =>
@@ -84,8 +87,18 @@ export const getRiskAssessmentAnswerSchema = (isPhotoRequired: boolean) =>
           "Choose yes or no",
         ),
       photos: z
-        .array(z.string().min(1))
-        .max(RISK_ASSESSMENT_MAX_PHOTOS, "Add at most 10 photos"),
+        .array(z.instanceof(File))
+        .max(
+          RISK_ASSESSMENT_MAX_PHOTOS,
+          `Add at most ${RISK_ASSESSMENT_MAX_PHOTOS} photos`,
+        )
+        .refine(
+          (files) =>
+            files.every((file) =>
+              RISK_ASSESSMENT_PHOTO_TYPES.includes(file.type),
+            ),
+          "Only JPEG or PNG photos can be uploaded",
+        ),
     })
     .refine((values) => !isPhotoRequired || values.photos.length > 0, {
       path: ["photos"],

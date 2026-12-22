@@ -1,9 +1,13 @@
 // IMPORTS
+import axios from "axios";
+
 import { axiosClient } from "@/lib/axios";
 import type {
   AnswerJobVisitRiskAssessmentRequestBody,
   CreateJobVisitRequestBody,
   CreateJobVisitResponse,
+  CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
+  CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse,
   DeleteJobVisitResponse,
   GetJobVisitResponse,
   JobVisitTimerResponseData,
@@ -24,6 +28,10 @@ import type {
 // TYPES
 // Axios throws on an error status, so a request that returns always has the success shape
 type Success<Response> = Extract<Response, { status: "success" }>;
+
+// CONSTANTS
+// A photo goes straight to S3 and can be large, so it gets more time than a normal request
+const PHOTO_UPLOAD_TIMEOUT_MS = 120_000;
 
 // NOTE: POST /job-visits
 // FUNCTION
@@ -176,4 +184,63 @@ export const answerJobVisitRiskAssessment = async ({
   >(`/job-visits/${jobVisitId}/risk-assessments/${riskAssessmentId}`, body);
 
   return response.data;
+};
+
+// NOTE: POST /job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls. One upload URL and key per photo, in the order asked.
+// FUNCTION
+export const createJobVisitRiskAssessmentPhotoUploadUrls = async ({
+  jobVisitId,
+  riskAssessmentId,
+  ...body
+}: CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody & {
+  jobVisitId: string;
+  riskAssessmentId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse>
+  >(
+    `/job-visits/${jobVisitId}/risk-assessments/${riskAssessmentId}/photo-upload-urls`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: the file goes straight to S3 with PUT. It uses plain axios, not axiosClient: S3 must get no cookie, no base URL and no token refresh. The Content-Type must be the one asked for.
+// FUNCTION
+export const uploadPhotoToS3 = async (uploadUrl: string, file: File) => {
+  await axios.put(uploadUrl, file, {
+    headers: { "Content-Type": file.type },
+    timeout: PHOTO_UPLOAD_TIMEOUT_MS,
+  });
+};
+
+// Gets the upload URLs, uploads every photo, and returns their keys in the order of the files. The keys are what the answer API takes.
+// FUNCTION
+export const uploadJobVisitRiskAssessmentPhotos = async ({
+  jobVisitId,
+  riskAssessmentId,
+  photos,
+}: {
+  jobVisitId: string;
+  riskAssessmentId: string;
+  photos: File[];
+}) => {
+  const response = await createJobVisitRiskAssessmentPhotoUploadUrls({
+    jobVisitId,
+    riskAssessmentId,
+    // NOTE: the answer form already refused any type other than JPEG and PNG
+    photos: photos.map((photo) => ({
+      contentType: photo.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { photoUploadUrls } = response.data;
+
+  await Promise.all(
+    photoUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, photos[index]),
+    ),
+  );
+
+  return photoUploadUrls.map(({ key }) => key);
 };

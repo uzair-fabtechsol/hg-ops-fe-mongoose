@@ -25,6 +25,7 @@ import {
   startAllJobVisitTimers,
   stopAllJobVisitTimers,
   updateJobVisit,
+  uploadJobVisitRiskAssessmentPhotos,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
@@ -48,6 +49,7 @@ export const JOB_VISIT_KEYS = {
   resumeAllTimers: ["jobVisits", "resumeAllTimers"],
   stopAllTimers: ["jobVisits", "stopAllTimers"],
   answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
+  uploadRiskAssessmentPhotos: ["jobVisits", "uploadRiskAssessmentPhotos"],
 } as const;
 
 // FUNCTION
@@ -242,6 +244,17 @@ export const useResumeAllJobVisitTimers = () => {
     },
   });
 };
+
+// NOTE: no success toast, because this is only the first step of saving an answer. The result is the list of photo keys for the answer call.
+// FUNCTION
+export const useUploadJobVisitRiskAssessmentPhotos = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadRiskAssessmentPhotos,
+    mutationFn: uploadJobVisitRiskAssessmentPhotos,
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
 
 // FUNCTION
 export const useAnswerJobVisitRiskAssessment = () => {

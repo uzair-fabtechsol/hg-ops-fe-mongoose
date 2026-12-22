@@ -154,7 +154,7 @@ Assembles and exports the Express app. It never calls `listen()`, so the app can
 
 ### `src/lib/`
 
-- Configuration only, one file per config: `env.ts` (the validated environment), `db.ts` (the database connection) and `mailer.ts` (the SMTP transporter, created once and reused).
+- Configuration only, one file per config: `env.ts` (the validated environment), `db.ts` (the database connection), `mailer.ts` (the SMTP transporter, created once and reused) and `s3.ts` (the AWS S3 client, created once and reused).
 
 ### `src/response-types/`
 
@@ -255,6 +255,7 @@ export const someService = async (args) => {
 - The rest of the app reads the typed `env` object, never `process.env`.
 - `src/lib/db.ts` opens the one shared Mongoose connection used by every model. `connectDB()` keeps the attempt in progress or done, so later calls reuse it; a failed attempt is forgotten, so the next call tries again.
 - `src/lib/mailer.ts` creates the one shared SMTP transporter from the `SMTP_*` variables.
+- `src/lib/s3.ts` creates the one shared AWS S3 client from the `AWS_*` variables.
 
 ## 10. Scripts
 

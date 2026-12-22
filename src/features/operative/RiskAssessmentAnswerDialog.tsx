@@ -5,11 +5,13 @@ import { useForm } from "react-hook-form";
 
 import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
-import FormPhotoNamesField from "@/components/common/FormPhotoNamesField";
+import FormPhotoUploadField from "@/components/common/FormPhotoUploadField";
 import FormSelectField from "@/components/common/FormSelectField";
 import {
   getRiskAssessmentAnswerSchema,
   RISK_ASSESSMENT_ANSWER_OPTIONS,
+  RISK_ASSESSMENT_MAX_PHOTOS,
+  RISK_ASSESSMENT_PHOTO_TYPES,
 } from "@/constants/operativeJob";
 import type {
   RiskAssessmentAnswerDialogProps,
@@ -36,9 +38,8 @@ const RiskAssessmentAnswerDialog = ({
     ),
     values: {
       answer: riskAssessment?.answer ?? "",
-      photos: riskAssessment?.isPhotoRequired
-        ? (riskAssessment.photos ?? [])
-        : [],
+      // NOTE: the saved photos are temporary URLs, not files, so a new answer always starts without photos
+      photos: [],
     },
   });
 
@@ -83,16 +84,40 @@ const RiskAssessmentAnswerDialog = ({
         error={errors.answer?.message}
       />
 
+      {riskAssessment.isPhotoRequired && riskAssessment.photos.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground">
+            Current photos. The photos you add replace them.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {riskAssessment.photos.map((photo, index) => (
+              <a
+                key={photo}
+                href={photo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src={photo}
+                  alt={`Current photo ${index + 1}`}
+                  className="size-20 rounded-md object-cover"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       {riskAssessment.isPhotoRequired && (
-        <FormPhotoNamesField
+        <FormPhotoUploadField
           control={control}
           name="photos"
           label="Photos *"
+          hint={`JPEG or PNG, up to ${RISK_ASSESSMENT_MAX_PHOTOS} photos`}
           emptyText="At least one photo is needed for this question."
-          buttonLabel="Take or upload"
-          sampleLabel="Sample photo (demo)"
-          isMultiple
-          usesCamera
+          buttonLabel="Upload from device"
+          accept={RISK_ASSESSMENT_PHOTO_TYPES.join(",")}
+          maxPhotos={RISK_ASSESSMENT_MAX_PHOTOS}
           error={errors.photos?.message}
         />
       )}

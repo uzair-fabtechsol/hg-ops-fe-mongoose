@@ -214,6 +214,20 @@ export type FormFieldProps<Values extends FieldValues, Output> = {
   fieldClassName?: string;
 };
 
+// A field of the form that holds the photo files chosen from the device
+export type FormPhotoUploadFieldProps<
+  Values extends FieldValues,
+  Output,
+> = Omit<FormFieldProps<Values, Output>, "disabled"> & {
+  // Shown when there is no photo yet
+  emptyText: string;
+  buttonLabel: string;
+  // The file types offered, for example "image/jpeg,image/png"
+  accept: string;
+  // The button is disabled once this many photos are chosen
+  maxPhotos: number;
+};
+
 export type FormLocationFieldProps<
   Values extends FieldValues & { location: JobLocation | null },
   Output,
