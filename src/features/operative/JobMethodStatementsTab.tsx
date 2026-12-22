@@ -16,7 +16,7 @@ import type {
   CustomMethodStatementValues,
   JobMethodStatementsTabProps,
 } from "@/types/operative";
-import { canAddVisitRams } from "@/utils/visitTimer";
+import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
 
 import AddMethodStatementDialog from "./AddMethodStatementDialog";
 import OperativeMethodStatementCard from "./OperativeMethodStatementCard";
@@ -33,10 +33,9 @@ const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
   // NOTE: the copy is already in step order
   const methodStatements = data?.data.jobVisit.methodStatements ?? [];
 
-  const canAdd = canAddVisitRams(
-    data?.data.jobVisit,
-    me?.isGangLeader ?? false,
-  );
+  const visit = data?.data.jobVisit;
+  const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
+  const canAdd = visit !== undefined && isVisitTimerActive(visit);
 
   // FUNCTIONS
   const handleAdd = (values: CustomMethodStatementValues) => {
@@ -67,14 +66,18 @@ const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
 
   return (
     <>
-      {canAdd && (
-        <div className="flex justify-end">
+      {canShowAdd && (
+        <div className="flex justify-end items-center gap-3">
           <AppButton
+            disabled={!canAdd}
             leftIcon={<AppIcon icon={Plus} inheritColor />}
             onClick={() => setIsAddOpen(true)}
           >
             Add Method Statement
           </AppButton>
+          {!canAdd && (
+            <p className="text-muted-foreground">Start the timer to add.</p>
+          )}
         </div>
       )}
 

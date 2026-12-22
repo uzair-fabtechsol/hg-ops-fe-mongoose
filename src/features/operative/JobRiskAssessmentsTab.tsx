@@ -22,7 +22,7 @@ import type {
   JobRiskAssessmentsTabProps,
   RiskAssessmentAnswerValues,
 } from "@/types/operative";
-import { canAddVisitRams } from "@/utils/visitTimer";
+import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
 
 import AddRiskAssessmentDialog from "./AddRiskAssessmentDialog";
 import OperativeRiskAssessmentCard from "./OperativeRiskAssessmentCard";
@@ -62,7 +62,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
     Boolean(me) &&
     leaderTodayId === me?.user._id;
 
-  const canAdd = canAddVisitRams(visit, me?.isGangLeader ?? false);
+  const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
+  const canAdd = visit !== undefined && isVisitTimerActive(visit);
 
   // FUNCTIONS
   const handleClose = () => setSelected(null);
@@ -138,14 +139,18 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
 
   return (
     <>
-      {canAdd && (
-        <div className="flex justify-start">
+      {canShowAdd && (
+        <div className="flex justify-start items-center gap-3">
           <AppButton
+            disabled={!canAdd}
             leftIcon={<AppIcon icon={Plus} inheritColor />}
             onClick={() => setIsAddOpen(true)}
           >
             Add Risk Assessment
           </AppButton>
+          {!canAdd && (
+            <p className="text-muted-foreground">Start the timer to add.</p>
+          )}
         </div>
       )}
 
