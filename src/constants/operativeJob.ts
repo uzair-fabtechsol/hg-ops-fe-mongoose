@@ -86,12 +86,11 @@ export const getRiskAssessmentAnswerSchema = (isPhotoRequired: boolean) =>
           (value) => value === "yes" || value === "no",
           "Choose yes or no",
         ),
+      // The URLs of the saved photos that stay on the answer
+      keptPhotos: z.array(z.string().min(1)),
+      // The new files, uploaded when the answer is saved
       photos: z
         .array(z.instanceof(File))
-        .max(
-          RISK_ASSESSMENT_MAX_PHOTOS,
-          `Add at most ${RISK_ASSESSMENT_MAX_PHOTOS} photos`,
-        )
         .refine(
           (files) =>
             files.every((file) =>
@@ -100,10 +99,23 @@ export const getRiskAssessmentAnswerSchema = (isPhotoRequired: boolean) =>
           "Only JPEG or PNG photos can be uploaded",
         ),
     })
-    .refine((values) => !isPhotoRequired || values.photos.length > 0, {
-      path: ["photos"],
-      message: "This question needs at least one photo",
-    });
+    .refine(
+      (values) =>
+        values.keptPhotos.length + values.photos.length <=
+        RISK_ASSESSMENT_MAX_PHOTOS,
+      {
+        path: ["photos"],
+        message: `An answer can have at most ${RISK_ASSESSMENT_MAX_PHOTOS} photos`,
+      },
+    )
+    .refine(
+      (values) =>
+        !isPhotoRequired || values.keptPhotos.length + values.photos.length > 0,
+      {
+        path: ["photos"],
+        message: "This question needs at least one photo",
+      },
+    );
 
 export const PAUSE_TIMER_SCHEMA = z.object({
   reason: z.string().trim().min(1, "Give a reason for the pause"),

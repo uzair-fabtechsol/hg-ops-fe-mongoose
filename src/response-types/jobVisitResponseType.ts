@@ -443,3 +443,18 @@ export type CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse =
       "Photo upload URLs created successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 14: PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer (Update an answer)
+// ============================================================================
+
+// Only for a question that is already answered (the first answer is API 12).
+// Only the leader of the visit's gang, on a planned visit
+export interface UpdateJobVisitRiskAssessmentAnswerRequestBody {
+  answer: "yes" | "no";
+  // The complete list the answer will have afterwards, up to 5. Each entry is
+  // either the URL the visit returned for a photo to keep, exactly as received,
+  // or the key of a new upload (API 13). Photos left out are deleted for good.
+  // At least one when the question has isPhotoRequired, none when it does not. Default []
+  photos?: string[];
+}

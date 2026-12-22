@@ -1,11 +1,12 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ShieldCheck } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
 import FormPhotoUploadField from "@/components/common/FormPhotoUploadField";
+import FormSavedPhotosField from "@/components/common/FormSavedPhotosField";
 import FormSelectField from "@/components/common/FormSelectField";
 import {
   getRiskAssessmentAnswerSchema,
@@ -38,10 +39,12 @@ const RiskAssessmentAnswerDialog = ({
     ),
     values: {
       answer: riskAssessment?.answer ?? "",
-      // NOTE: the saved photos are temporary URLs, not files, so a new answer always starts without photos
+      // NOTE: the saved photos are temporary URLs. They are sent back as received to keep them, and new files are added beside them.
+      keptPhotos: riskAssessment?.isPhotoRequired ? riskAssessment.photos : [],
       photos: [],
     },
   });
+  const keptPhotos = useWatch({ control, name: "keptPhotos" });
 
   // FUNCTIONS
   const handleClose = () => {
@@ -84,42 +87,26 @@ const RiskAssessmentAnswerDialog = ({
         error={errors.answer?.message}
       />
 
-      {riskAssessment.isPhotoRequired && riskAssessment.photos.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <p className="text-muted-foreground">
-            Current photos. The photos you add replace them.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {riskAssessment.photos.map((photo, index) => (
-              <a
-                key={photo}
-                href={photo}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  src={photo}
-                  alt={`Current photo ${index + 1}`}
-                  className="size-20 rounded-md object-cover"
-                />
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-
       {riskAssessment.isPhotoRequired && (
-        <FormPhotoUploadField
-          control={control}
-          name="photos"
-          label="Photos *"
-          hint={`JPEG or PNG, up to ${RISK_ASSESSMENT_MAX_PHOTOS} photos`}
-          emptyText="At least one photo is needed for this question."
-          buttonLabel="Upload from device"
-          accept={RISK_ASSESSMENT_PHOTO_TYPES.join(",")}
-          maxPhotos={RISK_ASSESSMENT_MAX_PHOTOS}
-          error={errors.photos?.message}
-        />
+        <>
+          <FormSavedPhotosField
+            control={control}
+            name="keptPhotos"
+            label="Saved photos"
+            hint="Remove a photo to delete it from the answer"
+          />
+          <FormPhotoUploadField
+            control={control}
+            name="photos"
+            label="Add photos *"
+            hint={`JPEG or PNG, up to ${RISK_ASSESSMENT_MAX_PHOTOS} photos in total`}
+            emptyText="At least one photo is needed for this question."
+            buttonLabel="Upload from device"
+            accept={RISK_ASSESSMENT_PHOTO_TYPES.join(",")}
+            maxPhotos={RISK_ASSESSMENT_MAX_PHOTOS - keptPhotos.length}
+            error={errors.photos?.message}
+          />
+        </>
       )}
     </AppDialog>
   );

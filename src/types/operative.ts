@@ -251,7 +251,9 @@ export type OperativeRiskAssessmentCardProps = {
 
 export type RiskAssessmentAnswerValues = {
   answer: string;
-  // The files chosen on the device. They are uploaded when the answer is saved
+  // The URLs of the photos already on the answer that are kept
+  keptPhotos: string[];
+  // The new files chosen on the device. They are uploaded when the answer is saved
   photos: File[];
 };
 

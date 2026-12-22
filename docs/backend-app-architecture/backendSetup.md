@@ -1183,3 +1183,19 @@ npm install @aws-sdk/s3-request-presigner
 - **Answer API (Api 12):** each `photos` entry must be a key that `getJobVisitRiskAssessmentPhotoKey` could have built for the same visit and question (`isJobVisitRiskAssessmentPhotoKey`: the question's folder, then a UUID and `.jpg` or `.png`), and no key is sent twice. Otherwise `400`. The check does not look in S3, so it does not prove that the file was uploaded.
 - **Storage:** the database keeps only the keys.
 - **Reads:** `getJobVisitDetailsService` and `getJobVisitsService` replace every `riskAssessments[].photos` key with a presigned GET URL (5 minutes, `createS3ReadUrlService`) before returning. Every API that returns a visit goes through one of them. A stored value that does not start with `job-visits/` (an old test value) is returned as it is.
+
+## Step 42: Answer Once, Update Separately
+
+**Action:** Api 12 now only gives the first answer of a question. A new API changes an answer and deletes the photos taken off it. No new packages.
+
+| Api | Method | Path                                                               |
+| --- | ------ | ------------------------------------------------------------------ |
+| 14  | PATCH  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer` |
+
+- **Api 12:** refuses a question that already has an answer (`400`), and its save is guarded so two first answers at the same moment cannot both win (`409`).
+- **Api 14 rules:** the same leader, planned-visit and question checks as Api 12 (one shared helper, `getVisitForRiskAssessmentChangeService`, also used by the photo upload URLs API), and the question must already be answered.
+- **`photos` is the whole final list.** An entry is a photo already on the answer (its stored key, or the signed URL the visit returned: the key is read from the URL path and must be on the answer) or a key of a new upload for this question. Any other value, or a repeat, is refused with `400` before anything is saved.
+- **Save:** one `updateOne` guarded by the answer and photos that were read, so a concurrent change gives `409` and nothing is deleted.
+- **Deleting:** after the save, each key taken off the answer is deleted with `deleteS3ObjectService`. A failed delete is logged (`S3 DELETE FAILED`) and does not fail the request: the answer is already saved and the file only stays in S3.
+- **IAM:** the policy of the S3 user must also allow `s3:DeleteObject` on `job-visits/*`.
+- **Audit log:** "Job visit risk assessment answer updated".

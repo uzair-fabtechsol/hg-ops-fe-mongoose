@@ -11,6 +11,7 @@ import { useGetGangDetails } from "@/hooks/gangHooks";
 import {
   useAnswerJobVisitRiskAssessment,
   useGetJobVisitDetails,
+  useUpdateJobVisitRiskAssessmentAnswer,
   useUploadJobVisitRiskAssessmentPhotos,
 } from "@/hooks/useJobVisitHook";
 import type { JobVisitRiskAssessment } from "@/response-types/jobVisitResponseType";
@@ -35,6 +36,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   );
   const { mutate: answer, isPending: isAnswering } =
     useAnswerJobVisitRiskAssessment();
+  const { mutate: updateAnswer, isPending: isUpdating } =
+    useUpdateJobVisitRiskAssessmentAnswer();
   const { mutate: uploadPhotos, isPending: isUploading } =
     useUploadJobVisitRiskAssessmentPhotos();
   const riskAssessments = visit?.riskAssessments ?? [];
@@ -56,25 +59,31 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
 
   const handleSubmit = ({
     answer: value,
+    keptPhotos,
     photos,
   }: RiskAssessmentAnswerValues) => {
     if (!selected) return;
 
-    const { riskAssessmentId, isPhotoRequired } = selected;
+    const { riskAssessmentId, isPhotoRequired, answer: savedAnswer } = selected;
     // Photos are accepted only on questions that require them
     const files = isPhotoRequired ? photos : [];
+    const keptUrls = isPhotoRequired ? keptPhotos : [];
 
-    const saveAnswer = (photoKeys: string[]) =>
-      answer(
-        {
-          jobVisitId: visitId,
-          riskAssessmentId,
-          answer: value === "yes" ? "yes" : "no",
-          photos: photoKeys,
-        },
-        // After a failure the dialog stays open, so the leader can try again
-        { onSuccess: handleClose },
-      );
+    const saveAnswer = (newKeys: string[]) => {
+      const body = {
+        jobVisitId: visitId,
+        riskAssessmentId,
+        answer: value === "yes" ? ("yes" as const) : ("no" as const),
+        // The complete list: the saved photos to keep (URLs as received) and the new uploads (keys)
+        photos: [...keptUrls, ...newKeys],
+      };
+      // After a failure the dialog stays open, so the leader can try again
+      const options = { onSuccess: handleClose };
+
+      // NOTE: a question is answered once, then its answer is changed with the update API
+      if (savedAnswer) updateAnswer(body, options);
+      else answer(body, options);
+    };
 
     if (files.length === 0) {
       saveAnswer([]);
@@ -126,7 +135,7 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         riskAssessment={selected}
         onClose={handleClose}
         onSubmit={handleSubmit}
-        isPending={isUploading || isAnswering}
+        isPending={isUploading || isAnswering || isUpdating}
       />
     </>
   );

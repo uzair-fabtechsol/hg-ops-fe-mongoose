@@ -21,6 +21,7 @@ import type {
   StartAllJobVisitTimersResponse,
   StopAllJobVisitTimersResponse,
   UpdateJobVisitRequestBody,
+  UpdateJobVisitRiskAssessmentAnswerRequestBody,
   UpdateJobVisitResponse,
   SuccessApiResponse,
 } from "@/response-types/jobVisitResponseType";
@@ -182,6 +183,29 @@ export const answerJobVisitRiskAssessment = async ({
       "Job visit risk assessment answered successfully"
     >
   >(`/job-visits/${jobVisitId}/risk-assessments/${riskAssessmentId}`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/risk-assessments/:riskAssessmentId/answer. Only for a question that is already answered. photos is the complete list afterwards: the URLs to keep, as received, plus the keys of new uploads.
+// FUNCTION
+export const updateJobVisitRiskAssessmentAnswer = async ({
+  jobVisitId,
+  riskAssessmentId,
+  ...body
+}: UpdateJobVisitRiskAssessmentAnswerRequestBody & {
+  jobVisitId: string;
+  riskAssessmentId: string;
+}) => {
+  const response = await axiosClient.patch<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit risk assessment answer updated successfully"
+    >
+  >(
+    `/job-visits/${jobVisitId}/risk-assessments/${riskAssessmentId}/answer`,
+    body,
+  );
 
   return response.data;
 };

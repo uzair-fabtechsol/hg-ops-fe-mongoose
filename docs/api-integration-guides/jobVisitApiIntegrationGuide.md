@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person) and the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) and the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -26,6 +26,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`                                 | `200 Job visit timer paused successfully`, `data.jobVisit`                   |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`                                | `200 Job visit timer resumed successfully`, `data.jobVisit`                  |
 | `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`                   | `200 Job visit risk assessment answered successfully`, `data.jobVisit`       |
+| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`            | `200 Job visit risk assessment answer updated successfully`, `data.jobVisit` |
 | `POST`   | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls` | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`         |
 
 ## 3. Create
@@ -254,7 +255,7 @@ These two endpoints change the timer of one person, for example when one member 
 
 `PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`
 
-One question at a time. `:riskAssessmentId` is the `riskAssessmentId` of an entry in the visit's `riskAssessments`. Only the roofing operative who leads the visit's gang today can answer, and the visit must be `planned`. Answering again replaces the earlier answer and photos.
+One question at a time. `:riskAssessmentId` is the `riskAssessmentId` of an entry in the visit's `riskAssessments`. Only the roofing operative who leads the visit's gang today can answer, and the visit must be `planned`. A question is answered **once** here: a question that already has an answer is refused, and its answer is changed with the update endpoint (section 13).
 
 ```json
 {
@@ -275,6 +276,8 @@ Success is `200 Job visit risk assessment answered successfully` with `data.jobV
 | Status | Message                                                                                                              | When                                                                                                                           |
 | ------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `400`  | `Validation failed`, with `data.errors`                                                                              | An invalid id, `Answer must be yes or no`, `A photo cannot be empty`, `A maximum of 5 photos can be sent`, or an unknown field |
+| `400`  | `This question is already answered. Update its answer instead`                                                       | The question already has an answer                                                                                             |
+| `409`  | `The job visit was changed by another request. Please try again`                                                     | Answered at the same moment: read the visit again                                                                              |
 | `400`  | `The photos must be the ones uploaded for this question. Request upload URLs, upload the photos and send their keys` | A photo is not a key given by the photo upload URLs endpoint for this visit and question, or is sent twice                     |
 | `400`  | `This question needs at least one photo. Add a photo and submit again`                                               | The question has `isPhotoRequired` and `photos` is empty                                                                       |
 | `400`  | `This question does not need a photo. Submit the answer without photos`                                              | The question has `isPhotoRequired: false` and `photos` is not empty                                                            |
@@ -333,3 +336,53 @@ Success is `200 Photo upload URLs created successfully`:
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                         | No visit has this id                                                                                                                                                                   |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                               | The visit's gang no longer exists                                                                                                                                                      |
 | `404`  | `The selected risk assessment question was not found on this visit. Refresh the visit and select it again` | The id is not one of the visit's questions                                                                                                                                             |
+
+## 13. Update the Answer of a Risk Assessment Question
+
+`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`
+
+Changes the answer and photos of a question that is **already answered** (first answers use section 11). Only the roofing operative who leads the visit's gang today can change it, and the visit must be `planned`.
+
+```json
+{
+  "answer": "yes",
+  "photos": ["<a photo already on the answer>", "<key of a new upload>"]
+}
+```
+
+| Field    | Type              | Notes                                                                                                                                                 |
+| -------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `answer` | `"yes"` \| `"no"` | Required                                                                                                                                              |
+| `photos` | `string[]`        | Optional, default `[]`, up to 5, none empty, none twice. At least one when the question has `isPhotoRequired: true`; must be empty when it is `false` |
+
+**`photos` is the complete list the answer will have afterwards.** Each entry is one of:
+
+- **A photo already on the answer.** Send the URL the visit returned for it, exactly as received (even if it has expired). Entries you leave out are removed.
+- **A new photo.** Upload it first (section 12) and send its `key`, not its URL.
+
+| What you want          | What to send                                         |
+| ---------------------- | ---------------------------------------------------- |
+| Replace every photo    | The new keys only                                    |
+| Replace some           | The URLs of the photos to keep, plus the new keys    |
+| Remove some            | Only the URLs of the photos to keep                  |
+| Add photos             | All the current URLs, plus the new keys (5 in total) |
+| Change only the answer | All the current URLs, and the new `answer`           |
+
+- **Removed photos are deleted** from the storage, so they cannot be recovered.
+- A photo that is neither on the answer nor an upload for this question is refused. Nothing is saved or deleted.
+- Success is `200 Job visit risk assessment answer updated successfully` with `data.jobVisit`, in the shape of section 3. `ramsCompleted` does not change: an answered question stays answered.
+- The change is recorded in the audit log.
+
+| Status | Message                                                                                                                                                 | When                                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `400`  | `Validation failed`, with `data.errors`                                                                                                                 | An invalid id, `Answer must be yes or no`, `A photo cannot be empty`, `A maximum of 5 photos can be sent`, or an unknown field |
+| `400`  | `This question is not answered yet. Answer it first`                                                                                                    | The question has no answer yet (use section 11)                                                                                |
+| `400`  | `This question needs at least one photo. Add a photo and submit again`                                                                                  | The question has `isPhotoRequired` and `photos` is empty                                                                       |
+| `400`  | `This question does not need a photo. Submit the answer without photos`                                                                                 | The question has `isPhotoRequired: false` and `photos` is not empty                                                            |
+| `400`  | `The photos must be the ones already on this answer or the ones uploaded for this question. Request upload URLs, upload the photos and send their keys` | A photo is not on the answer, is not an upload for this question, or is sent twice                                             |
+| `400`  | `The risk assessment answer can only be changed on a planned visit`                                                                                     | The visit is completed or cancelled                                                                                            |
+| `403`  | `Only the leader of this gang can change the risk assessment answers of its visits`                                                                     | The signed-in operative does not lead the visit's gang                                                                         |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                                      | No visit has this id                                                                                                           |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                                            | The visit's gang no longer exists                                                                                              |
+| `404`  | `The selected risk assessment question was not found on this visit. Refresh the visit and select it again`                                              | The id is not one of the visit's questions                                                                                     |
+| `409`  | `The job visit was changed by another request. Please try again`                                                                                        | The answer changed at the same moment: read the visit again                                                                    |

@@ -228,6 +228,12 @@ export type FormPhotoUploadFieldProps<
   maxPhotos: number;
 };
 
+// A field of the form that holds the URLs of photos already saved, each with a button to remove it
+export type FormSavedPhotosFieldProps<
+  Values extends FieldValues,
+  Output,
+> = Omit<FormFieldProps<Values, Output>, "disabled">;
+
 export type FormLocationFieldProps<
   Values extends FieldValues & { location: JobLocation | null },
   Output,

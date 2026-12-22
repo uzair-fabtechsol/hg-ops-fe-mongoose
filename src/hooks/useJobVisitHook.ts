@@ -25,6 +25,7 @@ import {
   startAllJobVisitTimers,
   stopAllJobVisitTimers,
   updateJobVisit,
+  updateJobVisitRiskAssessmentAnswer,
   uploadJobVisitRiskAssessmentPhotos,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
@@ -49,6 +50,7 @@ export const JOB_VISIT_KEYS = {
   resumeAllTimers: ["jobVisits", "resumeAllTimers"],
   stopAllTimers: ["jobVisits", "stopAllTimers"],
   answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
+  updateRiskAssessmentAnswer: ["jobVisits", "updateRiskAssessmentAnswer"],
   uploadRiskAssessmentPhotos: ["jobVisits", "uploadRiskAssessmentPhotos"],
 } as const;
 
@@ -263,6 +265,23 @@ export const useAnswerJobVisitRiskAssessment = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.answerRiskAssessment,
     mutationFn: answerJobVisitRiskAssessment,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useUpdateJobVisitRiskAssessmentAnswer = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.updateRiskAssessmentAnswer,
+    mutationFn: updateJobVisitRiskAssessmentAnswer,
     onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);
