@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ShieldCheck } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
+import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
 import FormPhotoUploadField from "@/components/common/FormPhotoUploadField";
@@ -77,6 +78,20 @@ const RiskAssessmentAnswerDialog = ({
           {riskAssessment.helpText}
         </p>
       )}
+
+      <AppAlert
+        variant="info"
+        title="How to answer"
+        description={
+          <>
+            Answer <strong>Yes</strong> if there is no problem. Answer{" "}
+            <strong>No</strong> if there is a problem on site, and explain it in
+            the question text. Any <strong>No</strong> counts as a problem.
+            {riskAssessment.isCritical &&
+              " This is a critical question: a No will notify the planners."}
+          </>
+        }
+      />
 
       <FormSelectField
         control={control}
