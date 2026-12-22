@@ -215,6 +215,10 @@ export type FormFieldProps<Values extends FieldValues, Output> = {
 };
 
 // A field of the form that holds the photo files chosen from the device
+export type PhotoPreviewThumbProps = {
+  file: File;
+};
+
 export type FormPhotoUploadFieldProps<
   Values extends FieldValues,
   Output,

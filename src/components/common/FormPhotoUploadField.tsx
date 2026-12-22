@@ -6,9 +6,10 @@ import { Controller, type FieldValues } from "react-hook-form";
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import FormFieldLayout from "@/components/common/FormFieldLayout";
+import PhotoPreviewThumb from "@/components/common/PhotoPreviewThumb";
 import type { FormPhotoUploadFieldProps } from "@/types/ui";
 
-// Photos chosen from the device (never the camera), listed by name and removable, connected to a react-hook-form field. The form holds the File objects.
+// Photos chosen from the device (never the camera), shown as a preview with its name and removable, connected to a react-hook-form field. The form holds the File objects.
 // CMP
 const FormPhotoUploadField = <Values extends FieldValues, Output>({
   control,
@@ -64,9 +65,12 @@ const FormPhotoUploadField = <Values extends FieldValues, Output>({
                 {photos.map((photo, index) => (
                   <li
                     key={`${index}-${photo.name}`}
-                    className="flex items-center justify-between gap-2"
+                    className="flex items-center gap-3"
                   >
-                    <span className="wrap-anywhere">{photo.name}</span>
+                    <PhotoPreviewThumb file={photo} />
+                    <span className="min-w-0 flex-1 wrap-anywhere">
+                      {photo.name}
+                    </span>
                     <AppButton
                       type="button"
                       variant="ghost"
