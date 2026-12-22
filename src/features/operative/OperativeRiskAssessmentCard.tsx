@@ -1,5 +1,5 @@
 // IMPORTS
-import { HardHat, PencilLine } from "lucide-react";
+import { HardHat, PencilLine, Trash2 } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
@@ -12,6 +12,8 @@ import type { OperativeRiskAssessmentCardProps } from "@/types/operative";
 const OperativeRiskAssessmentCard = ({
   riskAssessment,
   onAnswer,
+  onEdit,
+  onDelete,
 }: OperativeRiskAssessmentCardProps) => {
   // VARS
   const {
@@ -44,14 +46,35 @@ const OperativeRiskAssessmentCard = ({
         />
       }
       footer={
-        onAnswer && (
-          <AppButton
-            variant="outline"
-            leftIcon={<AppIcon icon={PencilLine} inheritColor />}
-            onClick={() => onAnswer(riskAssessment)}
-          >
-            {answer ? "Change answer" : "Answer"}
-          </AppButton>
+        (onAnswer || onEdit || onDelete) && (
+          <div className="flex flex-wrap gap-2">
+            {onAnswer && (
+              <AppButton
+                variant="outline"
+                leftIcon={<AppIcon icon={PencilLine} inheritColor />}
+                onClick={() => onAnswer(riskAssessment)}
+              >
+                {answer ? "Change answer" : "Answer"}
+              </AppButton>
+            )}
+            {onEdit && (
+              <AppButton
+                variant="outline"
+                onClick={() => onEdit(riskAssessment)}
+              >
+                Edit
+              </AppButton>
+            )}
+            {onDelete && (
+              <AppButton
+                variant="outline"
+                leftIcon={<AppIcon icon={Trash2} inheritColor />}
+                onClick={() => onDelete(riskAssessment)}
+              >
+                Delete
+              </AppButton>
+            )}
+          </div>
         )
       }
     >

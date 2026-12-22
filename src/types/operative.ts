@@ -245,6 +245,9 @@ export type JobRiskAssessmentsTabProps = {
 
 export type OperativeRiskAssessmentCardProps = {
   riskAssessment: JobVisitRiskAssessment;
+  // Set only for a question the leader added, that is not answered, while the leader can still change it
+  onEdit?: (riskAssessment: JobVisitRiskAssessment) => void;
+  onDelete?: (riskAssessment: JobVisitRiskAssessment) => void;
   // Set only for the leader of the gang today, on a planned visit
   onAnswer?: (riskAssessment: JobVisitRiskAssessment) => void;
 };
@@ -267,6 +270,9 @@ export type RiskAssessmentAnswerDialogProps = {
 
 export type OperativeMethodStatementCardProps = {
   methodStatement: JobVisitMethodStatement;
+  // Set only for a step the leader added, while the leader can still change it
+  onEdit?: (methodStatement: JobVisitMethodStatement) => void;
+  onDelete?: (methodStatement: JobVisitMethodStatement) => void;
 };
 
 export type CustomRiskAssessmentValues = {
@@ -282,15 +288,19 @@ export type CustomMethodStatementValues = {
   description: string;
 };
 
-export type AddRiskAssessmentDialogProps = {
+export type CustomRiskAssessmentDialogProps = {
   open: boolean;
+  // Set to change a question: the dialog opens with its values
+  initialValues?: CustomRiskAssessmentValues;
   onClose: () => void;
   onSubmit: (values: CustomRiskAssessmentValues) => void;
   isPending: boolean;
 };
 
-export type AddMethodStatementDialogProps = {
+export type CustomMethodStatementDialogProps = {
   open: boolean;
+  // Set to change a step: the dialog opens with its values
+  initialValues?: CustomMethodStatementValues;
   onClose: () => void;
   onSubmit: (values: CustomMethodStatementValues) => void;
   isPending: boolean;

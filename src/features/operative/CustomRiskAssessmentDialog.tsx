@@ -8,20 +8,24 @@ import AppDialog from "@/components/common/AppDialog";
 import FormCheckboxField from "@/components/common/FormCheckboxField";
 import FormInputField from "@/components/common/FormInputField";
 import FormTextareaField from "@/components/common/FormTextareaField";
-import { CUSTOM_RISK_ASSESSMENT_SCHEMA } from "@/constants/operativeJob";
+import {
+  CUSTOM_RISK_ASSESSMENT_DEFAULTS,
+  CUSTOM_RISK_ASSESSMENT_SCHEMA,
+} from "@/constants/operativeJob";
 import type {
-  AddRiskAssessmentDialogProps,
+  CustomRiskAssessmentDialogProps,
   CustomRiskAssessmentValues,
 } from "@/types/operative";
 
-// Adds a risk assessment question to this visit only. The question starts unanswered.
+// Adds a risk assessment question to this visit only, or changes one when initialValues is given. A new question starts unanswered.
 // CMP
-const AddRiskAssessmentDialog = ({
+const CustomRiskAssessmentDialog = ({
   open,
+  initialValues,
   onClose,
   onSubmit,
   isPending,
-}: AddRiskAssessmentDialogProps) => {
+}: CustomRiskAssessmentDialogProps) => {
   // VARS
   const {
     control,
@@ -30,14 +34,10 @@ const AddRiskAssessmentDialog = ({
     formState: { errors },
   } = useForm<CustomRiskAssessmentValues>({
     resolver: zodResolver(CUSTOM_RISK_ASSESSMENT_SCHEMA),
-    defaultValues: {
-      hazardTitle: "",
-      questionText: "",
-      helpText: "",
-      isCritical: false,
-      isPhotoRequired: false,
-    },
+    values: initialValues ?? CUSTOM_RISK_ASSESSMENT_DEFAULTS,
   });
+
+  const isEdit = initialValues !== undefined;
 
   // FUNCTIONS
   const handleClose = () => {
@@ -51,12 +51,12 @@ const AddRiskAssessmentDialog = ({
       open={open}
       onClose={handleClose}
       icon={ShieldPlus}
-      title="Add risk assessment"
-      description="This question is added to this visit only."
+      title={isEdit ? "Edit risk assessment" : "Add risk assessment"}
+      description="This question belongs to this visit only."
       onSubmit={handleSubmit(onSubmit)}
       footer={
         <AppButton type="submit" disabled={isPending}>
-          Add risk assessment
+          {isEdit ? "Save changes" : "Add risk assessment"}
         </AppButton>
       }
     >
@@ -95,4 +95,4 @@ const AddRiskAssessmentDialog = ({
   );
 };
 
-export default AddRiskAssessmentDialog;
+export default CustomRiskAssessmentDialog;

@@ -7,20 +7,24 @@ import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
 import FormInputField from "@/components/common/FormInputField";
 import FormTextareaField from "@/components/common/FormTextareaField";
-import { CUSTOM_METHOD_STATEMENT_SCHEMA } from "@/constants/operativeJob";
+import {
+  CUSTOM_METHOD_STATEMENT_DEFAULTS,
+  CUSTOM_METHOD_STATEMENT_SCHEMA,
+} from "@/constants/operativeJob";
 import type {
-  AddMethodStatementDialogProps,
+  CustomMethodStatementDialogProps,
   CustomMethodStatementValues,
 } from "@/types/operative";
 
-// Adds a method statement step to this visit only, after the last step
+// Adds a method statement step to this visit only, after the last step, or changes one when initialValues is given
 // CMP
-const AddMethodStatementDialog = ({
+const CustomMethodStatementDialog = ({
   open,
+  initialValues,
   onClose,
   onSubmit,
   isPending,
-}: AddMethodStatementDialogProps) => {
+}: CustomMethodStatementDialogProps) => {
   // VARS
   const {
     control,
@@ -29,8 +33,10 @@ const AddMethodStatementDialog = ({
     formState: { errors },
   } = useForm<CustomMethodStatementValues>({
     resolver: zodResolver(CUSTOM_METHOD_STATEMENT_SCHEMA),
-    defaultValues: { title: "", description: "" },
+    values: initialValues ?? CUSTOM_METHOD_STATEMENT_DEFAULTS,
   });
+
+  const isEdit = initialValues !== undefined;
 
   // FUNCTIONS
   const handleClose = () => {
@@ -44,12 +50,12 @@ const AddMethodStatementDialog = ({
       open={open}
       onClose={handleClose}
       icon={ListPlus}
-      title="Add method statement"
-      description="This step is added to this visit only."
+      title={isEdit ? "Edit method statement" : "Add method statement"}
+      description="This step belongs to this visit only."
       onSubmit={handleSubmit(onSubmit)}
       footer={
         <AppButton type="submit" disabled={isPending}>
-          Add method statement
+          {isEdit ? "Save changes" : "Add method statement"}
         </AppButton>
       }
     >
@@ -70,4 +76,4 @@ const AddMethodStatementDialog = ({
   );
 };
 
-export default AddMethodStatementDialog;
+export default CustomMethodStatementDialog;

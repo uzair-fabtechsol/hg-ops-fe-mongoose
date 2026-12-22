@@ -22,6 +22,8 @@ import type {
   ResumeJobVisitTimerResponse,
   StartAllJobVisitTimersResponse,
   StopAllJobVisitTimersResponse,
+  UpdateJobVisitCustomMethodStatementRequestBody,
+  UpdateJobVisitCustomRiskAssessmentRequestBody,
   UpdateJobVisitRequestBody,
   UpdateJobVisitRiskAssessmentAnswerRequestBody,
   UpdateJobVisitResponse,
@@ -299,6 +301,90 @@ export const createJobVisitCustomMethodStatement = async ({
       "Job visit method statement added successfully"
     >
   >(`/job-visits/${jobVisitId}/custom-method-statements`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/custom-risk-assessments/:riskAssessmentId. Only a question added to this visit that is not answered yet. helpText null clears it.
+// FUNCTION
+export const updateJobVisitCustomRiskAssessment = async ({
+  jobVisitId,
+  riskAssessmentId,
+  ...body
+}: UpdateJobVisitCustomRiskAssessmentRequestBody & {
+  jobVisitId: string;
+  riskAssessmentId: string;
+}) => {
+  const response = await axiosClient.patch<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit risk assessment changed successfully"
+    >
+  >(
+    `/job-visits/${jobVisitId}/custom-risk-assessments/${riskAssessmentId}`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/custom-risk-assessments/:riskAssessmentId. Only a question added to this visit that is not answered yet.
+// FUNCTION
+export const deleteJobVisitCustomRiskAssessment = async ({
+  jobVisitId,
+  riskAssessmentId,
+}: {
+  jobVisitId: string;
+  riskAssessmentId: string;
+}) => {
+  const response = await axiosClient.delete<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit risk assessment deleted successfully"
+    >
+  >(`/job-visits/${jobVisitId}/custom-risk-assessments/${riskAssessmentId}`);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/custom-method-statements/:methodStatementId. Only a step added to this visit. description null clears it.
+// FUNCTION
+export const updateJobVisitCustomMethodStatement = async ({
+  jobVisitId,
+  methodStatementId,
+  ...body
+}: UpdateJobVisitCustomMethodStatementRequestBody & {
+  jobVisitId: string;
+  methodStatementId: string;
+}) => {
+  const response = await axiosClient.patch<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit method statement changed successfully"
+    >
+  >(
+    `/job-visits/${jobVisitId}/custom-method-statements/${methodStatementId}`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/custom-method-statements/:methodStatementId. Only a step added to this visit.
+// FUNCTION
+export const deleteJobVisitCustomMethodStatement = async ({
+  jobVisitId,
+  methodStatementId,
+}: {
+  jobVisitId: string;
+  methodStatementId: string;
+}) => {
+  const response = await axiosClient.delete<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit method statement deleted successfully"
+    >
+  >(`/job-visits/${jobVisitId}/custom-method-statements/${methodStatementId}`);
 
   return response.data;
 };

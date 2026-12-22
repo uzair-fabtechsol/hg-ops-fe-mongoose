@@ -153,3 +153,13 @@ export const CUSTOM_METHOD_STATEMENT_SCHEMA = z.object({
   title: z.string().trim().min(1, "Title is required"),
   description: z.string().trim(),
 });
+
+export const CUSTOM_RISK_ASSESSMENT_DEFAULTS = {
+  hazardTitle: "",
+  questionText: "",
+  helpText: "",
+  isCritical: false,
+  isPhotoRequired: false,
+};
+
+export const CUSTOM_METHOD_STATEMENT_DEFAULTS = { title: "", description: "" };

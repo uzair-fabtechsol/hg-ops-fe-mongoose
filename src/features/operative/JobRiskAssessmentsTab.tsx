@@ -1,10 +1,11 @@
 // IMPORTS
-import { CloudOff, HardHat, Plus } from "lucide-react";
+import { CloudOff, HardHat, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import CardGrid from "@/components/common/CardGrid";
 import EmptyState from "@/components/common/EmptyState";
 import { useGetMe } from "@/hooks/useAuthHook";
@@ -12,7 +13,9 @@ import { useGetGangDetails } from "@/hooks/gangHooks";
 import {
   useAnswerJobVisitRiskAssessment,
   useCreateJobVisitCustomRiskAssessment,
+  useDeleteJobVisitCustomRiskAssessment,
   useGetJobVisitDetails,
+  useUpdateJobVisitCustomRiskAssessment,
   useUpdateJobVisitRiskAssessmentAnswer,
   useUploadJobVisitRiskAssessmentPhotos,
 } from "@/hooks/useJobVisitHook";
@@ -24,7 +27,7 @@ import type {
 } from "@/types/operative";
 import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
 
-import AddRiskAssessmentDialog from "./AddRiskAssessmentDialog";
+import CustomRiskAssessmentDialog from "./CustomRiskAssessmentDialog";
 import OperativeRiskAssessmentCard from "./OperativeRiskAssessmentCard";
 import RiskAssessmentAnswerDialog from "./RiskAssessmentAnswerDialog";
 
@@ -34,6 +37,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   // VARS
   const [selected, setSelected] = useState<JobVisitRiskAssessment | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editing, setEditing] = useState<JobVisitRiskAssessment | null>(null);
+  const [deleting, setDeleting] = useState<JobVisitRiskAssessment | null>(null);
   const me = useGetMe().data?.data;
   const { data, isPending, isError, refetch } = useGetJobVisitDetails(visitId);
   const visit = data?.data.jobVisit;
@@ -46,6 +51,10 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
     useUpdateJobVisitRiskAssessmentAnswer();
   const { mutate: addRiskAssessment, isPending: isAdding } =
     useCreateJobVisitCustomRiskAssessment();
+  const { mutate: editRiskAssessment, isPending: isEditing } =
+    useUpdateJobVisitCustomRiskAssessment();
+  const { mutate: deleteRiskAssessment, isPending: isDeleting } =
+    useDeleteJobVisitCustomRiskAssessment();
   const { mutate: uploadPhotos, isPending: isUploading } =
     useUploadJobVisitRiskAssessmentPhotos();
   const riskAssessments = visit?.riskAssessments ?? [];
@@ -64,11 +73,34 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
 
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
   const canAdd = visit !== undefined && isVisitTimerActive(visit);
+  const canManage = canShowAdd && canAdd;
 
   // FUNCTIONS
   const handleClose = () => setSelected(null);
 
+  const handleCloseCustom = () => {
+    setIsAddOpen(false);
+    setEditing(null);
+  };
+
   const handleAdd = (values: CustomRiskAssessmentValues) => {
+    if (editing) {
+      editRiskAssessment(
+        {
+          jobVisitId: visitId,
+          riskAssessmentId: editing.riskAssessmentId,
+          hazardTitle: values.hazardTitle,
+          questionText: values.questionText,
+          // An empty help text clears it
+          helpText: values.helpText || null,
+          isCritical: values.isCritical,
+          isPhotoRequired: values.isPhotoRequired,
+        },
+        { onSuccess: handleCloseCustom },
+      );
+      return;
+    }
+
     addRiskAssessment(
       {
         jobVisitId: visitId,
@@ -80,7 +112,16 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         isPhotoRequired: values.isPhotoRequired,
       },
       // After a failure the dialog stays open, so the leader can try again
-      { onSuccess: () => setIsAddOpen(false) },
+      { onSuccess: handleCloseCustom },
+    );
+  };
+
+  const handleDelete = () => {
+    if (!deleting) return;
+
+    deleteRiskAssessment(
+      { jobVisitId: visitId, riskAssessmentId: deleting.riskAssessmentId },
+      { onSuccess: () => setDeleting(null) },
     );
   };
 
@@ -167,16 +208,51 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
               key={riskAssessment.riskAssessmentId}
               riskAssessment={riskAssessment}
               onAnswer={canAnswer ? setSelected : undefined}
+              // NOTE: only a question the leader added can be changed, and only until it is answered
+              onEdit={
+                canManage && riskAssessment.isCustom && !riskAssessment.answer
+                  ? setEditing
+                  : undefined
+              }
+              onDelete={
+                canManage && riskAssessment.isCustom && !riskAssessment.answer
+                  ? setDeleting
+                  : undefined
+              }
             />
           ))}
         </CardGrid>
       )}
 
-      <AddRiskAssessmentDialog
-        open={isAddOpen}
-        onClose={() => setIsAddOpen(false)}
+      <CustomRiskAssessmentDialog
+        open={isAddOpen || editing !== null}
+        initialValues={
+          editing
+            ? {
+                hazardTitle: editing.hazardTitle,
+                questionText: editing.questionText,
+                helpText: editing.helpText ?? "",
+                isCritical: editing.isCritical,
+                isPhotoRequired: editing.isPhotoRequired,
+              }
+            : undefined
+        }
+        onClose={handleCloseCustom}
         onSubmit={handleAdd}
-        isPending={isAdding}
+        isPending={isAdding || isEditing}
+      />
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete risk assessment"
+        description="This question is removed from this visit."
+        message="The question is deleted for good. It cannot be recovered."
+        confirmLabel="Delete"
+        variant="danger"
+        icon={Trash2}
+        onConfirm={handleDelete}
+        onClose={() => setDeleting(null)}
+        isPending={isDeleting}
       />
 
       <RiskAssessmentAnswerDialog
