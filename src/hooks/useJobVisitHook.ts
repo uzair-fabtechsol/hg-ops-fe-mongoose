@@ -501,7 +501,6 @@ export const useDeleteJobVisitLeaderNote = () => {
   });
 };
 
-// NOTE: the URLs expire after 5 minutes, so the query is read again whenever the tab opens
 // FUNCTION
 export const useGetJobVisitBeforePhotos = (
   jobVisitId: string,
@@ -511,7 +510,6 @@ export const useGetJobVisitBeforePhotos = (
     queryKey: [...JOB_VISIT_KEYS.beforePhotos, jobVisitId, query],
     queryFn: () => getJobVisitBeforePhotos({ jobVisitId, ...query }),
     enabled: Boolean(jobVisitId),
-    staleTime: 0,
   });
 
 // NOTE: no success toast, because this is only the first step of adding photos. The result is the list of photo keys for the add call.
