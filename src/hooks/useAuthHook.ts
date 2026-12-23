@@ -23,16 +23,12 @@ export const AUTH_KEYS = {
   me: ["auth", "me"],
 } as const;
 
-// Longer than other data: the signed-in user rarely changes, and every request counts toward the rate limit
-const ME_STALE_TIME_MS = 5 * 60_000;
-
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
 // FUNCTION
 export const useGetMe = ({ enabled = true } = {}) => {
   const query = useQuery({
     queryKey: AUTH_KEYS.me,
     queryFn: getMe,
-    staleTime: ME_STALE_TIME_MS,
     enabled,
   });
   const { data } = query;
