@@ -16,6 +16,9 @@ import {
   answerJobVisitRiskAssessment,
   createJobVisit,
   createJobVisitBeforePhotos,
+  createJobVisitSummary,
+  deleteJobVisitSummary,
+  updateJobVisitSummary,
   createJobVisitAfterPhotos,
   deleteJobVisitAfterPhotos,
   getJobVisitAfterPhotos,
@@ -84,6 +87,9 @@ export const JOB_VISIT_KEYS = {
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
   beforePhotos: ["jobVisits", "beforePhotos"],
   afterPhotos: ["jobVisits", "afterPhotos"],
+  createSummary: ["jobVisits", "createSummary"],
+  updateSummary: ["jobVisits", "updateSummary"],
+  deleteSummary: ["jobVisits", "deleteSummary"],
   uploadAfterPhotos: ["jobVisits", "uploadAfterPhotos"],
   createAfterPhotos: ["jobVisits", "createAfterPhotos"],
   deleteAfterPhotos: ["jobVisits", "deleteAfterPhotos"],
@@ -636,6 +642,57 @@ export const useDeleteJobVisitAfterPhotos = () => {
       return queryClient.invalidateQueries({
         queryKey: [...JOB_VISIT_KEYS.afterPhotos, jobVisitId],
       });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useCreateJobVisitSummary = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createSummary,
+    mutationFn: createJobVisitSummary,
+    onSuccess: (response, variables) => {
+      handleApiSuccess(response);
+      saveVisit(variables.jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useUpdateJobVisitSummary = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.updateSummary,
+    mutationFn: updateJobVisitSummary,
+    onSuccess: (response, variables) => {
+      handleApiSuccess(response);
+      saveVisit(variables.jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useDeleteJobVisitSummary = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.deleteSummary,
+    mutationFn: deleteJobVisitSummary,
+    onSuccess: (response, variables) => {
+      handleApiSuccess(response);
+      saveVisit(variables, response);
     },
     onError: (error) => {
       handleApiError(error);

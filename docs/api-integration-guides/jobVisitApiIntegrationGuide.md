@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -49,6 +49,10 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/after-photos`                                         | `201 Job visit after photos added successfully`, `data.jobVisit`                             |
 | `GET`    | `/api/v1/job-visits/:id/after-photos`                                         | `200 Job visit after photos retrieved successfully`, `data.afterPhotos`, `data.pagination`   |
 | `DELETE` | `/api/v1/job-visits/:id/after-photos`                                         | `200 Job visit after photos deleted successfully`, `data.jobVisit`                           |
+| `POST`   | `/api/v1/job-visits/:id/summary`                                              | `201 Job visit summary added successfully`, `data.jobVisit`                                  |
+| `GET`    | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary retrieved successfully`, `data.summary`                               |
+| `PATCH`  | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary changed successfully`, `data.jobVisit`                                |
+| `DELETE` | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary deleted successfully`, `data.jobVisit`                                |
 
 ## 3. Create
 
@@ -224,7 +228,7 @@ Each person gets an entry in `visitTimeSheet`, and each call adds one event to i
 - **Start:** a gang works one visit at a time, so start is refused while another visit of the same gang has a timer that is running or paused (started and not stopped). Stop that visit's timers first. It is also refused while anyone it would start (the leader, members and covers working today) has a timer that is running or paused on another visit, even a visit of another gang: a person is in one place at a time. Nobody is started in that case. "working with the gang today" is the leader and members who are present, and anyone covering one while the cover lasts. A member who is covered or uncovered has no timer, their cover does. People who already have a timer are skipped.
 - **Pause:** `reason` is required, a string that is not empty, and is saved on every pause event. A timer can be paused as many times as needed, each pause needing a resume (section 10, or all at once with the resume endpoint above) before the next one.
 - **Resume:** resumes every paused timer of someone working with the gang today, all with the same time. A paused timer of a person who was covered or uncovered since is left paused: stop it. Use section 10 to resume one person.
-- **Stop:** sets `endedAt` on each timer it stops. A timer stops only once, and it cannot be paused or resumed after that.
+- **Stop:** sets `endedAt` on each timer it stops. A timer stops only once, and it cannot be paused or resumed after that. It is refused until every risk assessment question is answered (section 11) and the visit has at least one before photo (section 17) one after photo (section 18) and a summary (section 19). The checks run in that order. Stopping one person who left early (section 10) has none of these checks.
 
 The person is in `userDetails` and the user who recorded an event in `byUserDetails`, each with `_id`, `fullName`, `employeeId` (`null` if none) and `role`. `userId` and `byUserId` are not sent. Both are `null` if the user no longer exists. The same shape is in the visit list and the visit details.
 
@@ -246,6 +250,9 @@ On-site time is the time from a `start` or `resume` event to the next `pause` or
 | `400`  | `No timer is paused for someone working with this gang today, so there is nothing to resume`                                                                                                                         | Resume, and no timer is paused                                                    |
 | `400`  | `No timer is running or paused on this visit, so there is nothing to stop`                                                                                                                                           | Stop, and every timer is stopped or there is none                                 |
 | `400`  | `The timers cannot be stopped until every risk assessment question is answered`                                                                                                                                      | Stop, and a risk assessment question has no answer                                |
+| `400`  | `The timers cannot be stopped until at least one before photo is added`                                                                                                                                              | Stop, and `beforePhotos` is empty (section 17: add before photos)                 |
+| `400`  | `The timers cannot be stopped until at least one after photo is added`                                                                                                                                               | Stop, and `afterPhotos` is empty (section 18: add after photos)                   |
+| `400`  | `The timers cannot be stopped until the summary is added`                                                                                                                                                            | 9, Stop, the visit has no summary                                                 |
 | `409`  | `The job visit was changed by another request. Please try again`                                                                                                                                                     | Changed at the same moment: read it again                                         |
 
 ## 10. Pause, Resume and Stop One Member's Timer
@@ -838,3 +845,60 @@ Success is `200 Job visit after photos deleted successfully` with `data.jobVisit
 | `400`  | `After photos can only be deleted from a planned visit`                                           | The visit is completed or cancelled                                                                                                                           |
 | `400`  | `After photos can only be deleted while the timer of the visit is started. Start the timer first` | No timer is started and not stopped                                                                                                                           |
 | `409`  | `The job visit was changed by another request. Please try again`                                  | Changed at the same moment: read it again                                                                                                                     |
+
+## 19. Summary
+
+A visit has one `summary`: a text the gang leader writes about the visit. `jobVisit.summary` is `null` until it is written. The leader can add, change and delete it only on a `planned` visit while the timer is started and not stopped (paused counts as started), the same as the notes. Once the timers are stopped it can no longer be changed, and **stopping everyone's timer (section 9) is refused until the summary is added**. Reading it (19.2) works at any time. Every API here is for the roofing operative who leads the visit's gang today, **including the read**: other operatives and planners get `403`.
+
+### 19.1 Add the Summary
+
+`POST /api/v1/job-visits/:id/summary`
+
+```json
+{
+  "summary": "Replaced 12 slates on the north slope. Ridge needs a return visit."
+}
+```
+
+| Field     | Type     | Notes                                                                    |
+| --------- | -------- | ------------------------------------------------------------------------ |
+| `summary` | `string` | Required, trimmed, from 1 to 5000 characters. Unknown fields are refused |
+
+Success is `201 Job visit summary added successfully` with `data.jobVisit` in the shape of section 3.
+
+### 19.2 Get the Summary
+
+`GET /api/v1/job-visits/:id/summary`
+
+Success is `200 Job visit summary retrieved successfully` with `data.summary`: the text, or `null` when the visit has none.
+
+### 19.3 Change the Summary
+
+`PATCH /api/v1/job-visits/:id/summary`
+
+The body is the same as 19.1 and replaces the whole summary. Success is `200 Job visit summary changed successfully` with `data.jobVisit`.
+
+### 19.4 Delete the Summary
+
+`DELETE /api/v1/job-visits/:id/summary`
+
+No body. The summary goes back to `null`. Success is `200 Job visit summary deleted successfully` with `data.jobVisit`.
+
+| Status | Message                                                                                      | When                                                                                                     |
+| ------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                      | An invalid id, `Summary is required`, `Summary cannot be more than 5000 characters`, or an unknown field |
+| `403`  | `Only the leader of this gang can add a summary to its visits`                               | 19.1, the signed-in operative does not lead the visit's gang                                             |
+| `403`  | `Only the leader of this gang can see the summary of its visits`                             | 19.2, same                                                                                               |
+| `403`  | `Only the leader of this gang can change the summary of its visits`                          | 19.3, same                                                                                               |
+| `403`  | `Only the leader of this gang can delete the summary of its visits`                          | 19.4, same                                                                                               |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`           | No visit has this id                                                                                     |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                 | The visit's gang no longer exists                                                                        |
+| `400`  | `This visit already has a summary. Update it instead`                                        | 19.1, the visit already has a summary                                                                    |
+| `404`  | `This visit has no summary. Add one first`                                                   | 19.3 or 19.4, the visit has no summary                                                                   |
+| `400`  | `A summary can only be added to a planned visit`                                             | 19.1, the visit is completed or cancelled                                                                |
+| `400`  | `A summary can only be added while the timer of the visit is started. Start the timer first` | 19.1, no timer is started and not stopped                                                                |
+| `400`  | `The summary can only be changed on a planned visit`                                         | 19.3, the visit is completed or cancelled                                                                |
+| `400`  | `The summary can only be changed while the timer of the visit is started`                    | 19.3, no timer is started and not stopped                                                                |
+| `400`  | `The summary can only be deleted from a planned visit`                                       | 19.4, the visit is completed or cancelled                                                                |
+| `400`  | `The summary can only be deleted while the timer of the visit is started`                    | 19.4, no timer is started and not stopped                                                                |
+| `409`  | `The job visit was changed by another request. Please try again`                             | Changed at the same moment: read it again                                                                |

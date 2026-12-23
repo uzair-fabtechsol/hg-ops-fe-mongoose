@@ -4,6 +4,7 @@ import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseTy
 import type {
   AfterPhotosValues,
   BeforePhotosValues,
+  VisitSummaryValues,
   LeaderNoteValues,
   VisitTimerStatus,
 } from "@/types/operative";
@@ -52,7 +53,6 @@ export const JOB_WORKSPACE_TABS = [
   { value: "beforePhotos", label: "Before photos" },
   { value: "afterPhotos", label: "After photos" },
   { value: "summary", label: "Summary" },
-  { value: "photos", label: "Photos" },
   { value: "materials", label: "Materials" },
   { value: "sor", label: "SOR" },
 ];
@@ -234,3 +234,16 @@ export const AFTER_PHOTOS_SCHEMA = z.object({
 });
 
 export const AFTER_PHOTOS_DEFAULTS: AfterPhotosValues = { photos: [] };
+
+// NOTE: the API takes a summary of 1 to 5000 characters, trimmed
+export const VISIT_SUMMARY_MAX = 5000;
+
+export const VISIT_SUMMARY_SCHEMA = z.object({
+  summary: z
+    .string()
+    .trim()
+    .min(1, "Write the summary")
+    .max(VISIT_SUMMARY_MAX, `At most ${VISIT_SUMMARY_MAX} characters`),
+});
+
+export const VISIT_SUMMARY_DEFAULTS: VisitSummaryValues = { summary: "" };

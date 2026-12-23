@@ -212,6 +212,8 @@ export interface JobVisitResponseData {
   // minutes (use it in <img src>, do not store it, read the visit again when it
   // expires). Empty until the gang leader adds one
   afterPhotos: string[];
+  // The summary the gang leader wrote (APIs 36 to 39). null until written
+  summary: string | null;
   visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists
@@ -386,7 +388,8 @@ export type ResumeAllJobVisitTimersResponse =
 // ============================================================================
 
 // No request body. Stops every timer that is not stopped yet, all with the same
-// time. endedAt is set
+// time. endedAt is set. Refused (400) until every risk assessment question is
+// answered and the visit has at least one before photo, one after photo and a summary
 export type StopAllJobVisitTimersResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
@@ -788,5 +791,56 @@ export type DeleteJobVisitAfterPhotosResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
       "Job visit after photos deleted successfully"
+    >
+  | ApiErrorResponse;
+
+// API 36: POST /api/v1/job-visits/:id/summary (201 Job visit summary added successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. Returns data.jobVisit (the shape of the visit above)
+export interface CreateJobVisitSummaryRequestBody {
+  // 1 to 5000 characters, trimmed
+  summary: string;
+}
+
+export type CreateJobVisitSummaryResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit summary added successfully"
+    >
+  | ApiErrorResponse;
+
+// API 37: GET /api/v1/job-visits/:id/summary (200 Job visit summary retrieved successfully)
+// Only the leader of the visit's gang
+export interface GetJobVisitSummaryResponseData {
+  // null when the visit has no summary
+  summary: string | null;
+}
+
+export type GetJobVisitSummaryResponse =
+  | SuccessApiResponse<
+      GetJobVisitSummaryResponseData,
+      "Job visit summary retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// API 38: PATCH /api/v1/job-visits/:id/summary (200 Job visit summary changed successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped, that has a summary. Replaces it
+export type UpdateJobVisitSummaryRequestBody = CreateJobVisitSummaryRequestBody;
+
+export type UpdateJobVisitSummaryResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit summary changed successfully"
+    >
+  | ApiErrorResponse;
+
+// API 39: DELETE /api/v1/job-visits/:id/summary (200 Job visit summary deleted successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped, that has a summary. No body. summary becomes null
+export type DeleteJobVisitSummaryResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit summary deleted successfully"
     >
   | ApiErrorResponse;

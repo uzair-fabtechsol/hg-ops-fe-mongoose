@@ -12,6 +12,11 @@ import type {
   DeleteJobVisitAfterPhotosResponse,
   GetJobVisitAfterPhotosResponse,
   CreateJobVisitBeforePhotosRequestBody,
+  CreateJobVisitSummaryRequestBody,
+  CreateJobVisitSummaryResponse,
+  DeleteJobVisitSummaryResponse,
+  UpdateJobVisitSummaryRequestBody,
+  UpdateJobVisitSummaryResponse,
   CreateJobVisitBeforePhotosResponse,
   CreateJobVisitBeforePhotoUploadUrlsRequestBody,
   CreateJobVisitBeforePhotoUploadUrlsResponse,
@@ -678,6 +683,42 @@ export const deleteJobVisitAfterPhotos = async ({
   const response = await axiosClient.delete<
     Success<DeleteJobVisitAfterPhotosResponse>
   >(`/job-visits/${jobVisitId}/after-photos`, { data: body });
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/summary. A visit has one summary, only the leader writes it.
+// FUNCTION
+export const createJobVisitSummary = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitSummaryRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitSummaryResponse>
+  >(`/job-visits/${jobVisitId}/summary`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/summary. Replaces the whole summary.
+// FUNCTION
+export const updateJobVisitSummary = async ({
+  jobVisitId,
+  ...body
+}: UpdateJobVisitSummaryRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.patch<
+    Success<UpdateJobVisitSummaryResponse>
+  >(`/job-visits/${jobVisitId}/summary`, body);
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/summary. No body, the summary goes back to null.
+// FUNCTION
+export const deleteJobVisitSummary = async (jobVisitId: string) => {
+  const response = await axiosClient.delete<
+    Success<DeleteJobVisitSummaryResponse>
+  >(`/job-visits/${jobVisitId}/summary`);
 
   return response.data;
 };

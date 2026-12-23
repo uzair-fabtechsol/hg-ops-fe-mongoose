@@ -11,7 +11,6 @@ import JobMaterialsTab from "@/components/shared/JobMaterialsTab";
 import JobAfterPhotosTab from "./JobAfterPhotosTab";
 import JobBeforePhotosTab from "./JobBeforePhotosTab";
 import JobLeaderNotesTab from "./JobLeaderNotesTab";
-import JobPhotosTab from "@/components/shared/JobPhotosTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "@/components/shared/JobSorTab";
 import Clock from "./Clock";
@@ -48,8 +47,9 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
         />
       </div>
 
-      {view === "summary" && <JobSummaryTab job={job} onOpenTab={setView} />}
-      {view === "photos" && <JobPhotosTab />}
+      {view === "summary" && (
+        <JobSummaryTab job={job} visitId={visitId} onOpenTab={setView} />
+      )}
       {view === "leaderNotes" && <JobLeaderNotesTab visitId={visitId} />}
       {view === "beforePhotos" && <JobBeforePhotosTab visitId={visitId} />}
       {view === "afterPhotos" && <JobAfterPhotosTab visitId={visitId} />}

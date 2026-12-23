@@ -14,6 +14,7 @@ import AppTable from "@/components/common/AppTable";
 import KeyValueList from "@/components/common/KeyValueList";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import SectionCard from "@/components/common/SectionCard";
+import VisitSummaryCard from "./VisitSummaryCard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { OperativeJob, OperativeSorLine } from "@/types/operative";
@@ -23,12 +24,13 @@ import { formatExactMoney } from "@/utils/format";
 // TYPES
 type JobSummaryTabProps = {
   job: OperativeJob;
-  // Opens another tab of the job, for example "photos"
+  visitId: string;
+  // Opens another tab of the job, for example "beforePhotos"
   onOpenTab: (tab: string) => void;
 };
 
 // CMP CMP CMP
-const JobSummaryTab = ({ job, onOpenTab }: JobSummaryTabProps) => {
+const JobSummaryTab = ({ job, visitId, onOpenTab }: JobSummaryTabProps) => {
   // VARS
   const { address, access, slot, priority, scaffold, description, sorLines } =
     job;
@@ -132,13 +134,22 @@ const JobSummaryTab = ({ job, onOpenTab }: JobSummaryTabProps) => {
         </p>
       </SectionCard>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <VisitSummaryCard visitId={visitId} />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <Button
           variant="outline"
           leftIcon={<Camera />}
-          onClick={() => onOpenTab("photos")}
+          onClick={() => onOpenTab("beforePhotos")}
         >
-          Photos
+          Before photos
+        </Button>
+        <Button
+          variant="outline"
+          leftIcon={<Camera />}
+          onClick={() => onOpenTab("afterPhotos")}
+        >
+          After photos
         </Button>
         <Button
           variant="outline"

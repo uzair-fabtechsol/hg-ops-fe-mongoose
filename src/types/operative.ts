@@ -138,6 +138,23 @@ export type AfterPhotosDialogProps = {
   maxPhotos: number;
 };
 
+export type VisitSummaryValues = {
+  summary: string;
+};
+
+export type VisitSummaryCardProps = {
+  visitId: string;
+};
+
+export type VisitSummaryDialogProps = {
+  open: boolean;
+  // The saved summary when it is changed, undefined when it is added
+  summary: string | null;
+  onClose: () => void;
+  onSubmit: (values: VisitSummaryValues) => void;
+  isPending: boolean;
+};
+
 export type MaterialRequestValues = {
   item: string;
   quantity: string;
