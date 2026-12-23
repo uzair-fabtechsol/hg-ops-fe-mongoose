@@ -26,7 +26,7 @@ const ImageLightbox = ({
       onClose={onClose}
       icon={Images}
       title={title}
-      size="xl"
+      size="screen"
     >
       {/* NOTE: the dialog unmounts its content when closed, so the carousel starts on the clicked image each time */}
       <AppCarousel
@@ -37,7 +37,7 @@ const ImageLightbox = ({
             key={image}
             src={image}
             alt={`${altPrefix} ${index + 1}`}
-            className="mx-auto max-h-[60dvh] w-auto max-w-full rounded-md object-contain"
+            className="mx-auto max-h-[65dvh] w-auto max-w-full rounded-md object-contain"
           />
         ))}
       />
