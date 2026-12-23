@@ -124,7 +124,8 @@ export interface JobVisitTimerEvent {
   // The user who recorded the event, usually the gang leader. byUserId is not
   // sent. null if the user no longer exists
   byUserDetails: JobVisitUser | null;
-  // Why it happened. Always given for a pause
+  // Why it happened. Always given for a pause. "Left early" on an end event
+  // of a member who left (API 27), null on the other events
   reason: string | null;
 }
 
@@ -621,3 +622,15 @@ export interface UpdateJobVisitLeaderNoteRequestBody {
   // for good, and [] removes them all. Leave it out to keep the images as they are
   images?: string[];
 }
+
+// API 27: POST /api/v1/job-visits/:id/timers/:userId/left-early (200 Job visit timer stopped successfully)
+// No request body. Only the leader of the visit's gang, on a planned visit.
+// Stops the timer of one member who left, running or paused: an end event with
+// reason "Left early" is added and endedAt is set. The bulk start, pause,
+// resume and stop leave a stopped timer as it is
+export type StopJobVisitTimerLeftEarlyResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit timer stopped successfully"
+    >
+  | ApiErrorResponse;

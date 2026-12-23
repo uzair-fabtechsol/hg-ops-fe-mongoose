@@ -25,6 +25,7 @@ import type {
   ResumeJobVisitTimerResponse,
   StartAllJobVisitTimersResponse,
   StopAllJobVisitTimersResponse,
+  StopJobVisitTimerLeftEarlyResponse,
   UpdateJobVisitCustomMethodStatementRequestBody,
   UpdateJobVisitCustomRiskAssessmentRequestBody,
   UpdateJobVisitLeaderNoteRequestBody,
@@ -128,6 +129,22 @@ export const resumeJobVisitTimer = async ({
   const response = await axiosClient.post<Success<ResumeJobVisitTimerResponse>>(
     `/job-visits/${jobVisitId}/timers/${userId}/resume`,
   );
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/timers/:userId/left-early. Stops one member's timer for good.
+// FUNCTION
+export const stopJobVisitTimerLeftEarly = async ({
+  jobVisitId,
+  userId,
+}: {
+  jobVisitId: string;
+  userId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<StopJobVisitTimerLeftEarlyResponse>
+  >(`/job-visits/${jobVisitId}/timers/${userId}/left-early`);
 
   return response.data;
 };
