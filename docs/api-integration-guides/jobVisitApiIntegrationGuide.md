@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -45,6 +45,10 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/before-photos`                                        | `201 Job visit before photos added successfully`, `data.jobVisit`                            |
 | `GET`    | `/api/v1/job-visits/:id/before-photos`                                        | `200 Job visit before photos retrieved successfully`, `data.beforePhotos`, `data.pagination` |
 | `DELETE` | `/api/v1/job-visits/:id/before-photos`                                        | `200 Job visit before photos deleted successfully`, `data.jobVisit`                          |
+| `POST`   | `/api/v1/job-visits/:id/after-photos/photo-upload-urls`                       | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`                         |
+| `POST`   | `/api/v1/job-visits/:id/after-photos`                                         | `201 Job visit after photos added successfully`, `data.jobVisit`                             |
+| `GET`    | `/api/v1/job-visits/:id/after-photos`                                         | `200 Job visit after photos retrieved successfully`, `data.afterPhotos`, `data.pagination`   |
+| `DELETE` | `/api/v1/job-visits/:id/after-photos`                                         | `200 Job visit after photos deleted successfully`, `data.jobVisit`                           |
 
 ## 3. Create
 
@@ -95,7 +99,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `createdAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `updatedAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-**Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `beforePhotos`, `riskAssessments[].photos` and `leaderNotes[].images` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
+**Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `beforePhotos`, `afterPhotos`, `riskAssessments[].photos` and `leaderNotes[].images` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
 
 ## 4. List
 
@@ -719,3 +723,118 @@ Success is `200 Job visit before photos deleted successfully` with `data.jobVisi
 | `400`  | `Before photos can only be deleted from a planned visit`                                           | The visit is completed or cancelled                                                                                                                           |
 | `400`  | `Before photos can only be deleted while the timer of the visit is started. Start the timer first` | No timer is started and not stopped                                                                                                                           |
 | `409`  | `The job visit was changed by another request. Please try again`                                   | Changed at the same moment: read it again                                                                                                                     |
+
+## 18. Add After Photos
+
+The photographs taken after the work. A photo is added in two calls: first get upload URLs (18.1), put the files in S3, then send the keys to the visit (18.2). Only the roofing operative who leads the visit's gang today can call both, the visit must be `planned`, and its timer must be started and not stopped (section 9). A visit can have at most **20** after photos. They are in `afterPhotos` of the visit (section 3), each a signed URL valid for 5 minutes.
+
+### 18.1 Get Upload URLs
+
+`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`
+
+Photos do not travel through this API. The file goes straight to a private S3 bucket: send each file to its `uploadUrl` with `PUT` (the body is the file, the `Content-Type` header must be the `contentType` you asked for, and no cookie is sent), then keep the `key` of every photo that uploaded.
+
+```json
+{ "photos": [{ "contentType": "image/jpeg" }, { "contentType": "image/png" }] }
+```
+
+| Field                  | Type                            | Notes                                 |
+| ---------------------- | ------------------------------- | ------------------------------------- |
+| `photos`               | `{ contentType }[]`             | Required, from 1 to 20 entries        |
+| `photos[].contentType` | `"image/jpeg"` \| `"image/png"` | Required. The file type of that photo |
+
+Success is `200 Photo upload URLs created successfully`:
+
+```json
+{
+  "photoUploadUrls": [
+    {
+      "key": "job-visits/<visitId>/after-photos/<uuid>.jpg",
+      "uploadUrl": "https://<bucket>.s3.<region>.amazonaws.com/...?X-Amz-Signature=...",
+      "expiresInSeconds": 300
+    }
+  ]
+}
+```
+
+- The server picks every `key`; you cannot choose a path. The entries come back in the order you asked for them.
+- An `uploadUrl` works for 5 minutes. This endpoint stores nothing and does not check the upload or the 20 photo limit: that is checked in 18.2.
+
+### 18.2 Add the Photos to the Visit
+
+`POST /api/v1/job-visits/:id/after-photos`
+
+```json
+{ "photos": ["job-visits/<visitId>/after-photos/<uuid>.jpg"] }
+```
+
+| Field    | Type       | Notes                                                                                                              |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `photos` | `string[]` | Required, from 1 to 20 keys given by 18.1 **for this visit**, never URLs, each once. Added after the existing ones |
+
+Success is `201 Job visit after photos added successfully` with `data.jobVisit` in the shape of section 3. The new photos are the last entries of `afterPhotos`. The server refuses any key that was not given by 18.1 for the same visit, so a key of another visit, a made-up path or a URL is a `400`. Nothing is added if any key is refused.
+
+| Status | Message                                                                                                                          | When                                                                                                                                                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                                                          | An invalid id, `Photos are required`, `Send at least one photo`, `A photo cannot be empty`, `A maximum of 20 photos can be requested at once` (18.1) or `can be sent at once` (18.2), `Content type must be image/jpeg or image/png`, or an unknown field |
+| `403`  | `Only the leader of this gang can upload after photos for its visits`                                                            | 18.1, and the signed-in operative does not lead the visit's gang                                                                                                                                                                                          |
+| `403`  | `Only the leader of this gang can add after photos to its visits`                                                                | 18.2, and the signed-in operative does not lead the visit's gang                                                                                                                                                                                          |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                               | No visit has this id                                                                                                                                                                                                                                      |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                     | The visit's gang no longer exists                                                                                                                                                                                                                         |
+| `400`  | `After photos can only be uploaded for a planned visit`                                                                          | 18.1, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `After photos can only be added to a planned visit`                                                                              | 18.2, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `After photos can only be uploaded while the timer of the visit is started. Start the timer first`                               | 18.1, and no timer is started and not stopped                                                                                                                                                                                                             |
+| `400`  | `After photos can only be added while the timer of the visit is started. Start the timer first`                                  | 18.2, and no timer is started and not stopped                                                                                                                                                                                                             |
+| `400`  | `The photos must be the ones uploaded for this visit's after photos. Request upload URLs, upload the photos and send their keys` | 18.2, a key is not one given by 18.1 for this visit, or a key is repeated in the request                                                                                                                                                                  |
+| `400`  | `A photo is already on this visit. Upload a new photo`                                                                           | 18.2, a key is already in `afterPhotos`                                                                                                                                                                                                                   |
+| `400`  | `A visit can have a maximum of 20 after photos. It has <n>`                                                                      | 18.2, and the visit would have more than 20                                                                                                                                                                                                               |
+| `409`  | `The job visit was changed by another request. Please try again`                                                                 | Changed at the same moment: read it again                                                                                                                                                                                                                 |
+
+### 18.3 List the After Photos
+
+`GET /api/v1/job-visits/:id/after-photos`
+
+Any roofing operative can call it, not only the leader of the gang. Roofing planners get `403`. It works on a visit of any status, with or without a started timer.
+
+| Parameter | Values    | Default |
+| --------- | --------- | ------- |
+| `page`    | 1 or more | `1`     |
+| `limit`   | 1 to 100  | `10`    |
+
+Success is `200 Job visit after photos retrieved successfully` with `data.afterPhotos` and `data.pagination` (`{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`). `afterPhotos` is a list of signed URLs valid for 5 minutes, in the order they were added (oldest first). Use each straight in `<img src>`, do not store it, and read again when it expires. A visit without after photos returns an empty `afterPhotos`. An unknown parameter returns `400 Validation failed`.
+
+| Status | Message                                                                            | When                                                            |
+| ------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                            | An invalid id, a bad `page` or `limit`, or an unknown parameter |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                            |
+
+### 18.4 Delete After Photos
+
+`DELETE /api/v1/job-visits/:id/after-photos`
+
+Only the roofing operative who leads the visit's gang today can call it, the visit must be `planned`, and its timer must be started and not stopped, the same as 18.2.
+
+```json
+{
+  "photos": [
+    "https://<bucket>.s3.<region>.amazonaws.com/job-visits/<visitId>/after-photos/<uuid>.jpg?X-Amz-Signature=..."
+  ]
+}
+```
+
+| Field    | Type       | Notes                                                                                                                               |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `photos` | `string[]` | Required, from 1 to 20 entries. Each is the URL exactly as the visit or the list (18.3) returned it. The `key` from 18.1 also works |
+
+Success is `200 Job visit after photos deleted successfully` with `data.jobVisit` in the shape of section 3. The photos are removed from `afterPhotos` and their files are deleted from S3. Nothing is removed if one of them is not on this visit. A photo sent twice counts once. The request carries a JSON body, so send `Content-Type: application/json` with `DELETE`.
+
+| Status | Message                                                                                           | When                                                                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                           | An invalid id, `Photos are required`, `Send at least one photo`, `A photo cannot be empty`, `A maximum of 20 photos can be sent at once`, or an unknown field |
+| `403`  | `Only the leader of this gang can delete after photos from its visits`                            | The signed-in operative does not lead the visit's gang                                                                                                        |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                | No visit has this id                                                                                                                                          |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                      | The visit's gang no longer exists                                                                                                                             |
+| `404`  | `A selected after photo was not found on this visit. Refresh the visit and select it again`       | A photo is not one of the visit's after photos                                                                                                                |
+| `400`  | `After photos can only be deleted from a planned visit`                                           | The visit is completed or cancelled                                                                                                                           |
+| `400`  | `After photos can only be deleted while the timer of the visit is started. Start the timer first` | No timer is started and not stopped                                                                                                                           |
+| `409`  | `The job visit was changed by another request. Please try again`                                  | Changed at the same moment: read it again                                                                                                                     |

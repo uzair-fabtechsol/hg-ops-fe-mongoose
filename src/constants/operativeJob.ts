@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseType";
 import type {
+  AfterPhotosValues,
   BeforePhotosValues,
   LeaderNoteValues,
   VisitTimerStatus,
@@ -49,6 +50,7 @@ export const JOB_WORKSPACE_TABS = [
   { value: "rams", label: "RAMS" },
   { value: "leaderNotes", label: "Leader notes" },
   { value: "beforePhotos", label: "Before photos" },
+  { value: "afterPhotos", label: "After photos" },
   { value: "summary", label: "Summary" },
   { value: "photos", label: "Photos" },
   { value: "materials", label: "Materials" },
@@ -213,3 +215,22 @@ export const BEFORE_PHOTOS_SCHEMA = z.object({
 });
 
 export const BEFORE_PHOTOS_DEFAULTS: BeforePhotosValues = { photos: [] };
+
+// NOTE: the API accepts up to 20 after photos per visit, and only these two file types
+export const AFTER_PHOTOS_MAX = 20;
+
+export const AFTER_PHOTO_TYPES = ["image/jpeg", "image/png"];
+
+export const AFTER_PHOTOS_SCHEMA = z.object({
+  // The new files, uploaded when the photos are saved
+  photos: z
+    .array(z.instanceof(File))
+    .min(1, "Add at least one photo")
+    .max(AFTER_PHOTOS_MAX, `At most ${AFTER_PHOTOS_MAX} photos can be added`)
+    .refine(
+      (files) => files.every((file) => AFTER_PHOTO_TYPES.includes(file.type)),
+      "Only JPEG or PNG photos can be uploaded",
+    ),
+});
+
+export const AFTER_PHOTOS_DEFAULTS: AfterPhotosValues = { photos: [] };

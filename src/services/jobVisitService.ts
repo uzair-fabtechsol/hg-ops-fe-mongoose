@@ -4,6 +4,13 @@ import axios from "axios";
 import { axiosClient } from "@/lib/axios";
 import type {
   AnswerJobVisitRiskAssessmentRequestBody,
+  CreateJobVisitAfterPhotosRequestBody,
+  CreateJobVisitAfterPhotosResponse,
+  CreateJobVisitAfterPhotoUploadUrlsRequestBody,
+  CreateJobVisitAfterPhotoUploadUrlsResponse,
+  DeleteJobVisitAfterPhotosRequestBody,
+  DeleteJobVisitAfterPhotosResponse,
+  GetJobVisitAfterPhotosResponse,
   CreateJobVisitBeforePhotosRequestBody,
   CreateJobVisitBeforePhotosResponse,
   CreateJobVisitBeforePhotoUploadUrlsRequestBody,
@@ -47,6 +54,7 @@ import type {
 type Success<Response> = Extract<Response, { status: "success" }>;
 
 type GetJobVisitBeforePhotosQuery = { page?: number; limit?: number };
+type GetJobVisitAfterPhotosQuery = { page?: number; limit?: number };
 
 // CONSTANTS
 // A photo goes straight to S3 and can be large, so it gets more time than a normal request
@@ -591,6 +599,85 @@ export const deleteJobVisitBeforePhotos = async ({
   const response = await axiosClient.delete<
     Success<DeleteJobVisitBeforePhotosResponse>
   >(`/job-visits/${jobVisitId}/before-photos`, { data: body });
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/after-photos/photo-upload-urls. One upload URL and key per photo, in the order asked.
+// FUNCTION
+export const createJobVisitAfterPhotoUploadUrls = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitAfterPhotoUploadUrlsRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitAfterPhotoUploadUrlsResponse>
+  >(`/job-visits/${jobVisitId}/after-photos/photo-upload-urls`, body);
+
+  return response.data;
+};
+
+// Gets the upload URLs, uploads every photo, and returns their keys in the order of the files. The keys are what the add API takes.
+// FUNCTION
+export const uploadJobVisitAfterPhotos = async ({
+  jobVisitId,
+  photos,
+}: {
+  jobVisitId: string;
+  photos: File[];
+}) => {
+  const response = await createJobVisitAfterPhotoUploadUrls({
+    jobVisitId,
+    // NOTE: the form already refused any type other than JPEG and PNG
+    photos: photos.map((photo) => ({
+      contentType: photo.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { photoUploadUrls } = response.data;
+
+  await Promise.all(
+    photoUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, photos[index]),
+    ),
+  );
+
+  return photoUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/after-photos. The photos are keys from the upload step, never URLs.
+// FUNCTION
+export const createJobVisitAfterPhotos = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitAfterPhotosRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitAfterPhotosResponse>
+  >(`/job-visits/${jobVisitId}/after-photos`, body);
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/after-photos. The photos are presigned URLs that expire after 5 minutes.
+// FUNCTION
+export const getJobVisitAfterPhotos = async ({
+  jobVisitId,
+  ...params
+}: { jobVisitId: string } & GetJobVisitAfterPhotosQuery) => {
+  const response = await axiosClient.get<
+    Success<GetJobVisitAfterPhotosResponse>
+  >(`/job-visits/${jobVisitId}/after-photos`, { params });
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/after-photos. The photos are the URLs exactly as the list returned them. The body goes in `data`, because Axios sends no body with DELETE otherwise. The files are deleted from S3 for good.
+// FUNCTION
+export const deleteJobVisitAfterPhotos = async ({
+  jobVisitId,
+  ...body
+}: DeleteJobVisitAfterPhotosRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.delete<
+    Success<DeleteJobVisitAfterPhotosResponse>
+  >(`/job-visits/${jobVisitId}/after-photos`, { data: body });
 
   return response.data;
 };

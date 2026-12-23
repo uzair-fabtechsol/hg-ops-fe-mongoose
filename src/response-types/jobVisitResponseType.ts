@@ -208,6 +208,10 @@ export interface JobVisitResponseData {
   // minutes (use it in <img src>, do not store it, read the visit again when it
   // expires). Empty until the gang leader adds one
   beforePhotos: string[];
+  // Photographs taken after the work, each a complete presigned URL valid for 5
+  // minutes (use it in <img src>, do not store it, read the visit again when it
+  // expires). Empty until the gang leader adds one
+  afterPhotos: string[];
   visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists
@@ -710,5 +714,79 @@ export type DeleteJobVisitBeforePhotosResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
       "Job visit before photos deleted successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// APIS 32 TO 35: after photos of one visit
+// ============================================================================
+
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. A visit can have at most 20 after photos
+
+// API 32: POST /api/v1/job-visits/:id/after-photos/photo-upload-urls (200 Photo upload URLs created successfully)
+export interface CreateJobVisitAfterPhotoUploadUrlsRequestBody {
+  // From 1 to 20, one entry per photo
+  photos: { contentType: "image/jpeg" | "image/png" }[];
+}
+
+// Send each file to its uploadUrl with PUT (the Content-Type header must be the
+// contentType you asked for, and no cookie is sent), then keep the key of every
+// photo that uploaded. The entries are in the order of the request
+export interface CreateJobVisitAfterPhotoUploadUrlsResponseData {
+  photoUploadUrls: JobVisitRiskAssessmentPhotoUploadUrl[];
+}
+
+export type CreateJobVisitAfterPhotoUploadUrlsResponse =
+  | SuccessApiResponse<
+      CreateJobVisitAfterPhotoUploadUrlsResponseData,
+      "Photo upload URLs created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 33: POST /api/v1/job-visits/:id/after-photos (201 Job visit after photos added successfully)
+export interface CreateJobVisitAfterPhotosRequestBody {
+  // From 1 to 20 keys returned by API 32 for this visit (not URLs), each once.
+  // Added after the photos the visit already has
+  photos: string[];
+}
+
+export type CreateJobVisitAfterPhotosResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit after photos added successfully"
+    >
+  | ApiErrorResponse;
+
+// API 34: GET /api/v1/job-visits/:id/after-photos (200 Job visit after photos retrieved successfully)
+// Any roofing operative. Query: page (default 1), limit (1 to 100, default 10)
+export interface GetJobVisitAfterPhotosResponseData {
+  // Presigned URLs valid for 5 minutes, oldest first (use in <img src>, do not
+  // store, read again when they expire)
+  afterPhotos: string[];
+  pagination: Pagination;
+}
+
+export type GetJobVisitAfterPhotosResponse =
+  | SuccessApiResponse<
+      GetJobVisitAfterPhotosResponseData,
+      "Job visit after photos retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// API 35: DELETE /api/v1/job-visits/:id/after-photos (200 Job visit after photos deleted successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. Returns data.jobVisit (the shape of the visit above)
+export interface DeleteJobVisitAfterPhotosRequestBody {
+  // From 1 to 20. Each is the URL exactly as the visit or API 34 returned it
+  // (the key from API 32 also works). Nothing is deleted if one is not on the
+  // visit. The files are deleted from S3 for good
+  photos: string[];
+}
+
+export type DeleteJobVisitAfterPhotosResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit after photos deleted successfully"
     >
   | ApiErrorResponse;

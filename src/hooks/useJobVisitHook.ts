@@ -16,6 +16,10 @@ import {
   answerJobVisitRiskAssessment,
   createJobVisit,
   createJobVisitBeforePhotos,
+  createJobVisitAfterPhotos,
+  deleteJobVisitAfterPhotos,
+  getJobVisitAfterPhotos,
+  uploadJobVisitAfterPhotos,
   createJobVisitCustomMethodStatement,
   createJobVisitCustomRiskAssessment,
   createJobVisitLeaderNote,
@@ -79,6 +83,10 @@ export const JOB_VISIT_KEYS = {
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
   beforePhotos: ["jobVisits", "beforePhotos"],
+  afterPhotos: ["jobVisits", "afterPhotos"],
+  uploadAfterPhotos: ["jobVisits", "uploadAfterPhotos"],
+  createAfterPhotos: ["jobVisits", "createAfterPhotos"],
+  deleteAfterPhotos: ["jobVisits", "deleteAfterPhotos"],
   uploadBeforePhotos: ["jobVisits", "uploadBeforePhotos"],
   createBeforePhotos: ["jobVisits", "createBeforePhotos"],
   deleteBeforePhotos: ["jobVisits", "deleteBeforePhotos"],
@@ -561,6 +569,72 @@ export const useDeleteJobVisitBeforePhotos = () => {
       // NOTE: returned, so the mutation stays pending until the list no longer shows the deleted photos
       return queryClient.invalidateQueries({
         queryKey: [...JOB_VISIT_KEYS.beforePhotos, jobVisitId],
+      });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useGetJobVisitAfterPhotos = (
+  jobVisitId: string,
+  query: { page?: number; limit?: number } = {},
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.afterPhotos, jobVisitId, query],
+    queryFn: () => getJobVisitAfterPhotos({ jobVisitId, ...query }),
+    enabled: Boolean(jobVisitId),
+  });
+
+// NOTE: no success toast, because this is only the first step of adding photos. The result is the list of photo keys for the add call.
+// FUNCTION
+export const useUploadJobVisitAfterPhotos = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadAfterPhotos,
+    mutationFn: uploadJobVisitAfterPhotos,
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// FUNCTION
+export const useCreateJobVisitAfterPhotos = () => {
+  const queryClient = useQueryClient();
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createAfterPhotos,
+    mutationFn: createJobVisitAfterPhotos,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+      // NOTE: returned, so the mutation stays pending until the list shows the new photos
+      return queryClient.invalidateQueries({
+        queryKey: [...JOB_VISIT_KEYS.afterPhotos, jobVisitId],
+      });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useDeleteJobVisitAfterPhotos = () => {
+  const queryClient = useQueryClient();
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.deleteAfterPhotos,
+    mutationFn: deleteJobVisitAfterPhotos,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+      // NOTE: returned, so the mutation stays pending until the list no longer shows the deleted photos
+      return queryClient.invalidateQueries({
+        queryKey: [...JOB_VISIT_KEYS.afterPhotos, jobVisitId],
       });
     },
     onError: (error) => {

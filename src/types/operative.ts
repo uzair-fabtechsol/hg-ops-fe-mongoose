@@ -120,6 +120,24 @@ export type BeforePhotosDialogProps = {
   maxPhotos: number;
 };
 
+export type AfterPhotosValues = {
+  // The new files chosen on the device. They are uploaded when the photos are saved
+  photos: File[];
+};
+
+export type JobAfterPhotosTabProps = {
+  visitId: string;
+};
+
+export type AfterPhotosDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (values: AfterPhotosValues) => void;
+  isPending: boolean;
+  // How many more photos the visit can take
+  maxPhotos: number;
+};
+
 export type MaterialRequestValues = {
   item: string;
   quantity: string;
