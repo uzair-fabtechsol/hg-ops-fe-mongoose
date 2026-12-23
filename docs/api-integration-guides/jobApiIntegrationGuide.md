@@ -196,30 +196,30 @@ Offer only active gangs of the job's company and type: `GET /api/v1/gangs?compan
 
 `PATCH /api/v1/jobs/:id/assignments` with `{ "gangId": "<id>" }` moves an `allocated` job to another gang. The status stays `allocated`. The new gang must follow the same rules as in section 8, and must not be the gang the job already has. The change is saved with a history entry (`assignedGang`, from the old gang to the new one). The response is `data.job`, with the same shape as the job in the other endpoints.
 
-| Status | Message                                                                                                         | When                                                          |
-| ------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `400`  | `This job is not assigned to a gang. Assign a gang to it first`                                                 | The job has no gang                                           |
-| `400`  | `Only allocated jobs can be moved to another gang`                                                              | The job's status is not `allocated`                           |
-| `400`  | `This job cannot be moved to another gang because it has <n> planned visit(s). Delete the planned visits first` | The job has planned visits; `data.plannedVisits` is the count |
-| `400`  | `The job is already assigned to gang <gangCode>. Select another gang`                                           | The selected gang is the current gang                         |
-| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                    | No gang has this id                                           |
-| `400`  | `Gang <gangCode> is inactive and cannot be assigned to a job`                                                   | The gang is inactive                                          |
-| `400`  | `A <gang type> gang cannot be assigned to a <job type> job`                                                     | The types differ                                              |
-| `400`  | `The selected gang does not belong to the job's company`                                                        | The companies differ                                          |
-| `404`  | `The selected job was not found. Refresh the job list and select it again`                                      | No job has this id                                            |
-| `409`  | `The job was changed by another request. Please try again`                                                      | Changed at the same moment: read it again                     |
+| Status | Message                                                                      | When                                                                                |
+| ------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `400`  | `This job is not assigned to a gang. Assign a gang to it first`              | The job has no gang                                                                 |
+| `400`  | `Only allocated jobs can be moved to another gang`                           | The job's status is not `allocated`                                                 |
+| `400`  | `This job cannot be moved to another gang because it has <n> visit(s)`       | The job has a visit, planned, completed or cancelled; `data.jobVisits` is the count |
+| `400`  | `The job is already assigned to gang <gangCode>. Select another gang`        | The selected gang is the current gang                                               |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again` | No gang has this id                                                                 |
+| `400`  | `Gang <gangCode> is inactive and cannot be assigned to a job`                | The gang is inactive                                                                |
+| `400`  | `A <gang type> gang cannot be assigned to a <job type> job`                  | The types differ                                                                    |
+| `400`  | `The selected gang does not belong to the job's company`                     | The companies differ                                                                |
+| `404`  | `The selected job was not found. Refresh the job list and select it again`   | No job has this id                                                                  |
+| `409`  | `The job was changed by another request. Please try again`                   | Changed at the same moment: read it again                                           |
 
 ## 8b. Unassign a Gang
 
 `DELETE /api/v1/jobs/:id/assignments` (no body) takes an `allocated` job off its gang. The job becomes `new` again, `jobAssignmentDetails` is `null`, and a history entry records `assignedGang` and `status`. The response is `data.job`.
 
-| Status | Message                                                                                                      | When                                                          |
-| ------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `400`  | `This job is not assigned to a gang`                                                                         | The job has no gang                                           |
-| `400`  | `Only allocated jobs can be taken off their gang`                                                            | The job's status is not `allocated`                           |
-| `400`  | `This job cannot be taken off its gang because it has <n> planned visit(s). Delete the planned visits first` | The job has planned visits; `data.plannedVisits` is the count |
-| `404`  | `The selected job was not found. Refresh the job list and select it again`                                   | No job has this id                                            |
-| `409`  | `The job was changed by another request. Please try again`                                                   | Changed at the same moment: read it again                     |
+| Status | Message                                                                    | When                                                                                |
+| ------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `400`  | `This job is not assigned to a gang`                                       | The job has no gang                                                                 |
+| `400`  | `Only allocated jobs can be taken off their gang`                          | The job's status is not `allocated`                                                 |
+| `400`  | `This job cannot be taken off its gang because it has <n> visit(s)`        | The job has a visit, planned, completed or cancelled; `data.jobVisits` is the count |
+| `404`  | `The selected job was not found. Refresh the job list and select it again` | No job has this id                                                                  |
+| `409`  | `The job was changed by another request. Please try again`                 | Changed at the same moment: read it again                                           |
 
 ## 9. Delete
 

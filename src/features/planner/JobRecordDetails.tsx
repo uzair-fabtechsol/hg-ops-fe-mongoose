@@ -22,6 +22,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import Timeline from "@/components/common/Timeline";
 import { JOB_STATUS_TONES } from "@/constants/jobColumns";
 import { useGetJobDetails, useUnassignJobGang } from "@/hooks/useJobHook";
+import { useGetJobVisits } from "@/hooks/useJobVisitHook";
 import type { JobRecordDetailsProps } from "@/types/planner";
 import { camelToTitleCase } from "@/utils/format";
 import { getClientItems, getCompanyItems } from "@/utils/jobRecords";
@@ -43,6 +44,12 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   // VARS
   const { data, isPending } = useGetJobDetails(jobId);
   const job = data?.data.job;
+  // NOTE: the API refuses to move or unassign a job that has any visit, so one visit is enough to know
+  const { data: visitsData, isPending: isVisitsPending } = useGetJobVisits({
+    jobId,
+    limit: 1,
+  });
+  const hasVisits = (visitsData?.data.pagination.totalDocuments ?? 0) > 0;
   const [isEditing, setIsEditing] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [isUnassignOpen, setIsUnassignOpen] = useState(false);
@@ -78,6 +85,10 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   } = job;
   // NOTE: the API moves or unassigns only an allocated job that has a gang
   const canChangeGang = status === "allocated" && Boolean(jobAssignmentDetails);
+  const isGangChangeBlocked = isVisitsPending || hasVisits;
+  const gangChangeBlockedReason = hasVisits
+    ? "A job with visits cannot change its gang"
+    : undefined;
   const gangCode = jobAssignmentDetails?.gangDetails?.gangCode;
   // NOTE: a private job has no contract, so the sections are numbered from the list
   const sections = [
@@ -166,12 +177,16 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
                 <AppButton
                   variant="outline"
                   leftIcon={<AppIcon icon={UserMinus} inheritColor />}
+                  disabled={isGangChangeBlocked}
+                  title={gangChangeBlockedReason}
                   onClick={() => setIsUnassignOpen(true)}
                 >
                   Unassign
                 </AppButton>
                 <AppButton
                   leftIcon={<AppIcon icon={Repeat} inheritColor />}
+                  disabled={isGangChangeBlocked}
+                  title={gangChangeBlockedReason}
                   onClick={() => setIsAssignDialogOpen(true)}
                 >
                   Change gang

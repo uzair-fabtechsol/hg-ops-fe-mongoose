@@ -24,7 +24,7 @@ export type ApiErrorResponse = {
     | ValidationErrorData
     | JobInUseErrorData
     | DeleteJobBlockedErrorData
-    | PlannedVisitsErrorData
+    | GangChangeBlockedErrorData
     | null;
 };
 
@@ -378,9 +378,9 @@ export type UpdateJobResponse =
 // ============================================================================
 
 // data of the 400 when a job cannot be moved to another gang or taken off its
-// gang because it has planned visits
-export interface PlannedVisitsErrorData {
-  plannedVisits: number;
+// gang because it has visits, planned, completed or cancelled
+export interface GangChangeBlockedErrorData {
+  jobVisits: number;
 }
 
 // data of the 400 "This job cannot be deleted because it is used ..."
