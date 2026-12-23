@@ -43,9 +43,9 @@ export const QUANTITY_SCHEMA = z.object({
 export const JOB_WORKSPACE_TABS = [
   { value: "clock", label: "Clock" },
   { value: "rams", label: "RAMS" },
+  { value: "leaderNotes", label: "Leader notes" },
   { value: "summary", label: "Summary" },
   { value: "photos", label: "Photos" },
-  { value: "leaderNotes", label: "Leader notes" },
   { value: "materials", label: "Materials" },
   { value: "sor", label: "SOR" },
 ];
