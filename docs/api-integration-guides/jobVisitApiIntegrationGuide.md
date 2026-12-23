@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST` and `GET /api/v1/job-visits/:id/before-photos`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -44,6 +44,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/before-photos/photo-upload-urls`                      | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`                         |
 | `POST`   | `/api/v1/job-visits/:id/before-photos`                                        | `201 Job visit before photos added successfully`, `data.jobVisit`                            |
 | `GET`    | `/api/v1/job-visits/:id/before-photos`                                        | `200 Job visit before photos retrieved successfully`, `data.beforePhotos`, `data.pagination` |
+| `DELETE` | `/api/v1/job-visits/:id/before-photos`                                        | `200 Job visit before photos deleted successfully`, `data.jobVisit`                          |
 
 ## 3. Create
 
@@ -687,3 +688,34 @@ Success is `200 Job visit before photos retrieved successfully` with `data.befor
 | ------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `400`  | `Validation failed`, with `data.errors`                                            | An invalid id, a bad `page` or `limit`, or an unknown parameter |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                            |
+
+### 17.4 Delete Before Photos
+
+`DELETE /api/v1/job-visits/:id/before-photos`
+
+Only the roofing operative who leads the visit's gang today can call it, the visit must be `planned`, and its timer must be started and not stopped, the same as 17.2.
+
+```json
+{
+  "photos": [
+    "https://<bucket>.s3.<region>.amazonaws.com/job-visits/<visitId>/before-photos/<uuid>.jpg?X-Amz-Signature=..."
+  ]
+}
+```
+
+| Field    | Type       | Notes                                                                                                                               |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `photos` | `string[]` | Required, from 1 to 20 entries. Each is the URL exactly as the visit or the list (17.3) returned it. The `key` from 17.1 also works |
+
+Success is `200 Job visit before photos deleted successfully` with `data.jobVisit` in the shape of section 3. The photos are removed from `beforePhotos` and their files are deleted from S3. Nothing is removed if one of them is not on this visit. A photo sent twice counts once. The request carries a JSON body, so send `Content-Type: application/json` with `DELETE`.
+
+| Status | Message                                                                                            | When                                                                                                                                                          |
+| ------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                            | An invalid id, `Photos are required`, `Send at least one photo`, `A photo cannot be empty`, `A maximum of 20 photos can be sent at once`, or an unknown field |
+| `403`  | `Only the leader of this gang can delete before photos from its visits`                            | The signed-in operative does not lead the visit's gang                                                                                                        |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                 | No visit has this id                                                                                                                                          |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                       | The visit's gang no longer exists                                                                                                                             |
+| `404`  | `A selected before photo was not found on this visit. Refresh the visit and select it again`       | A photo is not one of the visit's before photos                                                                                                               |
+| `400`  | `Before photos can only be deleted from a planned visit`                                           | The visit is completed or cancelled                                                                                                                           |
+| `400`  | `Before photos can only be deleted while the timer of the visit is started. Start the timer first` | No timer is started and not stopped                                                                                                                           |
+| `409`  | `The job visit was changed by another request. Please try again`                                   | Changed at the same moment: read it again                                                                                                                     |

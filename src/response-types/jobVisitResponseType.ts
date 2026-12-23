@@ -695,3 +695,20 @@ export type GetJobVisitBeforePhotosResponse =
       "Job visit before photos retrieved successfully"
     >
   | ApiErrorResponse;
+
+// API 31: DELETE /api/v1/job-visits/:id/before-photos (200 Job visit before photos deleted successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. Returns data.jobVisit (the shape of the visit above)
+export interface DeleteJobVisitBeforePhotosRequestBody {
+  // From 1 to 20. Each is the URL exactly as the visit or API 30 returned it
+  // (the key from API 28 also works). Nothing is deleted if one is not on the
+  // visit. The files are deleted from S3 for good
+  photos: string[];
+}
+
+export type DeleteJobVisitBeforePhotosResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit before photos deleted successfully"
+    >
+  | ApiErrorResponse;
