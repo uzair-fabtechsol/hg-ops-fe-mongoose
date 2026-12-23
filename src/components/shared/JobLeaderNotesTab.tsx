@@ -11,28 +11,31 @@ import PageFlexCol from "@/components/common/PageFlexCol";
 import SectionCard from "@/components/common/SectionCard";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { JOB_NOTE_SCHEMA, NOTE_SCOPE_OPTIONS } from "@/constants/operativeJob";
-import type { JobNote, JobNoteValues } from "@/types/operative";
+import {
+  JOB_LEADER_NOTE_SCHEMA,
+  LEADER_NOTE_SCOPE_OPTIONS,
+} from "@/constants/operativeJob";
+import type { JobLeaderNote, JobLeaderNoteValues } from "@/types/operative";
 import { getCurrentTime } from "@/utils/date";
 
 // TYPES
-type JobNotesTabProps = {
-  // Tells the page how many notes are added, for example to check them before the job ends
+type JobLeaderNotesTabProps = {
+  // Tells the page how many leader notes are added, for example to check them before the job ends
   onCountChange?: (count: number) => void;
 };
 
 // CMP CMP CMP
-const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
+const JobLeaderNotesTab = ({ onCountChange }: JobLeaderNotesTabProps) => {
   // VARS
-  const [notes, setNotes] = useState<JobNote[]>([]);
+  const [notes, setNotes] = useState<JobLeaderNote[]>([]);
 
   const {
     control,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<JobNoteValues>({
-    resolver: zodResolver(JOB_NOTE_SCHEMA),
+  } = useForm<JobLeaderNoteValues>({
+    resolver: zodResolver(JOB_LEADER_NOTE_SCHEMA),
     defaultValues: { scope: "visit", text: "" },
   });
 
@@ -43,26 +46,26 @@ const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
   }, [noteCount, onCountChange]);
 
   // FUNCTIONS
-  // TODO: save the note to the visit through the API once the backend is available
-  const onSubmit = ({ scope, text }: JobNoteValues) => {
+  // TODO: save the leader note to the visit through the API once the backend is available
+  const onSubmit = ({ scope, text }: JobLeaderNoteValues) => {
     setNotes((current) => [
       { id: crypto.randomUUID(), scope, time: getCurrentTime(), text },
       ...current,
     ]);
-    // The next note keeps the same scope
+    // The next leader note keeps the same scope
     reset({ scope, text: "" });
-    toast.add({ type: "success", title: "Note saved to the visit" });
+    toast.add({ type: "success", title: "Leader note saved to the visit" });
   };
 
   const handleAttachPhoto = () => {
-    toast.add({ type: "success", title: "Photo attached to the note" });
+    toast.add({ type: "success", title: "Photo attached to the leader note" });
   };
 
   // JSX JSX JSX
   return (
     <PageFlexCol>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <SectionCard title="Add a note" icon={Pencil}>
+        <SectionCard title="Add a leader note" icon={Pencil}>
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
@@ -71,15 +74,15 @@ const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
             <FormChipsField
               control={control}
               name="scope"
-              label="Note applies to"
+              label="Leader note applies to"
               isLabelHidden
-              options={NOTE_SCOPE_OPTIONS}
+              options={LEADER_NOTE_SCOPE_OPTIONS}
             />
 
             <FormTextareaField
               control={control}
               name="text"
-              label="Note"
+              label="Leader note"
               isLabelHidden
               className="min-h-48"
               placeholder="Type what the office or the next gang needs to know..."
@@ -88,7 +91,7 @@ const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
 
             <div className="flex flex-wrap gap-3">
               <Button type="submit" leftIcon={<Check />}>
-                Save note
+                Save leader note
               </Button>
               <Button
                 type="button"
@@ -101,14 +104,15 @@ const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
             </div>
 
             <p className="text-muted-foreground">
-              <b>This visit</b> notes belong to today&apos;s visit.{" "}
-              <b>Whole job</b> notes are carried forward to every later visit.
+              <b>This visit</b> leader notes belong to today&apos;s visit.{" "}
+              <b>Whole job</b> leader notes are carried forward to every later
+              visit.
             </p>
           </form>
         </SectionCard>
 
         <SectionCard
-          title="Notes so far"
+          title="Leader notes so far"
           icon={List}
           action={
             <span className="text-muted-foreground">
@@ -121,9 +125,9 @@ const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
               entries={notes.map(({ id, scope: noteScope, time, text }) => ({
                 id,
                 text,
-                meta: `${noteScope === "job" ? "Job" : "Visit"} note · ${time}`,
+                meta: `${noteScope === "job" ? "Job" : "Visit"} leader note · ${time}`,
               }))}
-              emptyText="No notes yet."
+              emptyText="No leader notes yet."
             />
             <p className="text-muted-foreground">
               Notes are append-only: they cannot be edited, only added to.
@@ -135,4 +139,4 @@ const JobNotesTab = ({ onCountChange }: JobNotesTabProps) => {
   );
 };
 
-export default JobNotesTab;
+export default JobLeaderNotesTab;

@@ -1,10 +1,13 @@
 import { z } from "zod";
 
 import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseType";
-import type { NoteScope, VisitTimerStatus } from "@/types/operative";
+import type { LeaderNoteScope, VisitTimerStatus } from "@/types/operative";
 import type { StatusTone } from "@/types/ui";
 
-export const NOTE_SCOPE_OPTIONS: { value: NoteScope; label: string }[] = [
+export const LEADER_NOTE_SCOPE_OPTIONS: {
+  value: LeaderNoteScope;
+  label: string;
+}[] = [
   { value: "visit", label: "This visit" },
   { value: "job", label: "Whole job" },
 ];
@@ -30,7 +33,7 @@ export const MATERIAL_SUGGESTIONS = [
   "Breathable felt (roll)",
 ];
 
-export const JOB_NOTE_SCHEMA = z.object({
+export const JOB_LEADER_NOTE_SCHEMA = z.object({
   scope: z.enum(["visit", "job"]),
   text: z.string().trim().min(1, "Type a note first"),
 });
@@ -55,7 +58,7 @@ export const JOB_WORKSPACE_TABS = [
   { value: "rams", label: "RAMS" },
   { value: "summary", label: "Summary" },
   { value: "photos", label: "Photos" },
-  { value: "notes", label: "Notes" },
+  { value: "leaderNotes", label: "Leader notes" },
   { value: "materials", label: "Materials" },
   { value: "sor", label: "SOR" },
 ];

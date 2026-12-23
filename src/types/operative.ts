@@ -48,11 +48,11 @@ export type JobPhoto = {
   label: string;
 };
 
-export type NoteScope = "visit" | "job";
+export type LeaderNoteScope = "visit" | "job";
 
-export type JobNote = {
+export type JobLeaderNote = {
   id: string;
-  scope: NoteScope;
+  scope: LeaderNoteScope;
   time: string;
   text: string;
 };
@@ -81,7 +81,7 @@ export type ExtraSorLine = {
   quantity: number;
 };
 
-export type JobNoteValues = { scope: NoteScope; text: string };
+export type JobLeaderNoteValues = { scope: LeaderNoteScope; text: string };
 
 export type MaterialRequestValues = {
   item: string;

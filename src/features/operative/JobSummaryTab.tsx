@@ -143,9 +143,9 @@ const JobSummaryTab = ({ job, onOpenTab }: JobSummaryTabProps) => {
         <Button
           variant="outline"
           leftIcon={<Pencil />}
-          onClick={() => onOpenTab("notes")}
+          onClick={() => onOpenTab("leaderNotes")}
         >
-          Notes
+          Leader notes
         </Button>
         <Button leftIcon={<Package />} onClick={() => onOpenTab("materials")}>
           Materials
