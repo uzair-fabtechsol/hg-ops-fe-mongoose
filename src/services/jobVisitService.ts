@@ -4,6 +4,10 @@ import axios from "axios";
 import { axiosClient } from "@/lib/axios";
 import type {
   AnswerJobVisitRiskAssessmentRequestBody,
+  CreateJobVisitBeforePhotosRequestBody,
+  CreateJobVisitBeforePhotosResponse,
+  CreateJobVisitBeforePhotoUploadUrlsRequestBody,
+  CreateJobVisitBeforePhotoUploadUrlsResponse,
   CreateJobVisitCustomMethodStatementRequestBody,
   CreateJobVisitCustomRiskAssessmentRequestBody,
   CreateJobVisitLeaderNoteImageUploadUrlsRequestBody,
@@ -14,6 +18,7 @@ import type {
   CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse,
   DeleteJobVisitResponse,
+  GetJobVisitBeforePhotosResponse,
   GetJobVisitResponse,
   JobVisitTimerResponseData,
   ListJobVisitsQuery,
@@ -38,6 +43,8 @@ import type {
 // TYPES
 // Axios throws on an error status, so a request that returns always has the success shape
 type Success<Response> = Extract<Response, { status: "success" }>;
+
+type GetJobVisitBeforePhotosQuery = { page?: number; limit?: number };
 
 // CONSTANTS
 // A photo goes straight to S3 and can be large, so it gets more time than a normal request
@@ -503,6 +510,72 @@ export const deleteJobVisitLeaderNote = async ({
       "Job visit leader note deleted successfully"
     >
   >(`/job-visits/${jobVisitId}/leader-notes/${leaderNoteId}`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/before-photos/photo-upload-urls. One upload URL and key per photo, in the order asked.
+// FUNCTION
+export const createJobVisitBeforePhotoUploadUrls = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitBeforePhotoUploadUrlsRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitBeforePhotoUploadUrlsResponse>
+  >(`/job-visits/${jobVisitId}/before-photos/photo-upload-urls`, body);
+
+  return response.data;
+};
+
+// Gets the upload URLs, uploads every photo, and returns their keys in the order of the files. The keys are what the add API takes.
+// FUNCTION
+export const uploadJobVisitBeforePhotos = async ({
+  jobVisitId,
+  photos,
+}: {
+  jobVisitId: string;
+  photos: File[];
+}) => {
+  const response = await createJobVisitBeforePhotoUploadUrls({
+    jobVisitId,
+    // NOTE: the form already refused any type other than JPEG and PNG
+    photos: photos.map((photo) => ({
+      contentType: photo.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { photoUploadUrls } = response.data;
+
+  await Promise.all(
+    photoUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, photos[index]),
+    ),
+  );
+
+  return photoUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/before-photos. The photos are keys from the upload step, never URLs.
+// FUNCTION
+export const createJobVisitBeforePhotos = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitBeforePhotosRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitBeforePhotosResponse>
+  >(`/job-visits/${jobVisitId}/before-photos`, body);
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/before-photos. The photos are presigned URLs that expire after 5 minutes.
+// FUNCTION
+export const getJobVisitBeforePhotos = async ({
+  jobVisitId,
+  ...params
+}: { jobVisitId: string } & GetJobVisitBeforePhotosQuery) => {
+  const response = await axiosClient.get<
+    Success<GetJobVisitBeforePhotosResponse>
+  >(`/job-visits/${jobVisitId}/before-photos`, { params });
 
   return response.data;
 };

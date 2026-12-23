@@ -15,6 +15,7 @@ import type {
 import {
   answerJobVisitRiskAssessment,
   createJobVisit,
+  createJobVisitBeforePhotos,
   createJobVisitCustomMethodStatement,
   createJobVisitCustomRiskAssessment,
   createJobVisitLeaderNote,
@@ -22,6 +23,7 @@ import {
   deleteJobVisitCustomMethodStatement,
   deleteJobVisitCustomRiskAssessment,
   deleteJobVisitLeaderNote,
+  getJobVisitBeforePhotos,
   getJobVisitDetails,
   getJobVisits,
   pauseAllJobVisitTimers,
@@ -36,6 +38,7 @@ import {
   updateJobVisitCustomRiskAssessment,
   updateJobVisitLeaderNote,
   updateJobVisitRiskAssessmentAnswer,
+  uploadJobVisitBeforePhotos,
   uploadJobVisitLeaderNoteImages,
   uploadJobVisitRiskAssessmentPhotos,
 } from "@/services/jobVisitService";
@@ -74,6 +77,9 @@ export const JOB_VISIT_KEYS = {
   createLeaderNote: ["jobVisits", "createLeaderNote"],
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
+  beforePhotos: ["jobVisits", "beforePhotos"],
+  uploadBeforePhotos: ["jobVisits", "uploadBeforePhotos"],
+  createBeforePhotos: ["jobVisits", "createBeforePhotos"],
 } as const;
 
 // FUNCTION
@@ -488,6 +494,52 @@ export const useDeleteJobVisitLeaderNote = () => {
     onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// NOTE: the URLs expire after 5 minutes, so the query is read again whenever the tab opens
+// FUNCTION
+export const useGetJobVisitBeforePhotos = (
+  jobVisitId: string,
+  query: { page?: number; limit?: number } = {},
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.beforePhotos, jobVisitId, query],
+    queryFn: () => getJobVisitBeforePhotos({ jobVisitId, ...query }),
+    enabled: Boolean(jobVisitId),
+    staleTime: 0,
+  });
+
+// NOTE: no success toast, because this is only the first step of adding photos. The result is the list of photo keys for the add call.
+// FUNCTION
+export const useUploadJobVisitBeforePhotos = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadBeforePhotos,
+    mutationFn: uploadJobVisitBeforePhotos,
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// FUNCTION
+export const useCreateJobVisitBeforePhotos = () => {
+  const queryClient = useQueryClient();
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createBeforePhotos,
+    mutationFn: createJobVisitBeforePhotos,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+      // NOTE: returned, so the mutation stays pending until the list shows the new photos
+      return queryClient.invalidateQueries({
+        queryKey: [...JOB_VISIT_KEYS.beforePhotos, jobVisitId],
+      });
     },
     onError: (error) => {
       handleApiError(error);

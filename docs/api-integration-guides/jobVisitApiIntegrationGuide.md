@@ -5,42 +5,45 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST` and `GET /api/v1/job-visits/:id/before-photos`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
 
 ## 2. Endpoints
 
-| Method   | Endpoint                                                                      | Success                                                                                    |
-| -------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST`   | `/api/v1/job-visits`                                                          | `201 Job visit created successfully`, `data.jobVisit`                                      |
-| `GET`    | `/api/v1/job-visits`                                                          | `200 Job visits retrieved successfully`, `data.jobVisits`, `data.pagination`               |
-| `GET`    | `/api/v1/job-visits/:id`                                                      | `200 Job visit retrieved successfully`, `data.jobVisit`                                    |
-| `PATCH`  | `/api/v1/job-visits/:id`                                                      | `200 Job visit updated successfully`, `data.jobVisit`                                      |
-| `DELETE` | `/api/v1/job-visits/:id`                                                      | `200 Job visit deleted successfully`, `data: null`                                         |
-| `POST`   | `/api/v1/job-visits/:id/timers/start`                                         | `200 Job visit timers started successfully`, `data.jobVisit`                               |
-| `POST`   | `/api/v1/job-visits/:id/timers/pause`                                         | `200 Job visit timers paused successfully`, `data.jobVisit`                                |
-| `POST`   | `/api/v1/job-visits/:id/timers/resume`                                        | `200 Job visit timers resumed successfully`, `data.jobVisit`                               |
-| `POST`   | `/api/v1/job-visits/:id/timers/stop`                                          | `200 Job visit timers stopped successfully`, `data.jobVisit`                               |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`                                 | `200 Job visit timer paused successfully`, `data.jobVisit`                                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`                                | `200 Job visit timer resumed successfully`, `data.jobVisit`                                |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/left-early`                            | `200 Job visit timer stopped successfully`, `data.jobVisit`                                |
-| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`                   | `200 Job visit risk assessment answered successfully`, `data.jobVisit`                     |
-| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`            | `200 Job visit risk assessment answer updated successfully`, `data.jobVisit`               |
-| `POST`   | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls` | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`                       |
-| `POST`   | `/api/v1/job-visits/:id/custom-risk-assessments`                              | `201 Job visit risk assessment added successfully`, `data.jobVisit`                        |
-| `PATCH`  | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment changed successfully`, `data.jobVisit`                      |
-| `DELETE` | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment deleted successfully`, `data.jobVisit`                      |
-| `POST`   | `/api/v1/job-visits/:id/custom-method-statements`                             | `201 Job visit method statement added successfully`, `data.jobVisit`                       |
-| `PATCH`  | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement changed successfully`, `data.jobVisit`                     |
-| `DELETE` | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement deleted successfully`, `data.jobVisit`                     |
-| `POST`   | `/api/v1/job-visits/:id/leader-notes/image-upload-urls`                       | `200 Image upload URLs created successfully`, `data.imageUploadUrls`                       |
-| `GET`    | `/api/v1/job-visits/:id/leader-notes`                                         | `200 Job visit leader notes retrieved successfully`, `data.leaderNotes`, `data.pagination` |
-| `GET`    | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note retrieved successfully`, `data.leaderNote`                      |
-| `PATCH`  | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note changed successfully`, `data.jobVisit`                          |
-| `DELETE` | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note deleted successfully`, `data.jobVisit`                          |
-| `POST`   | `/api/v1/job-visits/:id/leader-notes`                                         | `201 Job visit leader note added successfully`, `data.jobVisit`                            |
+| Method   | Endpoint                                                                      | Success                                                                                      |
+| -------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `POST`   | `/api/v1/job-visits`                                                          | `201 Job visit created successfully`, `data.jobVisit`                                        |
+| `GET`    | `/api/v1/job-visits`                                                          | `200 Job visits retrieved successfully`, `data.jobVisits`, `data.pagination`                 |
+| `GET`    | `/api/v1/job-visits/:id`                                                      | `200 Job visit retrieved successfully`, `data.jobVisit`                                      |
+| `PATCH`  | `/api/v1/job-visits/:id`                                                      | `200 Job visit updated successfully`, `data.jobVisit`                                        |
+| `DELETE` | `/api/v1/job-visits/:id`                                                      | `200 Job visit deleted successfully`, `data: null`                                           |
+| `POST`   | `/api/v1/job-visits/:id/timers/start`                                         | `200 Job visit timers started successfully`, `data.jobVisit`                                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/pause`                                         | `200 Job visit timers paused successfully`, `data.jobVisit`                                  |
+| `POST`   | `/api/v1/job-visits/:id/timers/resume`                                        | `200 Job visit timers resumed successfully`, `data.jobVisit`                                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/stop`                                          | `200 Job visit timers stopped successfully`, `data.jobVisit`                                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`                                 | `200 Job visit timer paused successfully`, `data.jobVisit`                                   |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`                                | `200 Job visit timer resumed successfully`, `data.jobVisit`                                  |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/left-early`                            | `200 Job visit timer stopped successfully`, `data.jobVisit`                                  |
+| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`                   | `200 Job visit risk assessment answered successfully`, `data.jobVisit`                       |
+| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`            | `200 Job visit risk assessment answer updated successfully`, `data.jobVisit`                 |
+| `POST`   | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls` | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`                         |
+| `POST`   | `/api/v1/job-visits/:id/custom-risk-assessments`                              | `201 Job visit risk assessment added successfully`, `data.jobVisit`                          |
+| `PATCH`  | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment changed successfully`, `data.jobVisit`                        |
+| `DELETE` | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment deleted successfully`, `data.jobVisit`                        |
+| `POST`   | `/api/v1/job-visits/:id/custom-method-statements`                             | `201 Job visit method statement added successfully`, `data.jobVisit`                         |
+| `PATCH`  | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement changed successfully`, `data.jobVisit`                       |
+| `DELETE` | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement deleted successfully`, `data.jobVisit`                       |
+| `POST`   | `/api/v1/job-visits/:id/leader-notes/image-upload-urls`                       | `200 Image upload URLs created successfully`, `data.imageUploadUrls`                         |
+| `GET`    | `/api/v1/job-visits/:id/leader-notes`                                         | `200 Job visit leader notes retrieved successfully`, `data.leaderNotes`, `data.pagination`   |
+| `GET`    | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note retrieved successfully`, `data.leaderNote`                        |
+| `PATCH`  | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note changed successfully`, `data.jobVisit`                            |
+| `DELETE` | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note deleted successfully`, `data.jobVisit`                            |
+| `POST`   | `/api/v1/job-visits/:id/leader-notes`                                         | `201 Job visit leader note added successfully`, `data.jobVisit`                              |
+| `POST`   | `/api/v1/job-visits/:id/before-photos/photo-upload-urls`                      | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`                         |
+| `POST`   | `/api/v1/job-visits/:id/before-photos`                                        | `201 Job visit before photos added successfully`, `data.jobVisit`                            |
+| `GET`    | `/api/v1/job-visits/:id/before-photos`                                        | `200 Job visit before photos retrieved successfully`, `data.beforePhotos`, `data.pagination` |
 
 ## 3. Create
 
@@ -82,6 +85,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `methodStatements` | `array`                      | A copy of the active method statement steps of the visit's type (roofing or scaffolding) when it was created, in step order. Each has `methodStatementId`, `activityType` (scaffolding only, else `null`), `stepOrder`, `title`, `description`, `isCustom` (`true` for a step the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the step is edited                                        |
 | `riskAssessments`  | `array`                      | A copy of the active risk assessment checks of the visit's type when it was created, oldest first. Each has `riskAssessmentId`, `activityTypes` (scaffolding only, else `[]`), `hazardTitle`, `questionText`, `helpText`, `isCritical`, `isPhotoRequired`, `isCustom` (`true` for a question the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the check is edited                        |
 | `leaderNotes`      | `array`                      | The notes of the gang leader, oldest first. Empty until one is added (section 15). Each has `_id`, `title`, `description`, `images` (signed URLs, empty for a note without images), `createdByUserDetails` (`_id`, `fullName`, `employeeId`, `role`; `null` if the user no longer exists), `createdAt` and `updatedAt`                                                                                                                  |
+| `beforePhotos`     | `array`                      | The photographs taken before the work, each a signed URL. Empty until the gang leader adds one                                                                                                                                                                                                                                                                                                                                          |
 | `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9)                                                                                                                                                                                                                                                                                                                           |
 | `sorLines`         | `array`                      | Empty on a new visit                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `jobDetails`       | `object \| null`             | `_id`, `jobType`, `source`, `connectReference`, `address`, `status`                                                                                                                                                                                                                                                                                                                                                                     |
@@ -90,7 +94,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `createdAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `updatedAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-**Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `riskAssessments[].photos` and `leaderNotes[].images` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
+**Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `beforePhotos`, `riskAssessments[].photos` and `leaderNotes[].images` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
 
 ## 4. List
 
@@ -599,3 +603,87 @@ Success is `200 Job visit leader note retrieved successfully` with `data.leaderN
 | `400`  | `Validation failed`, with `data.errors`                                                       | An invalid id, a bad query value, or an unknown field |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`            | No visit has this id                                  |
 | `404`  | `The selected leader note was not found on this visit. Refresh the visit and select it again` | 16.2: the id is not one of the visit's notes          |
+
+## 17. Add Before Photos
+
+The photographs taken before the work. A photo is added in two calls: first get upload URLs (17.1), put the files in S3, then send the keys to the visit (17.2). Only the roofing operative who leads the visit's gang today can call both, the visit must be `planned`, and its timer must be started and not stopped (section 9). A visit can have at most **20** before photos. They are in `beforePhotos` of the visit (section 3), each a signed URL valid for 5 minutes.
+
+### 17.1 Get Upload URLs
+
+`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`
+
+Photos do not travel through this API. The file goes straight to a private S3 bucket: send each file to its `uploadUrl` with `PUT` (the body is the file, the `Content-Type` header must be the `contentType` you asked for, and no cookie is sent), then keep the `key` of every photo that uploaded.
+
+```json
+{ "photos": [{ "contentType": "image/jpeg" }, { "contentType": "image/png" }] }
+```
+
+| Field                  | Type                            | Notes                                 |
+| ---------------------- | ------------------------------- | ------------------------------------- |
+| `photos`               | `{ contentType }[]`             | Required, from 1 to 20 entries        |
+| `photos[].contentType` | `"image/jpeg"` \| `"image/png"` | Required. The file type of that photo |
+
+Success is `200 Photo upload URLs created successfully`:
+
+```json
+{
+  "photoUploadUrls": [
+    {
+      "key": "job-visits/<visitId>/before-photos/<uuid>.jpg",
+      "uploadUrl": "https://<bucket>.s3.<region>.amazonaws.com/...?X-Amz-Signature=...",
+      "expiresInSeconds": 300
+    }
+  ]
+}
+```
+
+- The server picks every `key`; you cannot choose a path. The entries come back in the order you asked for them.
+- An `uploadUrl` works for 5 minutes. This endpoint stores nothing and does not check the upload or the 20 photo limit: that is checked in 17.2.
+
+### 17.2 Add the Photos to the Visit
+
+`POST /api/v1/job-visits/:id/before-photos`
+
+```json
+{ "photos": ["job-visits/<visitId>/before-photos/<uuid>.jpg"] }
+```
+
+| Field    | Type       | Notes                                                                                                              |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `photos` | `string[]` | Required, from 1 to 20 keys given by 17.1 **for this visit**, never URLs, each once. Added after the existing ones |
+
+Success is `201 Job visit before photos added successfully` with `data.jobVisit` in the shape of section 3. The new photos are the last entries of `beforePhotos`. The server refuses any key that was not given by 17.1 for the same visit, so a key of another visit, a made-up path or a URL is a `400`. Nothing is added if any key is refused.
+
+| Status | Message                                                                                                                           | When                                                                                                                                                                                                                                                      |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                                                           | An invalid id, `Photos are required`, `Send at least one photo`, `A photo cannot be empty`, `A maximum of 20 photos can be requested at once` (17.1) or `can be sent at once` (17.2), `Content type must be image/jpeg or image/png`, or an unknown field |
+| `403`  | `Only the leader of this gang can upload before photos for its visits`                                                            | 17.1, and the signed-in operative does not lead the visit's gang                                                                                                                                                                                          |
+| `403`  | `Only the leader of this gang can add before photos to its visits`                                                                | 17.2, and the signed-in operative does not lead the visit's gang                                                                                                                                                                                          |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                | No visit has this id                                                                                                                                                                                                                                      |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                      | The visit's gang no longer exists                                                                                                                                                                                                                         |
+| `400`  | `Before photos can only be uploaded for a planned visit`                                                                          | 17.1, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `Before photos can only be added to a planned visit`                                                                              | 17.2, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `Before photos can only be uploaded while the timer of the visit is started. Start the timer first`                               | 17.1, and no timer is started and not stopped                                                                                                                                                                                                             |
+| `400`  | `Before photos can only be added while the timer of the visit is started. Start the timer first`                                  | 17.2, and no timer is started and not stopped                                                                                                                                                                                                             |
+| `400`  | `The photos must be the ones uploaded for this visit's before photos. Request upload URLs, upload the photos and send their keys` | 17.2, a key is not one given by 17.1 for this visit, or a key is repeated in the request                                                                                                                                                                  |
+| `400`  | `A photo is already on this visit. Upload a new photo`                                                                            | 17.2, a key is already in `beforePhotos`                                                                                                                                                                                                                  |
+| `400`  | `A visit can have a maximum of 20 before photos. It has <n>`                                                                      | 17.2, and the visit would have more than 20                                                                                                                                                                                                               |
+| `409`  | `The job visit was changed by another request. Please try again`                                                                  | Changed at the same moment: read it again                                                                                                                                                                                                                 |
+
+### 17.3 List the Before Photos
+
+`GET /api/v1/job-visits/:id/before-photos`
+
+Any roofing operative can call it, not only the leader of the gang. Roofing planners get `403`. It works on a visit of any status, with or without a started timer.
+
+| Parameter | Values    | Default |
+| --------- | --------- | ------- |
+| `page`    | 1 or more | `1`     |
+| `limit`   | 1 to 100  | `10`    |
+
+Success is `200 Job visit before photos retrieved successfully` with `data.beforePhotos` and `data.pagination` (`{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`). `beforePhotos` is a list of signed URLs valid for 5 minutes, in the order they were added (oldest first). Use each straight in `<img src>`, do not store it, and read again when it expires. A visit without before photos returns an empty `beforePhotos`. An unknown parameter returns `400 Validation failed`.
+
+| Status | Message                                                                            | When                                                            |
+| ------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                            | An invalid id, a bad `page` or `limit`, or an unknown parameter |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                            |

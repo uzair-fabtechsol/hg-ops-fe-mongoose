@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseType";
-import type { LeaderNoteValues, VisitTimerStatus } from "@/types/operative";
+import type {
+  BeforePhotosValues,
+  LeaderNoteValues,
+  VisitTimerStatus,
+} from "@/types/operative";
 import type { StatusTone } from "@/types/ui";
 
 export const URGENCY_OPTIONS = [
@@ -44,6 +48,7 @@ export const JOB_WORKSPACE_TABS = [
   { value: "clock", label: "Clock" },
   { value: "rams", label: "RAMS" },
   { value: "leaderNotes", label: "Leader notes" },
+  { value: "beforePhotos", label: "Before photos" },
   { value: "summary", label: "Summary" },
   { value: "photos", label: "Photos" },
   { value: "materials", label: "Materials" },
@@ -189,3 +194,22 @@ export const LEADER_NOTE_DEFAULTS: LeaderNoteValues = {
   keptImages: [],
   images: [],
 };
+
+// NOTE: the API accepts up to 20 before photos per visit, and only these two file types
+export const BEFORE_PHOTOS_MAX = 20;
+
+export const BEFORE_PHOTO_TYPES = ["image/jpeg", "image/png"];
+
+export const BEFORE_PHOTOS_SCHEMA = z.object({
+  // The new files, uploaded when the photos are saved
+  photos: z
+    .array(z.instanceof(File))
+    .min(1, "Add at least one photo")
+    .max(BEFORE_PHOTOS_MAX, `At most ${BEFORE_PHOTOS_MAX} photos can be added`)
+    .refine(
+      (files) => files.every((file) => BEFORE_PHOTO_TYPES.includes(file.type)),
+      "Only JPEG or PNG photos can be uploaded",
+    ),
+});
+
+export const BEFORE_PHOTOS_DEFAULTS: BeforePhotosValues = { photos: [] };

@@ -204,6 +204,10 @@ export interface JobVisitResponseData {
   riskAssessments: JobVisitRiskAssessment[];
   // The notes of the gang leader, oldest first (APIs 21 and 22). Empty until one is added
   leaderNotes: JobVisitLeaderNote[];
+  // Photographs taken before the work, each a complete presigned URL valid for 5
+  // minutes (use it in <img src>, do not store it, read the visit again when it
+  // expires). Empty until the gang leader adds one
+  beforePhotos: string[];
   visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists
@@ -632,5 +636,62 @@ export type StopJobVisitTimerLeftEarlyResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
       "Job visit timer stopped successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// APIS 28 AND 29: before photos of one visit
+// ============================================================================
+
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. A visit can have at most 20 before photos
+
+// API 28: POST /api/v1/job-visits/:id/before-photos/photo-upload-urls (200 Photo upload URLs created successfully)
+export interface CreateJobVisitBeforePhotoUploadUrlsRequestBody {
+  // From 1 to 20, one entry per photo
+  photos: { contentType: "image/jpeg" | "image/png" }[];
+}
+
+// Send each file to its uploadUrl with PUT (the Content-Type header must be the
+// contentType you asked for, and no cookie is sent), then keep the key of every
+// photo that uploaded. The entries are in the order of the request
+export interface CreateJobVisitBeforePhotoUploadUrlsResponseData {
+  photoUploadUrls: JobVisitRiskAssessmentPhotoUploadUrl[];
+}
+
+export type CreateJobVisitBeforePhotoUploadUrlsResponse =
+  | SuccessApiResponse<
+      CreateJobVisitBeforePhotoUploadUrlsResponseData,
+      "Photo upload URLs created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 29: POST /api/v1/job-visits/:id/before-photos (201 Job visit before photos added successfully)
+export interface CreateJobVisitBeforePhotosRequestBody {
+  // From 1 to 20 keys returned by API 28 for this visit (not URLs), each once.
+  // Added after the photos the visit already has
+  photos: string[];
+}
+
+export type CreateJobVisitBeforePhotosResponse =
+  | SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit before photos added successfully"
+    >
+  | ApiErrorResponse;
+
+// API 30: GET /api/v1/job-visits/:id/before-photos (200 Job visit before photos retrieved successfully)
+// Any roofing operative. Query: page (default 1), limit (1 to 100, default 10)
+export interface GetJobVisitBeforePhotosResponseData {
+  // Presigned URLs valid for 5 minutes, oldest first (use in <img src>, do not
+  // store, read again when they expire)
+  beforePhotos: string[];
+  pagination: Pagination;
+}
+
+export type GetJobVisitBeforePhotosResponse =
+  | SuccessApiResponse<
+      GetJobVisitBeforePhotosResponseData,
+      "Job visit before photos retrieved successfully"
     >
   | ApiErrorResponse;
