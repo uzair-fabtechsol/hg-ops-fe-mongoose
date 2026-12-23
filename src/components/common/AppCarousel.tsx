@@ -17,6 +17,7 @@ const AppCarousel = ({
   slides,
   startIndex = 0,
   ariaLabel,
+  onIndexChange,
 }: AppCarouselProps) => {
   // VARS
   const [api, setApi] = useState<CarouselApi>();
@@ -26,13 +27,17 @@ const AppCarousel = ({
   useEffect(() => {
     if (!api) return;
 
-    const handleSelect = () => setCurrent(api.selectedScrollSnap());
+    const handleSelect = () => {
+      const index = api.selectedScrollSnap();
+      setCurrent(index);
+      onIndexChange?.(index);
+    };
     api.on("select", handleSelect);
 
     return () => {
       api.off("select", handleSelect);
     };
-  }, [api]);
+  }, [api, onIndexChange]);
 
   // FUNCTIONS
 

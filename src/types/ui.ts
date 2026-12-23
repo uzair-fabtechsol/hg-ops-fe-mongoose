@@ -624,6 +624,8 @@ export type AppCarouselProps = {
   startIndex?: number;
   // Names the carousel for screen readers, for example "Before photos"
   ariaLabel: string;
+  // Runs with the number of the slide the carousel settles on, 0 for the first one
+  onIndexChange?: (index: number) => void;
 };
 
 export type ImageLightboxProps = {
@@ -636,4 +638,14 @@ export type ImageLightboxProps = {
   title: string;
   // Each image gets this text and its number, for example "Before photo 2"
   altPrefix: string;
+  // Shows a Delete button in the footer that asks to delete the image on screen
+  onDelete?: (image: string) => void;
+};
+
+export type ImageLightboxBodyProps = {
+  title: string;
+  images: string[];
+  startIndex: number;
+  altPrefix: string;
+  onDelete?: (image: string) => void;
 };

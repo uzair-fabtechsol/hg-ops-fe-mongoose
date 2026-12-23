@@ -17,6 +17,8 @@ import type {
   CreateJobVisitResponse,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse,
+  DeleteJobVisitBeforePhotosRequestBody,
+  DeleteJobVisitBeforePhotosResponse,
   DeleteJobVisitResponse,
   GetJobVisitBeforePhotosResponse,
   GetJobVisitResponse,
@@ -576,6 +578,19 @@ export const getJobVisitBeforePhotos = async ({
   const response = await axiosClient.get<
     Success<GetJobVisitBeforePhotosResponse>
   >(`/job-visits/${jobVisitId}/before-photos`, { params });
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/before-photos. The photos are the URLs exactly as the list returned them. The body goes in `data`, because Axios sends no body with DELETE otherwise. The files are deleted from S3 for good.
+// FUNCTION
+export const deleteJobVisitBeforePhotos = async ({
+  jobVisitId,
+  ...body
+}: DeleteJobVisitBeforePhotosRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.delete<
+    Success<DeleteJobVisitBeforePhotosResponse>
+  >(`/job-visits/${jobVisitId}/before-photos`, { data: body });
 
   return response.data;
 };

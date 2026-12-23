@@ -1,8 +1,8 @@
 // IMPORTS
 import { Images } from "lucide-react";
 
-import AppCarousel from "@/components/common/AppCarousel";
 import AppDialog from "@/components/common/AppDialog";
+import ImageLightboxBody from "@/components/common/ImageLightboxBody";
 import type { ImageLightboxProps } from "@/types/ui";
 
 // The images enlarged in a dialog, one at a time in a carousel, opening on the one that was clicked
@@ -14,6 +14,7 @@ const ImageLightbox = ({
   startIndex = 0,
   title,
   altPrefix,
+  onDelete,
 }: ImageLightboxProps) => {
   // VARS
 
@@ -28,18 +29,13 @@ const ImageLightbox = ({
       title={title}
       size="screen"
     >
-      {/* NOTE: the dialog unmounts its content when closed, so the carousel starts on the clicked image each time */}
-      <AppCarousel
-        ariaLabel={title}
+      {/* NOTE: the dialog unmounts its content when closed, so the body starts on the clicked image each time */}
+      <ImageLightboxBody
+        title={title}
+        images={images}
         startIndex={startIndex}
-        slides={images.map((image, index) => (
-          <img
-            key={image}
-            src={image}
-            alt={`${altPrefix} ${index + 1}`}
-            className="mx-auto max-h-[65dvh] w-auto max-w-full rounded-md object-contain"
-          />
-        ))}
+        altPrefix={altPrefix}
+        onDelete={onDelete}
       />
     </AppDialog>
   );

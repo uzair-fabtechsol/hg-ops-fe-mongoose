@@ -20,6 +20,7 @@ import {
   createJobVisitCustomRiskAssessment,
   createJobVisitLeaderNote,
   deleteJobVisit,
+  deleteJobVisitBeforePhotos,
   deleteJobVisitCustomMethodStatement,
   deleteJobVisitCustomRiskAssessment,
   deleteJobVisitLeaderNote,
@@ -80,6 +81,7 @@ export const JOB_VISIT_KEYS = {
   beforePhotos: ["jobVisits", "beforePhotos"],
   uploadBeforePhotos: ["jobVisits", "uploadBeforePhotos"],
   createBeforePhotos: ["jobVisits", "createBeforePhotos"],
+  deleteBeforePhotos: ["jobVisits", "deleteBeforePhotos"],
 } as const;
 
 // FUNCTION
@@ -535,6 +537,28 @@ export const useCreateJobVisitBeforePhotos = () => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);
       // NOTE: returned, so the mutation stays pending until the list shows the new photos
+      return queryClient.invalidateQueries({
+        queryKey: [...JOB_VISIT_KEYS.beforePhotos, jobVisitId],
+      });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useDeleteJobVisitBeforePhotos = () => {
+  const queryClient = useQueryClient();
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.deleteBeforePhotos,
+    mutationFn: deleteJobVisitBeforePhotos,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+      // NOTE: returned, so the mutation stays pending until the list no longer shows the deleted photos
       return queryClient.invalidateQueries({
         queryKey: [...JOB_VISIT_KEYS.beforePhotos, jobVisitId],
       });
