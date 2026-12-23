@@ -162,7 +162,7 @@ export const LEADER_NOTE_IMAGE_TYPES = ["image/jpeg", "image/png"];
 export const LEADER_NOTE_SCHEMA = z
   .object({
     title: z.string().trim().min(1, "Enter a title"),
-    text: z.string().trim().min(1, "Type the note"),
+    description: z.string().trim().min(1, "Type the note"),
     // The URLs of the saved images that stay on the note
     keptImages: z.array(z.string().min(1)),
     // The new files, uploaded when the note is saved
@@ -185,7 +185,7 @@ export const LEADER_NOTE_SCHEMA = z
 
 export const LEADER_NOTE_DEFAULTS: LeaderNoteValues = {
   title: "",
-  text: "",
+  description: "",
   keptImages: [],
   images: [],
 };

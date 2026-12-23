@@ -59,7 +59,7 @@ const JobLeaderNotesTab = ({ visitId }: JobLeaderNotesTabProps) => {
 
   const handleSubmit = ({
     title,
-    text,
+    description,
     keptImages,
     images,
   }: LeaderNoteValues) => {
@@ -73,7 +73,7 @@ const JobLeaderNotesTab = ({ visitId }: JobLeaderNotesTabProps) => {
             jobVisitId: visitId,
             leaderNoteId: editing._id,
             title,
-            text,
+            description,
             // The complete list: the saved images to keep (URLs as received) and the new uploads (keys)
             images: [...keptImages, ...newKeys],
           },
@@ -86,7 +86,7 @@ const JobLeaderNotesTab = ({ visitId }: JobLeaderNotesTabProps) => {
         {
           jobVisitId: visitId,
           title,
-          text,
+          description,
           // The images are optional, so an empty list is not sent
           ...(newKeys.length > 0 && { images: newKeys }),
         },

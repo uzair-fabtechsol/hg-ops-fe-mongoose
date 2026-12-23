@@ -525,7 +525,7 @@ export interface UpdateJobVisitCustomMethodStatementRequestBody {
 export interface JobVisitLeaderNote {
   _id: string;
   title: string;
-  text: string;
+  description: string;
   // Each a complete presigned URL valid for 5 minutes (use it in <img src>, do
   // not store it, read the visit again when it expires). Empty for a note
   // without images
@@ -571,14 +571,14 @@ export type CreateJobVisitLeaderNoteImageUploadUrlsResponse =
 // Only the leader of the visit's gang, on a planned visit whose timer is started and not stopped. Returns data.jobVisit
 export interface CreateJobVisitLeaderNoteRequestBody {
   title: string;
-  text: string;
+  description: string;
   // Up to 5, each a key returned by API 21 for this visit (not a URL), sent
   // once and not on another note. Default []
   images?: string[];
 }
 
 // API 23: GET /api/v1/job-visits/:id/leader-notes (200 Job visit leader notes retrieved successfully)
-// Roofing planners and roofing operatives. Query: search (title or text), page, limit,
+// Roofing planners and roofing operatives. Query: search (title or description), page, limit,
 // sortBy ("createdAt" | "title", default createdAt), sortOrder (default desc)
 export interface GetJobVisitLeaderNotesResponseData {
   leaderNotes: JobVisitLeaderNote[];
@@ -614,7 +614,7 @@ export type GetJobVisitLeaderNoteResponse =
 // and not stopped. Returns data.jobVisit (the shape of the visit above). At least one field
 export interface UpdateJobVisitLeaderNoteRequestBody {
   title?: string;
-  text?: string;
+  description?: string;
   // The complete list the note will have afterwards, up to 5. Each entry is
   // either the URL the visit returned for an image to keep, exactly as
   // received, or the key of a new upload (API 21). Images left out are deleted

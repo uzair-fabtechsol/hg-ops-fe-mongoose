@@ -41,7 +41,7 @@ const LeaderNoteDialog = ({
     values: note
       ? {
           title: note.title,
-          text: note.text,
+          description: note.description,
           keptImages: note.images,
           images: [],
         }
@@ -79,10 +79,10 @@ const LeaderNoteDialog = ({
       />
       <FormTextareaField
         control={control}
-        name="text"
+        name="description"
         label="Note *"
         placeholder="Type what the office or the next gang needs to know..."
-        error={errors.text?.message}
+        error={errors.description?.message}
       />
       <FormSavedPhotosField
         control={control}

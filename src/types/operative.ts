@@ -75,7 +75,7 @@ export type ExtraSorLine = {
 
 export type LeaderNoteValues = {
   title: string;
-  text: string;
+  description: string;
   // The URLs of the images already on the note that are kept
   keptImages: string[];
   // The new files chosen on the device. They are uploaded when the note is saved

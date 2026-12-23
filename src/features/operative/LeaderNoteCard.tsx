@@ -16,7 +16,7 @@ const formatNoteTime = (value: string) =>
     minute: "2-digit",
   });
 
-// One leader note of the visit: its title, text, images and who wrote it
+// One leader note of the visit: its title, description, images and who wrote it
 // CMP
 const LeaderNoteCard = ({
   leaderNote,
@@ -24,8 +24,14 @@ const LeaderNoteCard = ({
   onDelete,
 }: LeaderNoteCardProps) => {
   // VARS
-  const { title, text, images, createdByUserDetails, createdAt, updatedAt } =
-    leaderNote;
+  const {
+    title,
+    description,
+    images,
+    createdByUserDetails,
+    createdAt,
+    updatedAt,
+  } = leaderNote;
   const isEdited = updatedAt !== createdAt;
 
   // FUNCTIONS
@@ -58,7 +64,7 @@ const LeaderNoteCard = ({
     >
       <div className="flex flex-col gap-3">
         {/* Keeps the line breaks the user typed, and wraps a very long word */}
-        <p className="wrap-anywhere whitespace-pre-line">{text}</p>
+        <p className="wrap-anywhere whitespace-pre-line">{description}</p>
         {/* NOTE: the images are presigned URLs that expire after 5 minutes, so they are only shown, never stored */}
         {images.length > 0 && (
           <div className="flex flex-wrap gap-2">
