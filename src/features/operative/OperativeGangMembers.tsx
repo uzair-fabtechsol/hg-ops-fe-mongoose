@@ -1,5 +1,5 @@
 // IMPORTS
-import { Crown, Pause, Play } from "lucide-react";
+import { Crown, LogOut, Pause, Play } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
@@ -153,6 +153,17 @@ const OperativeGangMembers = ({
                             onClick={() => actions.onResume(workingUser._id)}
                           >
                             Resume
+                          </AppButton>
+                        )}
+                        {(status === "running" || status === "paused") && (
+                          <AppButton
+                            size="sm"
+                            variant="outline"
+                            leftIcon={<AppIcon icon={LogOut} inheritColor />}
+                            disabled={!canChange}
+                            onClick={() => actions.onLeftEarly(workingUser._id)}
+                          >
+                            Left early
                           </AppButton>
                         )}
                       </div>

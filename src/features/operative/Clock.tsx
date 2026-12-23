@@ -1,6 +1,9 @@
 // IMPORTS
 import { useEffect, useState } from "react";
 
+import { LogOut } from "lucide-react";
+
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import { useGetMe } from "@/hooks/useAuthHook";
 import {
@@ -10,6 +13,7 @@ import {
   useResumeJobVisitTimer,
   useStartAllJobVisitTimers,
   useStopAllJobVisitTimers,
+  useStopJobVisitTimerLeftEarly,
   useGetJobVisitDetails,
 } from "@/hooks/useJobVisitHook";
 import type {
@@ -31,6 +35,8 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   // VARS
   const [now, setNow] = useState(() => new Date());
   const [pauseTarget, setPauseTarget] = useState<PauseTimerTarget | null>(null);
+  // The person the leader marks as left early, waiting for the answer of the confirm dialog
+  const [leftEarlyUserId, setLeftEarlyUserId] = useState<string | null>(null);
   const me = useGetMe().data?.data;
   const { data: visitResponse, isPending: isLoadingVisit } =
     useGetJobVisitDetails(visitId);
@@ -43,6 +49,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   const pauseAll = usePauseAllJobVisitTimers();
   const resumeAll = useResumeAllJobVisitTimers();
   const stopAll = useStopAllJobVisitTimers();
+  const leftEarly = useStopJobVisitTimerLeftEarly();
   const isTimerPending = [
     pauseOne,
     resumeOne,
@@ -50,10 +57,12 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     pauseAll,
     resumeAll,
     stopAll,
+    leftEarly,
   ].some((mutation) => mutation.isPending);
   const actions: VisitTimerActions = {
     onPause: (userId) => setPauseTarget({ userId }),
     onResume: (userId) => resumeOne.mutate({ jobVisitId: visitId, userId }),
+    onLeftEarly: (userId) => setLeftEarlyUserId(userId),
     onStartAll: () => startAll.mutate(visitId),
     onPauseAll: () => setPauseTarget({ userId: null }),
     onResumeAll: () => resumeAll.mutate(visitId),
@@ -79,6 +88,15 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     } else {
       pauseAll.mutate({ jobVisitId: visitId, reason }, { onSuccess });
     }
+  };
+
+  const handleLeftEarly = () => {
+    if (!leftEarlyUserId) return;
+
+    leftEarly.mutate(
+      { jobVisitId: visitId, userId: leftEarlyUserId },
+      { onSuccess: () => setLeftEarlyUserId(null) },
+    );
   };
 
   // JSX
@@ -113,6 +131,19 @@ const Clock = ({ visitId }: OperativeClockProps) => {
         onClose={() => setPauseTarget(null)}
         onSubmit={handlePause}
         isPending={pauseOne.isPending || pauseAll.isPending}
+      />
+
+      <ConfirmDialog
+        open={leftEarlyUserId !== null}
+        title="Left early"
+        description="Stop the timer of this person."
+        message="Their timer stops now and cannot be started again. The other timers are not changed."
+        confirmLabel="Stop timer"
+        variant="danger"
+        icon={LogOut}
+        onConfirm={handleLeftEarly}
+        onClose={() => setLeftEarlyUserId(null)}
+        isPending={leftEarly.isPending}
       />
     </PageFlexCol>
   );

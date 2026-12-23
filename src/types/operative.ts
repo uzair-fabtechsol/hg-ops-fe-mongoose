@@ -239,6 +239,7 @@ export type PauseTimerDialogProps = {
 export type VisitTimerActions = {
   onPause: (userId: string) => void;
   onResume: (userId: string) => void;
+  onLeftEarly: (userId: string) => void;
   onStartAll: () => void;
   onPauseAll: () => void;
   onResumeAll: () => void;
