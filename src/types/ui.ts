@@ -616,3 +616,24 @@ export type BackButtonProps = {
   // Text on the button, for example "Back to job cost & profitability"
   label?: string;
 };
+
+export type AppCarouselProps = {
+  // One entry per slide
+  slides: ReactNode[];
+  // The slide shown first, 0 for the first one
+  startIndex?: number;
+  // Names the carousel for screen readers, for example "Before photos"
+  ariaLabel: string;
+};
+
+export type ImageLightboxProps = {
+  open: boolean;
+  onClose: () => void;
+  // The image URLs, shown one per slide
+  images: string[];
+  // The image shown first, 0 for the first one
+  startIndex?: number;
+  title: string;
+  // Each image gets this text and its number, for example "Before photo 2"
+  altPrefix: string;
+};

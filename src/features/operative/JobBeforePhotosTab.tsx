@@ -6,6 +6,7 @@ import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import EmptyState from "@/components/common/EmptyState";
+import ImageLightbox from "@/components/common/ImageLightbox";
 import { BEFORE_PHOTOS_MAX } from "@/constants/operativeJob";
 import { useGetMe } from "@/hooks/useAuthHook";
 import {
@@ -27,6 +28,8 @@ import BeforePhotosDialog from "./BeforePhotosDialog";
 const JobBeforePhotosTab = ({ visitId }: JobBeforePhotosTabProps) => {
   // VARS
   const [isAddOpen, setIsAddOpen] = useState(false);
+  // The photo shown in the lightbox, null while it is closed
+  const [openedIndex, setOpenedIndex] = useState<number | null>(null);
   const me = useGetMe().data?.data;
   const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
   // NOTE: a visit has at most 20 before photos, so one page of 20 holds all of them
@@ -109,11 +112,12 @@ const JobBeforePhotosTab = ({ visitId }: JobBeforePhotosTabProps) => {
         // NOTE: the photos are presigned URLs that expire after 5 minutes, so they are only shown, never stored
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {beforePhotos.map((photo, index) => (
-            <a
+            <button
               key={photo}
-              href={photo}
-              target="_blank"
-              rel="noopener noreferrer"
+              type="button"
+              aria-label={`Enlarge before photo ${index + 1}`}
+              className="cursor-zoom-in rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              onClick={() => setOpenedIndex(index)}
             >
               <img
                 src={photo}
@@ -121,10 +125,19 @@ const JobBeforePhotosTab = ({ visitId }: JobBeforePhotosTabProps) => {
                 loading="lazy"
                 className="aspect-square w-full rounded-md object-cover"
               />
-            </a>
+            </button>
           ))}
         </div>
       )}
+
+      <ImageLightbox
+        open={openedIndex !== null}
+        onClose={() => setOpenedIndex(null)}
+        images={beforePhotos}
+        startIndex={openedIndex ?? 0}
+        title="Before photos"
+        altPrefix="Before photo"
+      />
 
       <BeforePhotosDialog
         open={isAddOpen}

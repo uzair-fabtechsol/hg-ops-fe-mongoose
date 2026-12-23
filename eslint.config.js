@@ -20,8 +20,11 @@ export default defineConfig([
     },
   },
   {
-    // shadcn/ui files export variants helpers (e.g. buttonVariants) next to components
+    // shadcn/ui files export variants helpers (e.g. buttonVariants) next to components, and the carousel reads its state in an effect
     files: ['src/components/ui/**'],
-    rules: { 'react-refresh/only-export-components': 'off' },
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])
