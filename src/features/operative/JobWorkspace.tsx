@@ -8,7 +8,7 @@ import { useGetJobDetails } from "@/hooks/useJobHook";
 import type { JobWorkspaceProps } from "@/types/operative";
 
 import JobMaterialsTab from "@/components/shared/JobMaterialsTab";
-import JobLeaderNotesTab from "@/components/shared/JobLeaderNotesTab";
+import JobLeaderNotesTab from "./JobLeaderNotesTab";
 import JobPhotosTab from "@/components/shared/JobPhotosTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "@/components/shared/JobSorTab";
@@ -48,7 +48,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
 
       {view === "summary" && <JobSummaryTab job={job} onOpenTab={setView} />}
       {view === "photos" && <JobPhotosTab />}
-      {view === "leaderNotes" && <JobLeaderNotesTab />}
+      {view === "leaderNotes" && <JobLeaderNotesTab visitId={visitId} />}
       {view === "materials" && <JobMaterialsTab jobRef={job.ref} />}
       {view === "sor" && tabs.some(({ value }) => value === "sor") && (
         <JobSorTab

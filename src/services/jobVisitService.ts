@@ -6,6 +6,9 @@ import type {
   AnswerJobVisitRiskAssessmentRequestBody,
   CreateJobVisitCustomMethodStatementRequestBody,
   CreateJobVisitCustomRiskAssessmentRequestBody,
+  CreateJobVisitLeaderNoteImageUploadUrlsRequestBody,
+  CreateJobVisitLeaderNoteImageUploadUrlsResponse,
+  CreateJobVisitLeaderNoteRequestBody,
   CreateJobVisitRequestBody,
   CreateJobVisitResponse,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
@@ -24,6 +27,7 @@ import type {
   StopAllJobVisitTimersResponse,
   UpdateJobVisitCustomMethodStatementRequestBody,
   UpdateJobVisitCustomRiskAssessmentRequestBody,
+  UpdateJobVisitLeaderNoteRequestBody,
   UpdateJobVisitRequestBody,
   UpdateJobVisitRiskAssessmentAnswerRequestBody,
   UpdateJobVisitResponse,
@@ -385,6 +389,103 @@ export const deleteJobVisitCustomMethodStatement = async ({
       "Job visit method statement deleted successfully"
     >
   >(`/job-visits/${jobVisitId}/custom-method-statements/${methodStatementId}`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/leader-notes/image-upload-urls. One upload URL and key per image, in the order asked.
+// FUNCTION
+export const createJobVisitLeaderNoteImageUploadUrls = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitLeaderNoteImageUploadUrlsRequestBody & {
+  jobVisitId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitLeaderNoteImageUploadUrlsResponse>
+  >(`/job-visits/${jobVisitId}/leader-notes/image-upload-urls`, body);
+
+  return response.data;
+};
+
+// Gets the upload URLs, uploads every image, and returns their keys in the order of the files. The keys are what the note APIs take.
+// FUNCTION
+export const uploadJobVisitLeaderNoteImages = async ({
+  jobVisitId,
+  images,
+}: {
+  jobVisitId: string;
+  images: File[];
+}) => {
+  const response = await createJobVisitLeaderNoteImageUploadUrls({
+    jobVisitId,
+    // NOTE: the note form already refused any type other than JPEG and PNG
+    images: images.map((image) => ({
+      contentType: image.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { imageUploadUrls } = response.data;
+
+  await Promise.all(
+    imageUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, images[index]),
+    ),
+  );
+
+  return imageUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/leader-notes. The images are keys from the upload step, never URLs.
+// FUNCTION
+export const createJobVisitLeaderNote = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitLeaderNoteRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit leader note added successfully"
+    >
+  >(`/job-visits/${jobVisitId}/leader-notes`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/leader-notes/:leaderNoteId. images is the complete list the note has afterwards.
+// FUNCTION
+export const updateJobVisitLeaderNote = async ({
+  jobVisitId,
+  leaderNoteId,
+  ...body
+}: UpdateJobVisitLeaderNoteRequestBody & {
+  jobVisitId: string;
+  leaderNoteId: string;
+}) => {
+  const response = await axiosClient.patch<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit leader note changed successfully"
+    >
+  >(`/job-visits/${jobVisitId}/leader-notes/${leaderNoteId}`, body);
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/leader-notes/:leaderNoteId. The note and its images are deleted for good.
+// FUNCTION
+export const deleteJobVisitLeaderNote = async ({
+  jobVisitId,
+  leaderNoteId,
+}: {
+  jobVisitId: string;
+  leaderNoteId: string;
+}) => {
+  const response = await axiosClient.delete<
+    SuccessApiResponse<
+      JobVisitTimerResponseData,
+      "Job visit leader note deleted successfully"
+    >
+  >(`/job-visits/${jobVisitId}/leader-notes/${leaderNoteId}`);
 
   return response.data;
 };

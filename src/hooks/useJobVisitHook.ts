@@ -17,9 +17,11 @@ import {
   createJobVisit,
   createJobVisitCustomMethodStatement,
   createJobVisitCustomRiskAssessment,
+  createJobVisitLeaderNote,
   deleteJobVisit,
   deleteJobVisitCustomMethodStatement,
   deleteJobVisitCustomRiskAssessment,
+  deleteJobVisitLeaderNote,
   getJobVisitDetails,
   getJobVisits,
   pauseAllJobVisitTimers,
@@ -31,7 +33,9 @@ import {
   updateJobVisit,
   updateJobVisitCustomMethodStatement,
   updateJobVisitCustomRiskAssessment,
+  updateJobVisitLeaderNote,
   updateJobVisitRiskAssessmentAnswer,
+  uploadJobVisitLeaderNoteImages,
   uploadJobVisitRiskAssessmentPhotos,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
@@ -64,6 +68,10 @@ export const JOB_VISIT_KEYS = {
   deleteCustomRiskAssessment: ["jobVisits", "deleteCustomRiskAssessment"],
   updateCustomMethodStatement: ["jobVisits", "updateCustomMethodStatement"],
   deleteCustomMethodStatement: ["jobVisits", "deleteCustomMethodStatement"],
+  uploadLeaderNoteImages: ["jobVisits", "uploadLeaderNoteImages"],
+  createLeaderNote: ["jobVisits", "createLeaderNote"],
+  updateLeaderNote: ["jobVisits", "updateLeaderNote"],
+  deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
 } as const;
 
 // FUNCTION
@@ -396,6 +404,68 @@ export const useDeleteJobVisitCustomMethodStatement = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.deleteCustomMethodStatement,
     mutationFn: deleteJobVisitCustomMethodStatement,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// NOTE: no success toast, because this is only the first step of saving a note. The result is the list of image keys for the note call.
+// FUNCTION
+export const useUploadJobVisitLeaderNoteImages = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadLeaderNoteImages,
+    mutationFn: uploadJobVisitLeaderNoteImages,
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// FUNCTION
+export const useCreateJobVisitLeaderNote = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createLeaderNote,
+    mutationFn: createJobVisitLeaderNote,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useUpdateJobVisitLeaderNote = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.updateLeaderNote,
+    mutationFn: updateJobVisitLeaderNote,
+    onSuccess: (response, { jobVisitId }) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useDeleteJobVisitLeaderNote = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.deleteLeaderNote,
+    mutationFn: deleteJobVisitLeaderNote,
     onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);

@@ -201,6 +201,8 @@ export interface JobVisitResponseData {
   methodStatements: JobVisitMethodStatement[];
   // The active checks of the visit's type when it was created, oldest first
   riskAssessments: JobVisitRiskAssessment[];
+  // The notes of the gang leader, oldest first (APIs 21 and 22). Empty until one is added
+  leaderNotes: JobVisitLeaderNote[];
   visitTimeSheet: JobVisitTimeSheet[];
   sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists
@@ -513,3 +515,109 @@ export interface UpdateJobVisitCustomMethodStatementRequestBody {
 
 // API 20: DELETE /api/v1/job-visits/:id/custom-method-statements/:methodStatementId (200 Job visit method statement deleted successfully)
 // Only a step added to this visit. No body
+
+// ============================================================================
+// APIS 21 AND 22: leader notes of one visit
+// ============================================================================
+
+// A note the gang leader (or the person covering them) wrote on the visit.
+// createdByUserId is not sent: use createdByUserDetails._id
+export interface JobVisitLeaderNote {
+  _id: string;
+  title: string;
+  text: string;
+  // Each a complete presigned URL valid for 5 minutes (use it in <img src>, do
+  // not store it, read the visit again when it expires). Empty for a note
+  // without images
+  images: string[];
+  // null if the user no longer exists
+  createdByUserDetails: JobVisitUser | null;
+  // ISO 8601 date-time strings
+  createdAt: string;
+  updatedAt: string;
+}
+
+// API 21: POST /api/v1/job-visits/:id/leader-notes/image-upload-urls (200 Image upload URLs created successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started and not stopped
+export interface CreateJobVisitLeaderNoteImageUploadUrlsRequestBody {
+  // From 1 to 5, one entry per image
+  images: { contentType: "image/jpeg" | "image/png" }[];
+}
+
+// Send each file to its uploadUrl with PUT (the Content-Type header must be the
+// contentType you asked for, and no cookie is sent), then keep the key of every
+// image that uploaded
+export interface JobVisitLeaderNoteImageUploadUrl {
+  // The S3 key chosen by the server. The key is what is kept, not the URL
+  key: string;
+  // A presigned URL for the PUT, valid for expiresInSeconds
+  uploadUrl: string;
+  expiresInSeconds: number;
+}
+
+// The entries are in the order of the request
+export interface CreateJobVisitLeaderNoteImageUploadUrlsResponseData {
+  imageUploadUrls: JobVisitLeaderNoteImageUploadUrl[];
+}
+
+export type CreateJobVisitLeaderNoteImageUploadUrlsResponse =
+  | SuccessApiResponse<
+      CreateJobVisitLeaderNoteImageUploadUrlsResponseData,
+      "Image upload URLs created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 22: POST /api/v1/job-visits/:id/leader-notes (201 Job visit leader note added successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started and not stopped. Returns data.jobVisit
+export interface CreateJobVisitLeaderNoteRequestBody {
+  title: string;
+  text: string;
+  // Up to 5, each a key returned by API 21 for this visit (not a URL), sent
+  // once and not on another note. Default []
+  images?: string[];
+}
+
+// API 23: GET /api/v1/job-visits/:id/leader-notes (200 Job visit leader notes retrieved successfully)
+// Roofing planners and roofing operatives. Query: search (title or text), page, limit,
+// sortBy ("createdAt" | "title", default createdAt), sortOrder (default desc)
+export interface GetJobVisitLeaderNotesResponseData {
+  leaderNotes: JobVisitLeaderNote[];
+  pagination: Pagination;
+}
+
+export type GetJobVisitLeaderNotesResponse =
+  | SuccessApiResponse<
+      GetJobVisitLeaderNotesResponseData,
+      "Job visit leader notes retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// API 24: GET /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note retrieved successfully)
+export interface GetJobVisitLeaderNoteResponseData {
+  leaderNote: JobVisitLeaderNote;
+}
+
+export type GetJobVisitLeaderNoteResponse =
+  | SuccessApiResponse<
+      GetJobVisitLeaderNoteResponseData,
+      "Job visit leader note retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// API 25: DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note deleted successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. No body. The note and its images are deleted for good.
+// Returns data.jobVisit (the shape of the visit above)
+
+// API 26: PATCH /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note changed successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped. Returns data.jobVisit (the shape of the visit above). At least one field
+export interface UpdateJobVisitLeaderNoteRequestBody {
+  title?: string;
+  text?: string;
+  // The complete list the note will have afterwards, up to 5. Each entry is
+  // either the URL the visit returned for an image to keep, exactly as
+  // received, or the key of a new upload (API 21). Images left out are deleted
+  // for good, and [] removes them all. Leave it out to keep the images as they are
+  images?: string[];
+}

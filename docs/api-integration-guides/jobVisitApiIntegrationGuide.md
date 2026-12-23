@@ -5,35 +5,41 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) and the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause` and `resume` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
 
 ## 2. Endpoints
 
-| Method   | Endpoint                                                                      | Success                                                                      |
-| -------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `POST`   | `/api/v1/job-visits`                                                          | `201 Job visit created successfully`, `data.jobVisit`                        |
-| `GET`    | `/api/v1/job-visits`                                                          | `200 Job visits retrieved successfully`, `data.jobVisits`, `data.pagination` |
-| `GET`    | `/api/v1/job-visits/:id`                                                      | `200 Job visit retrieved successfully`, `data.jobVisit`                      |
-| `PATCH`  | `/api/v1/job-visits/:id`                                                      | `200 Job visit updated successfully`, `data.jobVisit`                        |
-| `DELETE` | `/api/v1/job-visits/:id`                                                      | `200 Job visit deleted successfully`, `data: null`                           |
-| `POST`   | `/api/v1/job-visits/:id/timers/start`                                         | `200 Job visit timers started successfully`, `data.jobVisit`                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/pause`                                         | `200 Job visit timers paused successfully`, `data.jobVisit`                  |
-| `POST`   | `/api/v1/job-visits/:id/timers/resume`                                        | `200 Job visit timers resumed successfully`, `data.jobVisit`                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/stop`                                          | `200 Job visit timers stopped successfully`, `data.jobVisit`                 |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`                                 | `200 Job visit timer paused successfully`, `data.jobVisit`                   |
-| `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`                                | `200 Job visit timer resumed successfully`, `data.jobVisit`                  |
-| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`                   | `200 Job visit risk assessment answered successfully`, `data.jobVisit`       |
-| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`            | `200 Job visit risk assessment answer updated successfully`, `data.jobVisit` |
-| `POST`   | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls` | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`         |
-| `POST`   | `/api/v1/job-visits/:id/custom-risk-assessments`                              | `201 Job visit risk assessment added successfully`, `data.jobVisit`          |
-| `PATCH`  | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment changed successfully`, `data.jobVisit`        |
-| `DELETE` | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment deleted successfully`, `data.jobVisit`        |
-| `POST`   | `/api/v1/job-visits/:id/custom-method-statements`                             | `201 Job visit method statement added successfully`, `data.jobVisit`         |
-| `PATCH`  | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement changed successfully`, `data.jobVisit`       |
-| `DELETE` | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement deleted successfully`, `data.jobVisit`       |
+| Method   | Endpoint                                                                      | Success                                                                                    |
+| -------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST`   | `/api/v1/job-visits`                                                          | `201 Job visit created successfully`, `data.jobVisit`                                      |
+| `GET`    | `/api/v1/job-visits`                                                          | `200 Job visits retrieved successfully`, `data.jobVisits`, `data.pagination`               |
+| `GET`    | `/api/v1/job-visits/:id`                                                      | `200 Job visit retrieved successfully`, `data.jobVisit`                                    |
+| `PATCH`  | `/api/v1/job-visits/:id`                                                      | `200 Job visit updated successfully`, `data.jobVisit`                                      |
+| `DELETE` | `/api/v1/job-visits/:id`                                                      | `200 Job visit deleted successfully`, `data: null`                                         |
+| `POST`   | `/api/v1/job-visits/:id/timers/start`                                         | `200 Job visit timers started successfully`, `data.jobVisit`                               |
+| `POST`   | `/api/v1/job-visits/:id/timers/pause`                                         | `200 Job visit timers paused successfully`, `data.jobVisit`                                |
+| `POST`   | `/api/v1/job-visits/:id/timers/resume`                                        | `200 Job visit timers resumed successfully`, `data.jobVisit`                               |
+| `POST`   | `/api/v1/job-visits/:id/timers/stop`                                          | `200 Job visit timers stopped successfully`, `data.jobVisit`                               |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`                                 | `200 Job visit timer paused successfully`, `data.jobVisit`                                 |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`                                | `200 Job visit timer resumed successfully`, `data.jobVisit`                                |
+| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`                   | `200 Job visit risk assessment answered successfully`, `data.jobVisit`                     |
+| `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`            | `200 Job visit risk assessment answer updated successfully`, `data.jobVisit`               |
+| `POST`   | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls` | `200 Photo upload URLs created successfully`, `data.photoUploadUrls`                       |
+| `POST`   | `/api/v1/job-visits/:id/custom-risk-assessments`                              | `201 Job visit risk assessment added successfully`, `data.jobVisit`                        |
+| `PATCH`  | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment changed successfully`, `data.jobVisit`                      |
+| `DELETE` | `/api/v1/job-visits/:id/custom-risk-assessments/:riskAssessmentId`            | `200 Job visit risk assessment deleted successfully`, `data.jobVisit`                      |
+| `POST`   | `/api/v1/job-visits/:id/custom-method-statements`                             | `201 Job visit method statement added successfully`, `data.jobVisit`                       |
+| `PATCH`  | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement changed successfully`, `data.jobVisit`                     |
+| `DELETE` | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId`          | `200 Job visit method statement deleted successfully`, `data.jobVisit`                     |
+| `POST`   | `/api/v1/job-visits/:id/leader-notes/image-upload-urls`                       | `200 Image upload URLs created successfully`, `data.imageUploadUrls`                       |
+| `GET`    | `/api/v1/job-visits/:id/leader-notes`                                         | `200 Job visit leader notes retrieved successfully`, `data.leaderNotes`, `data.pagination` |
+| `GET`    | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note retrieved successfully`, `data.leaderNote`                      |
+| `PATCH`  | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note changed successfully`, `data.jobVisit`                          |
+| `DELETE` | `/api/v1/job-visits/:id/leader-notes/:leaderNoteId`                           | `200 Job visit leader note deleted successfully`, `data.jobVisit`                          |
+| `POST`   | `/api/v1/job-visits/:id/leader-notes`                                         | `201 Job visit leader note added successfully`, `data.jobVisit`                            |
 
 ## 3. Create
 
@@ -74,6 +80,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `ramsCompleted`    | `boolean`                    | `false` on a new visit. `true` once every risk assessment question has an answer (set by the answer API, section 11)                                                                                                                                                                                                                                                                                                                    |
 | `methodStatements` | `array`                      | A copy of the active method statement steps of the visit's type (roofing or scaffolding) when it was created, in step order. Each has `methodStatementId`, `activityType` (scaffolding only, else `null`), `stepOrder`, `title`, `description`, `isCustom` (`true` for a step the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the step is edited                                        |
 | `riskAssessments`  | `array`                      | A copy of the active risk assessment checks of the visit's type when it was created, oldest first. Each has `riskAssessmentId`, `activityTypes` (scaffolding only, else `[]`), `hazardTitle`, `questionText`, `helpText`, `isCritical`, `isPhotoRequired`, `isCustom` (`true` for a question the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the check is edited                        |
+| `leaderNotes`      | `array`                      | The notes of the gang leader, oldest first. Empty until one is added (section 15). Each has `_id`, `title`, `text`, `images` (signed URLs, empty for a note without images), `createdByUserDetails` (`_id`, `fullName`, `employeeId`, `role`; `null` if the user no longer exists), `createdAt` and `updatedAt`                                                                                                                         |
 | `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9)                                                                                                                                                                                                                                                                                                                           |
 | `sorLines`         | `array`                      | Empty on a new visit                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `jobDetails`       | `object \| null`             | `_id`, `jobType`, `source`, `connectReference`, `address`, `status`                                                                                                                                                                                                                                                                                                                                                                     |
@@ -82,7 +89,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `createdAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `updatedAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-**Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `riskAssessments[].photos` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
+**Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `riskAssessments[].photos` and `leaderNotes[].images` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
 
 ## 4. List
 
@@ -427,3 +434,165 @@ The gang leader can add risk assessment questions and method statement steps tha
 | `404`  | `The selected risk assessment question was not found on this visit. Refresh the visit and select it again` | The id is not one of the visit's questions                                       |
 | `404`  | `The selected method statement step was not found on this visit. Refresh the visit and select it again`    | The id is not one of the visit's steps                                           |
 | `409`  | `The job visit was changed by another request. Please try again`                                           | The visit changed at the same moment: read it again                              |
+
+## 15. Add a Leader Note
+
+The gang leader can write notes on a visit, each with a title, a text and up to 5 optional images. Images do not travel through this API: the file goes straight to the private S3 bucket (the same three steps as section 12), so adding a note takes **two calls when it has images, and one when it has none**.
+
+Only the roofing operative who leads the visit's gang today (or the one covering the leader) can use both endpoints, and the visit must be `planned` with its timer **started and not stopped** (a person's timer is running or paused). Before the timer starts, or after every timer is stopped, both are refused.
+
+### 15.1 Get image upload URLs
+
+`POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`
+
+```json
+{ "images": [{ "contentType": "image/jpeg" }, { "contentType": "image/png" }] }
+```
+
+| Field                  | Type                            | Notes                                 |
+| ---------------------- | ------------------------------- | ------------------------------------- |
+| `images`               | `{ contentType }[]`             | Required, from 1 to 5 entries         |
+| `images[].contentType` | `"image/jpeg"` \| `"image/png"` | Required. The file type of that image |
+
+Success is `200 Image upload URLs created successfully`:
+
+```json
+{
+  "imageUploadUrls": [
+    {
+      "key": "job-visits/<visitId>/leader-notes/<uuid>.jpg",
+      "uploadUrl": "https://<bucket>.s3.<region>.amazonaws.com/...?X-Amz-Signature=...",
+      "expiresInSeconds": 300
+    }
+  ]
+}
+```
+
+- Send each file to its `uploadUrl` with `PUT`. The body is the file itself and the `Content-Type` header must be the same `contentType` you asked for. This request goes to S3, not to this API, and carries no cookie. Keep the `key` of every image that uploaded.
+- The entries come back in the order you asked for them. An `uploadUrl` works for 5 minutes (`expiresInSeconds`); after that, ask again.
+- This endpoint stores nothing and does not check the upload. A URL that is never used leaves nothing behind.
+
+### 15.2 Add the note
+
+`POST /api/v1/job-visits/:id/leader-notes`
+
+```json
+{
+  "title": "Rotten fascia boards",
+  "text": "Found rotten fascia on the north side, needs a variation.",
+  "images": ["job-visits/<visitId>/leader-notes/<uuid>.jpg"]
+}
+```
+
+| Field    | Type       | Notes                                                                                                      |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| `title`  | `string`   | Required, not empty                                                                                        |
+| `text`   | `string`   | Required, not empty                                                                                        |
+| `images` | `string[]` | Optional, default `[]`, up to 5, none empty, none twice. Keys from section 15.1 for this visit, never URLs |
+
+- Success is `201 Job visit leader note added successfully` with `data.jobVisit` in the shape of section 3. The new note is the last entry of `leaderNotes`; its `createdByUserDetails` is you.
+- To change a note see section 15.3, to delete one section 15.4.
+- The server refuses a key that was not given for this visit, or that is already on another note of the visit. Nothing is saved.
+- Every note is recorded in the audit log.
+
+### 15.3 Change a note
+
+`PATCH /api/v1/job-visits/:id/leader-notes/:leaderNoteId`
+
+Only the leader of the visit's gang, on a `planned` visit whose timer is **started and not stopped**. Every field is optional, but at least one must be sent; only the fields you send change.
+
+```json
+{
+  "title": "Rotten fascia boards (north)",
+  "text": "Updated text",
+  "images": ["<an image already on the note>", "<key of a new upload>"]
+}
+```
+
+| Field    | Type       | Notes                                                                                                                             |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `title`  | `string`   | Not empty                                                                                                                         |
+| `text`   | `string`   | Not empty                                                                                                                         |
+| `images` | `string[]` | Up to 5, none empty, none twice. **The complete list the note will have afterwards.** Leave it out to keep the images as they are |
+
+Each entry of `images` is one of:
+
+- **An image already on the note.** Send the URL the visit returned for it, exactly as received (even if it has expired). Entries you leave out are removed.
+- **A new image.** Upload it first (section 15.1) and send its `key`, not its URL.
+
+| What you want                 | What to send                                         |
+| ----------------------------- | ---------------------------------------------------- |
+| Change only the title or text | Leave `images` out                                   |
+| Remove every image            | `"images": []`                                       |
+| Remove some                   | Only the URLs of the images to keep                  |
+| Replace some                  | The URLs of the images to keep, plus the new keys    |
+| Add images                    | All the current URLs, plus the new keys (5 in total) |
+| Replace every image           | The new keys only                                    |
+
+- **Removed images are deleted** from the storage, so they cannot be recovered. A failed storage delete does not fail the request.
+- An image that is neither on this note nor an upload for this visit, or that is already on another note, is refused. Nothing is saved or deleted.
+- Success is `200 Job visit leader note changed successfully` with `data.jobVisit`. The note's `updatedAt` changes. Any leader of the gang can change any note of the visit.
+- The change is recorded in the audit log.
+
+### 15.4 Delete a note
+
+`DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`
+
+No body. Only the leader of the visit's gang, on a `planned` visit whose timer is **started and not stopped**: once every timer is stopped, a note can no longer be deleted. Success is `200 Job visit leader note deleted successfully` with `data.jobVisit`. The note and its images are deleted for good and cannot be recovered. The deletion is recorded in the audit log.
+
+### 15.5 Errors
+
+| Status | Message                                                                                                                                                    | When                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                                                                                    | An invalid id, `Images are required`, `Send at least one image`, `A maximum of 5 images can be requested at once`, `Content type must be image/jpeg or image/png`, `Title is required`, `Text is required`, `An image cannot be empty`, `A maximum of 5 images can be sent`, `Title cannot be empty`, `Text cannot be empty`, `At least one field must be provided for update`, or an unknown field |
+| `400`  | `Images can only be uploaded for the notes of a planned visit`                                                                                             | 15.1: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                           |
+| `400`  | `Notes can only be added to a planned visit`                                                                                                               | 15.2: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                           |
+| `400`  | `The images must be the ones uploaded for this visit's notes. Request upload URLs, upload the images and send their keys`                                  | 15.2: an image is not a key given for this visit, or is sent twice                                                                                                                                                                                                                                                                                                                                  |
+| `400`  | `An image is already on another note of this visit. Upload a new image for this note`                                                                      | 15.2: an image key is already on another note                                                                                                                                                                                                                                                                                                                                                       |
+| `400`  | `Images for the notes of a visit can only be uploaded while its timer is started. Start the timer first`                                                   | 15.1: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                       |
+| `400`  | `Notes can only be added to a visit while its timer is started. Start the timer first`                                                                     | 15.2: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                       |
+| `400`  | `Notes can only be deleted from a planned visit`                                                                                                           | 15.4: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                           |
+| `400`  | `Notes can only be deleted from a visit while its timer is started. Start the timer first`                                                                 | 15.4: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                       |
+| `403`  | `Only the leader of this gang can delete notes from its visits`                                                                                            | 15.4: the signed-in operative does not lead the visit's gang                                                                                                                                                                                                                                                                                                                                        |
+| `404`  | `The selected leader note was not found on this visit. Refresh the visit and select it again`                                                              | 15.3 and 15.4: the id is not one of the visit's notes                                                                                                                                                                                                                                                                                                                                               |
+| `400`  | `Notes can only be changed on a planned visit`                                                                                                             | 15.3: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                           |
+| `400`  | `Notes can only be changed on a visit while its timer is started. Start the timer first`                                                                   | 15.3: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                       |
+| `400`  | `The images must be the ones already on this note or the ones uploaded for this visit's notes. Request upload URLs, upload the images and send their keys` | 15.3: an image is not on the note, is not an upload for this visit, is on another note, or is sent twice                                                                                                                                                                                                                                                                                            |
+| `403`  | `Only the leader of this gang can change notes of its visits`                                                                                              | 15.3: the signed-in operative does not lead the visit's gang                                                                                                                                                                                                                                                                                                                                        |
+| `403`  | `Only the leader of this gang can upload images for the notes of its visits`                                                                               | 15.1: the signed-in operative does not lead the visit's gang                                                                                                                                                                                                                                                                                                                                        |
+| `403`  | `Only the leader of this gang can add notes to its visits`                                                                                                 | 15.2: the signed-in operative does not lead the visit's gang                                                                                                                                                                                                                                                                                                                                        |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                                         | No visit has this id                                                                                                                                                                                                                                                                                                                                                                                |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                                               | The visit's gang no longer exists                                                                                                                                                                                                                                                                                                                                                                   |
+| `409`  | `The job visit was changed by another request. Please try again`                                                                                           | 15.2, 15.3 and 15.4: the visit changed at the same moment: read it again                                                                                                                                                                                                                                                                                                                            |
+
+## 16. List and Get Leader Notes
+
+Roofing planners and roofing operatives can read the notes of a visit, the same as the visit itself (any operative, not only the leader). A note is the shape of an entry of `leaderNotes` (section 3): `_id`, `title`, `text`, `images` (signed URLs valid for 5 minutes, read again when they expire), `createdByUserDetails`, `createdAt` and `updatedAt`.
+
+### 16.1 List
+
+`GET /api/v1/job-visits/:id/leader-notes`
+
+| Parameter   | Values               | Default     | Notes                                               |
+| ----------- | -------------------- | ----------- | --------------------------------------------------- |
+| `search`    | text                 |             | Matches part of the `title` or the `text`, any case |
+| `page`      | 1 or more            | `1`         |                                                     |
+| `limit`     | 1 to 100             | `10`        |                                                     |
+| `sortBy`    | `createdAt`, `title` | `createdAt` |                                                     |
+| `sortOrder` | `asc`, `desc`        | `desc`      | Newest first by default                             |
+
+Success is `200 Job visit leader notes retrieved successfully` with `data.leaderNotes` and `data.pagination` (`{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`). A visit without notes returns an empty `leaderNotes`. An unknown parameter returns `400 Validation failed`.
+
+### 16.2 Get one
+
+`GET /api/v1/job-visits/:id/leader-notes/:leaderNoteId`
+
+Success is `200 Job visit leader note retrieved successfully` with `data.leaderNote`.
+
+### 16.3 Errors
+
+| Status | Message                                                                                       | When                                                  |
+| ------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                       | An invalid id, a bad query value, or an unknown field |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`            | No visit has this id                                  |
+| `404`  | `The selected leader note was not found on this visit. Refresh the visit and select it again` | 16.2: the id is not one of the visit's notes          |

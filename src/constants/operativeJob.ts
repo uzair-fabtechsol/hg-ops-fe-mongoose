@@ -1,16 +1,8 @@
 import { z } from "zod";
 
 import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseType";
-import type { LeaderNoteScope, VisitTimerStatus } from "@/types/operative";
+import type { LeaderNoteValues, VisitTimerStatus } from "@/types/operative";
 import type { StatusTone } from "@/types/ui";
-
-export const LEADER_NOTE_SCOPE_OPTIONS: {
-  value: LeaderNoteScope;
-  label: string;
-}[] = [
-  { value: "visit", label: "This visit" },
-  { value: "job", label: "Whole job" },
-];
 
 export const URGENCY_OPTIONS = [
   { value: "Today", label: "Today" },
@@ -32,11 +24,6 @@ export const MATERIAL_SUGGESTIONS = [
   "Ridge tiles",
   "Breathable felt (roll)",
 ];
-
-export const JOB_LEADER_NOTE_SCHEMA = z.object({
-  scope: z.enum(["visit", "job"]),
-  text: z.string().trim().min(1, "Type a note first"),
-});
 
 export const MATERIAL_REQUEST_SCHEMA = z.object({
   item: z.string().trim().min(1, "Say what you need"),
@@ -166,3 +153,39 @@ export const CUSTOM_RISK_ASSESSMENT_DEFAULTS = {
 };
 
 export const CUSTOM_METHOD_STATEMENT_DEFAULTS = { title: "", description: "" };
+
+// NOTE: the API accepts up to 5 images per note, and only these two file types
+export const LEADER_NOTE_MAX_IMAGES = 5;
+
+export const LEADER_NOTE_IMAGE_TYPES = ["image/jpeg", "image/png"];
+
+export const LEADER_NOTE_SCHEMA = z
+  .object({
+    title: z.string().trim().min(1, "Enter a title"),
+    text: z.string().trim().min(1, "Type the note"),
+    // The URLs of the saved images that stay on the note
+    keptImages: z.array(z.string().min(1)),
+    // The new files, uploaded when the note is saved
+    images: z
+      .array(z.instanceof(File))
+      .refine(
+        (files) =>
+          files.every((file) => LEADER_NOTE_IMAGE_TYPES.includes(file.type)),
+        "Only JPEG or PNG images can be uploaded",
+      ),
+  })
+  .refine(
+    (values) =>
+      values.keptImages.length + values.images.length <= LEADER_NOTE_MAX_IMAGES,
+    {
+      path: ["images"],
+      message: `A note can have at most ${LEADER_NOTE_MAX_IMAGES} images`,
+    },
+  );
+
+export const LEADER_NOTE_DEFAULTS: LeaderNoteValues = {
+  title: "",
+  text: "",
+  keptImages: [],
+  images: [],
+};
