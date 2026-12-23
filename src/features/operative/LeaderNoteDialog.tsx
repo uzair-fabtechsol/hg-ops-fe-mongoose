@@ -80,7 +80,7 @@ const LeaderNoteDialog = ({
       <FormTextareaField
         control={control}
         name="description"
-        label="Note *"
+        label="Description *"
         placeholder="Type what the office or the next gang needs to know..."
         error={errors.description?.message}
       />
