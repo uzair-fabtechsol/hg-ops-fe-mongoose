@@ -61,7 +61,7 @@ const ContractActionsMenu = ({ contract }: ContractActionsMenuProps) => {
         icon={Trash2}
         title="Delete this contract?"
         description="This cannot be undone."
-        message={`${title} (${code}) and its SOR line copies will be permanently deleted. A contract used by jobs cannot be deleted, so make it inactive instead.`}
+        message={`${title} (${code}) and its SOR line copies will be permanently deleted. A contract that has any job cannot be changed or deleted.`}
         confirmLabel="Delete contract"
         onConfirm={handleDelete}
         isPending={isDeleting}

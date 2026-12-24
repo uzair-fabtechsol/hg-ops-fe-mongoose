@@ -900,3 +900,36 @@ export type UpdateJobVisitSorLineResponse =
       "Job visit SOR quantity recorded successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 42: GET /api/v1/job-visits/:id/sor-lines/available
+// ============================================================================
+
+// An SOR line of the job's company that is not on the visit. No rate
+export interface JobVisitAvailableSorLine {
+  // The id of the SOR line (not a contract line id)
+  _id: string;
+  code: string;
+  description: string;
+  unit: "M" | "M2" | "M3" | "EACH" | "HOUR" | "WEEK" | "PAIR" | "ITEM";
+}
+
+export interface GetJobVisitAvailableSorLinesQueryParams {
+  // Matches the code or description
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface GetJobVisitAvailableSorLinesResponseData {
+  // Both null when the job has no contract, so SOR does not apply
+  sorLines: JobVisitAvailableSorLine[] | null;
+  pagination: Pagination | null;
+}
+
+export type GetJobVisitAvailableSorLinesResponse =
+  | SuccessApiResponse<
+      GetJobVisitAvailableSorLinesResponseData,
+      "Available SOR lines retrieved successfully"
+    >
+  | ApiErrorResponse;

@@ -224,11 +224,9 @@ export type UpdateContractResponse =
 // API 5: DELETE /api/v1/contracts/:id (Delete)
 // ============================================================================
 
-// data of a 400 when jobs block an update or delete: only the counts that apply
+// data of a 400 when a contract cannot be updated or deleted because it has jobs
 export interface ContractGuardErrorData {
-  jobs?: number;
-  jobVisits?: number;
-  unfinishedJobs?: number;
+  jobs: number;
 }
 
 export type DeleteContractResponse =

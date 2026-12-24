@@ -12,6 +12,7 @@ import type {
   JobVisitResponseData,
   ListJobVisitsQuery,
   GetJobVisitSorLinesQueryParams,
+  GetJobVisitAvailableSorLinesQueryParams,
 } from "@/response-types/jobVisitResponseType";
 import {
   answerJobVisitRiskAssessment,
@@ -51,6 +52,7 @@ import {
   uploadJobVisitLeaderNoteImages,
   uploadJobVisitRiskAssessmentPhotos,
   getJobVisitSorLines,
+  getJobVisitAvailableSorLines,
   updateJobVisitSorLine,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
@@ -64,6 +66,7 @@ type GetJobVisitSuccess = Extract<GetJobVisitResponse, { status: "success" }>;
 export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
   sorLines: ["jobVisits", "sorLines"],
+  availableSorLines: ["jobVisits", "availableSorLines"],
   updateSorLine: ["jobVisits", "updateSorLine"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
@@ -714,6 +717,20 @@ export const useGetJobVisitSorLines = (
   useQuery({
     queryKey: [...JOB_VISIT_KEYS.sorLines, jobVisitId, query],
     queryFn: () => getJobVisitSorLines(jobVisitId, query),
+    enabled: Boolean(jobVisitId),
+    // The current rows stay on screen while another page or search loads
+    placeholderData: keepPreviousData,
+  });
+
+// Waits until there is a job visit ID
+// FUNCTION
+export const useGetJobVisitAvailableSorLines = (
+  jobVisitId: string,
+  query: GetJobVisitAvailableSorLinesQueryParams,
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.availableSorLines, jobVisitId, query],
+    queryFn: () => getJobVisitAvailableSorLines(jobVisitId, query),
     enabled: Boolean(jobVisitId),
     // The current rows stay on screen while another page or search loads
     placeholderData: keepPreviousData,

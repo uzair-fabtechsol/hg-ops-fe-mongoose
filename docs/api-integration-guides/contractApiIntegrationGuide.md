@@ -88,23 +88,16 @@ A `400 Validation failed` has these field messages: `Title is required`, `Refere
 
 `DELETE /api/v1/contracts/:id` takes no body.
 
-What jobs block:
+**A contract that has any job cannot be changed or deleted**, whatever the status of the job or the contract. That includes making it inactive. For new terms, create a new contract. Hide or disable the edit and delete actions for such a contract, or show the message below.
 
-- Any job: changing the client or company, and deleting.
-- A job that is not completed: making the contract inactive.
-- A visit that is not cancelled: dates that would leave it outside.
-- A visit that used a line: removing that line.
-
-| Status | Message                                                                                                                                       | Where                          |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                                          | Update, delete                 |
-| `400`  | `The client and company of contract <reference> cannot be changed because <n> job(s) use it. Create a new contract instead`                   | Update, `data.jobs`            |
-| `400`  | `<client> is a private client, so the contract cannot be moved to them. Only platform clients can have contracts`                             | Update (a newly chosen client) |
-| `400`  | `<client> is not linked to <company>, so the contract cannot be moved to them. Add the company to the client and try again`                   | Update                         |
-| `400`  | `End date cannot be before start date. Change one of the dates and try again`                                                                 | Update                         |
-| `400`  | `The dates of contract <reference> cannot be changed because <n> job visit(s) would fall outside them. Choose dates that include every visit` | Update, `data.jobVisits`       |
-| `400`  | `Contract <reference> cannot be made inactive because <n> job(s) are not completed. Complete them first`                                      | Update, `data.unfinishedJobs`  |
-| `409`  | `The contract was changed by another request. Please try again`                                                                               | Update                         |
-| `400`  | `Contract <reference> cannot be deleted because jobs use it. Make it inactive instead`                                                        | Delete, `data.jobs`            |
+| Status | Message                                                                                                                     | Where                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                        | Update, delete                 |
+| `400`  | `Contract <reference> cannot be changed because it has <n> job(s). Create a new contract instead`                           | Update, `data.jobs`            |
+| `400`  | `<client> is a private client, so the contract cannot be moved to them. Only platform clients can have contracts`           | Update (a newly chosen client) |
+| `400`  | `<client> is not linked to <company>, so the contract cannot be moved to them. Add the company to the client and try again` | Update                         |
+| `400`  | `End date cannot be before start date. Change one of the dates and try again`                                               | Update                         |
+| `409`  | `The contract was changed by another request. Please try again`                                                             | Update                         |
+| `400`  | `Contract <reference> cannot be deleted because it has <n> job(s)`                                                          | Delete, `data.jobs`            |
 
 An empty update returns `400 Validation failed` with `At least one field must be provided for update`. On `409`, reload the contract and retry.

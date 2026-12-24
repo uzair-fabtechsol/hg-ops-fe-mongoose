@@ -144,6 +144,11 @@ export type QuantityValues = { quantity: string };
 
 export type JobSorTabProps = { visitId: string };
 
+export type SorListDialogProps = {
+  visitId: string;
+  onClose: () => void;
+};
+
 export type SorQuantityDialogProps = {
   visitId: string;
   line: JobVisitSorLine;

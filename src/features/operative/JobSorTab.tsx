@@ -10,7 +10,6 @@ import AppTable from "@/components/common/AppTable";
 import EmptyState from "@/components/common/EmptyState";
 import SectionCard from "@/components/common/SectionCard";
 import { JOB_SOR_LINES_PER_PAGE } from "@/constants/operativeJob";
-import { SOR_LINE_UNIT_OPTIONS } from "@/constants/sorLine";
 import { useGetMe } from "@/hooks/useAuthHook";
 import {
   useGetJobVisitDetails,
@@ -19,13 +18,11 @@ import {
 import type { JobVisitSorLine } from "@/response-types/jobVisitResponseType";
 import type { JobSorTabProps } from "@/types/operative";
 import type { AppTableColumn } from "@/types/ui";
+import { getSorUnitLabel } from "@/utils/sorLine";
 import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
 
+import SorListDialog from "./SorListDialog";
 import SorQuantityDialog from "./SorQuantityDialog";
-
-// HELPER FUNCTIONS
-const getUnitLabel = (unit: JobVisitSorLine["unit"]) =>
-  SOR_LINE_UNIT_OPTIONS.find(({ value }) => value === unit)?.label ?? unit;
 
 // The SOR lines of this visit, and the quantity done of each. The gang leader records them.
 // CMP
@@ -34,6 +31,7 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [recording, setRecording] = useState<JobVisitSorLine | null>(null);
+  const [isListOpen, setIsListOpen] = useState(false);
   const me = useGetMe().data?.data;
   const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
   const { data, isPending, isError, isPlaceholderData, refetch } =
@@ -56,7 +54,7 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
     {
       key: "unit",
       label: "Unit",
-      render: ({ unit }) => getUnitLabel(unit),
+      render: ({ unit }) => getSorUnitLabel(unit),
     },
     { key: "quantity", label: "Quantity done" },
     ...(canRecord
@@ -119,8 +117,11 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
       <SectionCard
         title="SOR lines"
         icon={Tag}
-        // TODO: open the list once adding a SOR code has an API
-        action={<AppButton>Add SOR from the list</AppButton>}
+        action={
+          <AppButton onClick={() => setIsListOpen(true)}>
+            Add SOR from the list
+          </AppButton>
+        }
       >
         <div className="flex flex-col gap-4">
           <AppSearchBar
@@ -147,6 +148,10 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
           />
         </div>
       </SectionCard>
+
+      {isListOpen && (
+        <SorListDialog visitId={visitId} onClose={() => setIsListOpen(false)} />
+      )}
 
       {recording && (
         <SorQuantityDialog

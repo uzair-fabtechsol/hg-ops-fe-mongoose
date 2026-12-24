@@ -52,6 +52,8 @@ import type {
   UpdateJobVisitRiskAssessmentAnswerRequestBody,
   UpdateJobVisitResponse,
   SuccessApiResponse,
+  GetJobVisitAvailableSorLinesQueryParams,
+  GetJobVisitAvailableSorLinesResponse,
   GetJobVisitSorLinesQueryParams,
   GetJobVisitSorLinesResponse,
   UpdateJobVisitSorLineRequestBody,
@@ -737,6 +739,19 @@ export const getJobVisitSorLines = async (
     `/job-visits/${jobVisitId}/sor-lines`,
     { params: query },
   );
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/sor-lines/available
+// FUNCTION
+export const getJobVisitAvailableSorLines = async (
+  jobVisitId: string,
+  query: GetJobVisitAvailableSorLinesQueryParams,
+) => {
+  const response = await axiosClient.get<
+    Success<GetJobVisitAvailableSorLinesResponse>
+  >(`/job-visits/${jobVisitId}/sor-lines/available`, { params: query });
 
   return response.data;
 };
