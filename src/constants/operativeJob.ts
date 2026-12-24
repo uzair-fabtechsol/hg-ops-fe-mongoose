@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import type { JobVisitTimerEventType } from "@/response-types/jobVisitResponseType";
+import type {
+  CompleteJobVisitRequestBody,
+  JobVisitTimerEventType,
+} from "@/response-types/jobVisitResponseType";
 import type {
   AfterPhotosValues,
   BeforePhotosValues,
@@ -121,6 +124,31 @@ export const getRiskAssessmentAnswerSchema = (isPhotoRequired: boolean) =>
         message: "This question needs at least one photo",
       },
     );
+
+export const VISIT_OUTCOME_OPTIONS: {
+  value: CompleteJobVisitRequestBody["type"];
+  label: string;
+}[] = [
+  { value: "completed", label: "Completed" },
+  { value: "temporaryFix", label: "Temporary fix" },
+  { value: "variationRequired", label: "Variation required" },
+  { value: "scaffoldingRequired", label: "Scaffolding required" },
+  { value: "noAccess", label: "No access" },
+  { value: "unsafe", label: "Unsafe" },
+  { value: "other", label: "Other" },
+];
+
+export const COMPLETE_VISIT_SCHEMA = z.object({
+  type: z.enum(
+    VISIT_OUTCOME_OPTIONS.map(({ value }) => value),
+    "Choose the outcome",
+  ),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Describe the outcome")
+    .max(2000, "Use at most 2000 characters"),
+});
 
 export const PAUSE_TIMER_SCHEMA = z.object({
   reason: z.string().trim().min(1, "Give a reason for the pause"),

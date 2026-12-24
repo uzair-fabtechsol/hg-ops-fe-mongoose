@@ -1,3 +1,5 @@
+import type { z } from "zod";
+import type { COMPLETE_VISIT_SCHEMA } from "@/constants/operativeJob";
 import type { GangAssignment } from "@/response-types/gangResponseType";
 import type {
   JobVisitSorLine,
@@ -368,4 +370,11 @@ export type CustomMethodStatementDialogProps = {
   onClose: () => void;
   onSubmit: (values: CustomMethodStatementValues) => void;
   isPending: boolean;
+};
+
+export type CompleteVisitValues = z.infer<typeof COMPLETE_VISIT_SCHEMA>;
+
+export type CompleteVisitDialogProps = {
+  visitId: string;
+  onClose: () => void;
 };

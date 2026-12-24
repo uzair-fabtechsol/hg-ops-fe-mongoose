@@ -56,6 +56,10 @@ import type {
   GetJobVisitAvailableSorLinesResponse,
   AddJobVisitSorLinesRequestBody,
   AddJobVisitSorLinesResponse,
+  ChangeJobVisitStatusRequestBody,
+  ChangeJobVisitStatusResponse,
+  CompleteJobVisitRequestBody,
+  CompleteJobVisitResponse,
   GetJobVisitSorLinesQueryParams,
   GetJobVisitSorLinesResponse,
   UpdateJobVisitSorLineRequestBody,
@@ -785,6 +789,33 @@ export const updateJobVisitSorLine = async ({
   const response = await axiosClient.patch<
     Success<UpdateJobVisitSorLineResponse>
   >(`/job-visits/${jobVisitId}/sor-lines/${lineId}`, body);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/complete. Also stops every timer still running or paused
+// FUNCTION
+export const completeJobVisit = async ({
+  jobVisitId,
+  ...body
+}: CompleteJobVisitRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<Success<CompleteJobVisitResponse>>(
+    `/job-visits/${jobVisitId}/complete`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/status. Cancels or postpones the visit
+// FUNCTION
+export const changeJobVisitStatus = async ({
+  jobVisitId,
+  ...body
+}: ChangeJobVisitStatusRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.patch<
+    Success<ChangeJobVisitStatusResponse>
+  >(`/job-visits/${jobVisitId}/status`, body);
 
   return response.data;
 };

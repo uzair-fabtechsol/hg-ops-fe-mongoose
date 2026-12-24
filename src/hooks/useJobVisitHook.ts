@@ -53,6 +53,8 @@ import {
   uploadJobVisitRiskAssessmentPhotos,
   getJobVisitSorLines,
   getJobVisitAvailableSorLines,
+  completeJobVisit,
+  changeJobVisitStatus,
   addJobVisitSorLines,
   updateJobVisitSorLine,
 } from "@/services/jobVisitService";
@@ -70,6 +72,8 @@ export const JOB_VISIT_KEYS = {
   availableSorLines: ["jobVisits", "availableSorLines"],
   updateSorLine: ["jobVisits", "updateSorLine"],
   addSorLines: ["jobVisits", "addSorLines"],
+  complete: ["jobVisits", "complete"],
+  changeStatus: ["jobVisits", "changeStatus"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
   update: ["jobVisits", "update"],
@@ -192,11 +196,14 @@ const useSaveTimerVisit = () => {
   return (
     jobVisitId: string,
     response: { data: { jobVisit: JobVisitResponseData } },
-  ) =>
+  ) => {
     queryClient.setQueryData<GetJobVisitSuccess>(
       [...JOB_VISIT_KEYS.details, jobVisitId],
       (old) => old && { ...old, data: response.data },
     );
+    // NOTE: starting the timers moves the visit to ongoing, so the lists are old
+    queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.list });
+  };
 };
 
 // FUNCTION
@@ -779,5 +786,47 @@ export const useUpdateJobVisitSorLine = () => {
       queryClient.invalidateQueries({
         queryKey: [...JOB_VISIT_KEYS.sorLines, jobVisitId],
       }),
+  });
+};
+
+// FUNCTION
+export const useCompleteJobVisit = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.complete,
+    mutationFn: completeJobVisit,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the visit may have been changed elsewhere
+    onSettled: () =>
+      Promise.all(
+        [JOB_VISIT_KEYS.all, JOB_KEYS.all].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+  });
+};
+
+// FUNCTION
+export const useChangeJobVisitStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.changeStatus,
+    mutationFn: changeJobVisitStatus,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the visit may have been changed elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });
 };

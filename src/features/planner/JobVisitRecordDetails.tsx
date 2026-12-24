@@ -1,5 +1,5 @@
 // IMPORTS
-import { PencilLine, Trash2 } from "lucide-react";
+import { Ban, CalendarClock, PencilLine, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -19,7 +19,10 @@ import {
   useDeleteJobVisit,
   useGetJobVisitDetails,
 } from "@/hooks/useJobVisitHook";
-import type { JobVisitRecordDetailsProps } from "@/types/planner";
+import type {
+  JobVisitRecordDetailsProps,
+  VisitStatusAction,
+} from "@/types/planner";
 import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 import {
   getVisitGangItems,
@@ -28,6 +31,7 @@ import {
 } from "@/utils/jobVisitDetails";
 
 import JobVisitDialog from "./JobVisitDialog";
+import VisitStatusDialog from "./VisitStatusDialog";
 
 // Everything about the job visit with this ID
 // CMP
@@ -41,6 +45,9 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   const { data: jobResponse } = useGetJobDetails(jobId);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [statusAction, setStatusAction] = useState<VisitStatusAction | null>(
+    null,
+  );
   const { mutate: deleteVisit, isPending: isDeleting } = useDeleteJobVisit();
 
   // FUNCTIONS
@@ -70,6 +77,9 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
 
   // NOTE: the API changes or deletes only a planned visit
   const isPlanned = visit.status === "planned";
+  // NOTE: the API postpones a planned or ongoing visit, and cancels a postponed one too
+  const canPostpone = isPlanned || visit.status === "ongoing";
+  const canCancel = canPostpone || visit.status === "postponed";
   // NOTE: the API sends null when the job or gang no longer exists, so its section is left out
   const sections = [
     { title: "Visit details", items: getVisitItems(visit) },
@@ -94,6 +104,24 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               label={camelToTitleCase(visit.status)}
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
+            {canPostpone && (
+              <AppButton
+                variant="outline"
+                leftIcon={<AppIcon icon={CalendarClock} inheritColor />}
+                onClick={() => setStatusAction("postponed")}
+              >
+                Postpone
+              </AppButton>
+            )}
+            {canCancel && (
+              <AppButton
+                variant="outline"
+                leftIcon={<AppIcon icon={Ban} inheritColor />}
+                onClick={() => setStatusAction("cancelled")}
+              >
+                Cancel visit
+              </AppButton>
+            )}
             {isPlanned && (
               <>
                 <AppButton
@@ -127,6 +155,13 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
           visit={visit}
           open={isEditing}
           onClose={() => setIsEditing(false)}
+        />
+      )}
+      {statusAction && (
+        <VisitStatusDialog
+          visitId={visitId}
+          status={statusAction}
+          onClose={() => setStatusAction(null)}
         />
       )}
       {/* NOTE: it stays on screen while the request runs */}

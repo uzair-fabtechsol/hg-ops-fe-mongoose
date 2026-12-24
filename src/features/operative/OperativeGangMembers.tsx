@@ -16,6 +16,7 @@ import {
   getTimerStatus,
   getWorkedMilliseconds,
   getWorkingUser,
+  isVisitOpen,
 } from "@/utils/visitTimer";
 
 // The people of the gang, the leader first, as one tile each with their live timer
@@ -40,8 +41,7 @@ const OperativeGangMembers = ({
           })),
         ]
       : [];
-  const canChange =
-    canChangeTimers && visit?.status === "planned" && !isTimerPending;
+  const canChange = canChangeTimers && isVisitOpen(visit) && !isTimerPending;
 
   // FUNCTIONS
 

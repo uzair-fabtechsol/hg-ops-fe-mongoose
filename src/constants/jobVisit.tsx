@@ -73,9 +73,36 @@ export const JOB_VISITS_PER_PAGE = 10;
 
 export const JOB_VISIT_STATUS_TONES: Record<JobVisitStatus, StatusTone> = {
   planned: "neutral",
+  ongoing: "warning",
   completed: "success",
   cancelled: "danger",
+  postponed: "warning",
 };
+
+// The most characters the API takes for an outcome or a reason
+export const JOB_VISIT_DESCRIPTION_MAX_LENGTH = 2000;
+
+export const JOB_VISIT_STATUS_REASON_SCHEMA = z.object({
+  description: z
+    .string()
+    .trim()
+    .min(1, "Give the reason")
+    .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
+});
+
+// The words of the dialog that cancels or postpones a visit
+export const JOB_VISIT_STATUS_ACTIONS = {
+  postponed: {
+    title: "Postpone the visit",
+    description: "There is no way to plan it again yet.",
+    confirmLabel: "Postpone visit",
+  },
+  cancelled: {
+    title: "Cancel the visit",
+    description: "This cannot be undone.",
+    confirmLabel: "Cancel visit",
+  },
+} as const;
 
 // The columns of the job visits table
 export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [

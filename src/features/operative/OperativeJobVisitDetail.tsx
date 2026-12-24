@@ -1,14 +1,21 @@
 // IMPORTS
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, CircleCheck } from "lucide-react";
+import { useState } from "react";
 
+import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { EMPTY_VALUE } from "@/constants/ui";
+import { useGetMe } from "@/hooks/useAuthHook";
 import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
 import type { OperativeJobVisitDetailProps } from "@/types/operative";
 import { camelToTitleCase, formatDate, formatUtcDate } from "@/utils/format";
+import { getOutcomeLabel } from "@/utils/jobVisitDetails";
+
+import CompleteVisitDialog from "./CompleteVisitDialog";
 
 // One visit read from the API: its status, date, gang, job, notes and outcome
 // CMP
@@ -16,6 +23,10 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   // VARS
   const { data, isPending } = useGetJobVisitDetails(visitId);
   const visit = data?.data.jobVisit;
+  const me = useGetMe().data?.data;
+  const [isCompleting, setIsCompleting] = useState(false);
+  // NOTE: the server completes a visit only for the leader, and only while it is ongoing
+  const canComplete = Boolean(me?.isGangLeader) && visit?.status === "ongoing";
   const fields = visit && [
     { label: "Title", value: visit.title },
     { label: "Visit code", value: visit.code },
@@ -31,7 +42,7 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
       value: visit.jobDetails?.connectReference ?? EMPTY_VALUE,
     },
     { label: "Notes", value: visit.notes ?? EMPTY_VALUE },
-    { label: "Outcome", value: visit.outcome ?? EMPTY_VALUE },
+    { label: "Outcome", value: getOutcomeLabel(visit.outcome) },
     { label: "Created", value: formatDate(visit.createdAt) },
     { label: "Last updated", value: formatDate(visit.updatedAt) },
   ];
@@ -40,37 +51,54 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
 
   // JSX
   return (
-    <SectionCard
-      title="Visit information"
-      icon={CalendarDays}
-      action={
-        visit && (
-          <div className="flex gap-2">
-            <StatusBadge
-              label={camelToTitleCase(visit.status)}
-              tone={JOB_VISIT_STATUS_TONES[visit.status]}
-            />
-            {visit.isOutOfRange && (
-              <StatusBadge label="Out of range" tone="danger" />
-            )}
-          </div>
-        )
-      }
-    >
-      {isPending && <AppLoader />}
-      {fields && (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
-          {fields.map(({ label, value }) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {label}
-              </dt>
-              <dd className="font-medium wrap-break-word">{value}</dd>
+    <>
+      <SectionCard
+        title="Visit information"
+        icon={CalendarDays}
+        action={
+          visit && (
+            <div className="flex gap-2">
+              <StatusBadge
+                label={camelToTitleCase(visit.status)}
+                tone={JOB_VISIT_STATUS_TONES[visit.status]}
+              />
+              {visit.isOutOfRange && (
+                <StatusBadge label="Out of range" tone="danger" />
+              )}
+              {canComplete && (
+                <AppButton
+                  leftIcon={<AppIcon icon={CircleCheck} inheritColor />}
+                  onClick={() => setIsCompleting(true)}
+                >
+                  Complete visit
+                </AppButton>
+              )}
             </div>
-          ))}
-        </dl>
+          )
+        }
+      >
+        {isPending && <AppLoader />}
+        {fields && (
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
+            {fields.map(({ label, value }) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  {label}
+                </dt>
+                <dd className="font-medium wrap-break-word">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </SectionCard>
+
+      {isCompleting && (
+        <CompleteVisitDialog
+          visitId={visitId}
+          onClose={() => setIsCompleting(false)}
+        />
       )}
-    </SectionCard>
+    </>
   );
 };
 

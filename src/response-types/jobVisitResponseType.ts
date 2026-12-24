@@ -40,11 +40,33 @@ export interface Pagination {
   hasPrevPage: boolean;
 }
 
-// planned: created by the planner. completed and cancelled are set by later
-// APIs
+// planned: created by the planner. ongoing: its timers were started.
+// completed, cancelled and postponed: set by the planner (API 45)
 export type JobVisitType = "roofing" | "scaffolding";
 
-export type JobVisitStatus = "planned" | "completed" | "cancelled";
+export type JobVisitStatus =
+  "planned" | "ongoing" | "completed" | "cancelled" | "postponed";
+
+export type JobVisitOutcomeType =
+  | "completed"
+  | "temporaryFix"
+  | "variationRequired"
+  | "scaffoldingRequired"
+  | "noAccess"
+  | "unsafe"
+  | "other"
+  | "cancelled"
+  | "postponed";
+
+// How a visit ended, or why it was cancelled or postponed
+export interface JobVisitOutcome {
+  type: JobVisitOutcomeType;
+  description: string | null;
+  // The id of the leader or planner who recorded it
+  recordedByUserId: string;
+  // ISO 8601 date-time string
+  recordedAt: string;
+}
 
 // The job of a visit. jobId is not sent: the job id is jobDetails._id
 export interface JobVisitJob {
@@ -210,7 +232,7 @@ export interface JobVisitResponseData {
   isOutOfRange: boolean;
   notes: string | null;
   // null until the gang ends the visit
-  outcome: string | null;
+  outcome: JobVisitOutcome | null;
   status: JobVisitStatus;
   // true once every risk assessment question of the visit has an answer. false on a new visit
   ramsCompleted: boolean;
@@ -441,7 +463,7 @@ export type ResumeJobVisitTimerResponse =
   | ApiErrorResponse;
 
 // PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId. Only the
-// leader of the visit's gang, on a planned visit
+// leader of the visit's gang, on a planned or ongoing visit
 export interface AnswerJobVisitRiskAssessmentRequestBody {
   answer: "yes" | "no";
   // Up to 5, each a key returned by the photo upload URLs API for this visit and question (not a URL), sent once. At least one when the question has isPhotoRequired, none when it does not. Default []
@@ -452,7 +474,7 @@ export interface AnswerJobVisitRiskAssessmentRequestBody {
 // API 13: POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls (Get photo upload URLs)
 // ============================================================================
 
-// Only the leader of the visit's gang, on a planned visit, for a question with isPhotoRequired
+// Only the leader of the visit's gang, on a planned or ongoing visit, for a question with isPhotoRequired
 export interface CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody {
   // From 1 to 5, one entry per photo
   photos: { contentType: "image/jpeg" | "image/png" }[];
@@ -486,7 +508,7 @@ export type CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse =
 // ============================================================================
 
 // Only for a question that is already answered (the first answer is API 12).
-// Only the leader of the visit's gang, on a planned visit
+// Only the leader of the visit's gang, on a planned or ongoing visit
 export interface UpdateJobVisitRiskAssessmentAnswerRequestBody {
   answer: "yes" | "no";
   // The complete list the answer will have afterwards, up to 5. Each entry is
@@ -500,7 +522,7 @@ export interface UpdateJobVisitRiskAssessmentAnswerRequestBody {
 // APIS 15 TO 20: questions and steps that belong to one visit only
 // ============================================================================
 
-// Only the leader of the visit's gang, on a planned visit whose timer is
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is
 // started and not stopped. Each success returns data.jobVisit (the shape of the
 // visit above). A new question has isCustom: true, answer null and no photos,
 // and sets ramsCompleted to false. A new step is added after the last one
@@ -569,7 +591,7 @@ export interface JobVisitLeaderNote {
 }
 
 // API 21: POST /api/v1/job-visits/:id/leader-notes/image-upload-urls (200 Image upload URLs created successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started and not stopped
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started and not stopped
 export interface CreateJobVisitLeaderNoteImageUploadUrlsRequestBody {
   // From 1 to 5, one entry per image
   images: { contentType: "image/jpeg" | "image/png" }[];
@@ -599,7 +621,7 @@ export type CreateJobVisitLeaderNoteImageUploadUrlsResponse =
   | ApiErrorResponse;
 
 // API 22: POST /api/v1/job-visits/:id/leader-notes (201 Job visit leader note added successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started and not stopped. Returns data.jobVisit
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started and not stopped. Returns data.jobVisit
 export interface CreateJobVisitLeaderNoteRequestBody {
   title: string;
   description: string;
@@ -636,12 +658,12 @@ export type GetJobVisitLeaderNoteResponse =
   | ApiErrorResponse;
 
 // API 25: DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note deleted successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. No body. The note and its images are deleted for good.
 // Returns data.jobVisit (the shape of the visit above)
 
 // API 26: PATCH /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note changed successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. Returns data.jobVisit (the shape of the visit above). At least one field
 export interface UpdateJobVisitLeaderNoteRequestBody {
   title?: string;
@@ -654,7 +676,7 @@ export interface UpdateJobVisitLeaderNoteRequestBody {
 }
 
 // API 27: POST /api/v1/job-visits/:id/timers/:userId/left-early (200 Job visit timer stopped successfully)
-// No request body. Only the leader of the visit's gang, on a planned visit.
+// No request body. Only the leader of the visit's gang, on a planned or ongoing visit.
 // Stops the timer of one member who left, running or paused: an end event with
 // reason "Left early" is added and endedAt is set. The bulk start, pause,
 // resume and stop leave a stopped timer as it is
@@ -669,7 +691,7 @@ export type StopJobVisitTimerLeftEarlyResponse =
 // APIS 28 AND 29: before photos of one visit
 // ============================================================================
 
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. A visit can have at most 20 before photos
 
 // API 28: POST /api/v1/job-visits/:id/before-photos/photo-upload-urls (200 Photo upload URLs created successfully)
@@ -723,7 +745,7 @@ export type GetJobVisitBeforePhotosResponse =
   | ApiErrorResponse;
 
 // API 31: DELETE /api/v1/job-visits/:id/before-photos (200 Job visit before photos deleted successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. Returns data.jobVisit (the shape of the visit above)
 export interface DeleteJobVisitBeforePhotosRequestBody {
   // From 1 to 20. Each is the URL exactly as the visit or API 30 returned it
@@ -743,7 +765,7 @@ export type DeleteJobVisitBeforePhotosResponse =
 // APIS 32 TO 35: after photos of one visit
 // ============================================================================
 
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. A visit can have at most 20 after photos
 
 // API 32: POST /api/v1/job-visits/:id/after-photos/photo-upload-urls (200 Photo upload URLs created successfully)
@@ -797,7 +819,7 @@ export type GetJobVisitAfterPhotosResponse =
   | ApiErrorResponse;
 
 // API 35: DELETE /api/v1/job-visits/:id/after-photos (200 Job visit after photos deleted successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. Returns data.jobVisit (the shape of the visit above)
 export interface DeleteJobVisitAfterPhotosRequestBody {
   // From 1 to 20. Each is the URL exactly as the visit or API 34 returned it
@@ -814,7 +836,7 @@ export type DeleteJobVisitAfterPhotosResponse =
   | ApiErrorResponse;
 
 // API 36: POST /api/v1/job-visits/:id/summary (201 Job visit summary added successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped. Returns data.jobVisit (the shape of the visit above)
 export interface CreateJobVisitSummaryRequestBody {
   // 1 to 5000 characters, trimmed
@@ -843,7 +865,7 @@ export type GetJobVisitSummaryResponse =
   | ApiErrorResponse;
 
 // API 38: PATCH /api/v1/job-visits/:id/summary (200 Job visit summary changed successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped, that has a summary. Replaces it
 export type UpdateJobVisitSummaryRequestBody = CreateJobVisitSummaryRequestBody;
 
@@ -855,7 +877,7 @@ export type UpdateJobVisitSummaryResponse =
   | ApiErrorResponse;
 
 // API 39: DELETE /api/v1/job-visits/:id/summary (200 Job visit summary deleted successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped, that has a summary. No body. summary becomes null
 export type DeleteJobVisitSummaryResponse =
   | SuccessApiResponse<
@@ -887,7 +909,7 @@ export type GetJobVisitSorLinesResponse =
   | ApiErrorResponse;
 
 // API 41: PATCH /api/v1/job-visits/:id/sor-lines/:contractSorLineId (200 Job visit SOR quantity recorded successfully)
-// Only the leader of the visit's gang, on a planned visit whose timer is started
+// Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
 // and not stopped
 export interface UpdateJobVisitSorLineRequestBody {
   // From 0 to 1000000. Replaces the saved quantity
@@ -956,5 +978,39 @@ export type AddJobVisitSorLinesResponse =
   | SuccessApiResponse<
       AddJobVisitSorLinesResponseData,
       "SOR lines added to the job visit successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 44: POST /api/v1/job-visits/:id/complete (Complete a visit)
+// ============================================================================
+
+export interface CompleteJobVisitRequestBody {
+  type: Exclude<JobVisitOutcomeType, "cancelled" | "postponed">;
+  // Not empty, at most 2000 characters
+  description: string;
+}
+
+export type CompleteJobVisitResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit completed successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 45: PATCH /api/v1/job-visits/:id/status (Cancel or postpone a visit)
+// ============================================================================
+
+export interface ChangeJobVisitStatusRequestBody {
+  status: "cancelled" | "postponed";
+  // The reason: not empty, at most 2000 characters
+  description: string;
+}
+
+export type ChangeJobVisitStatusResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit status changed successfully"
     >
   | ApiErrorResponse;

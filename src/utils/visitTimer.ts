@@ -71,11 +71,16 @@ export const getWorkingUserIds = (
     : [];
 
 // FUNCTION
-// NOTE: only the gang leader, on a planned visit, is offered the buttons that add a question or a step
+// NOTE: the server accepts the leader's work only on a visit that is planned, or ongoing once its timers are started
+export const isVisitOpen = (visit: { status: string } | undefined) =>
+  visit?.status === "planned" || visit?.status === "ongoing";
+
+// FUNCTION
+// NOTE: only the gang leader, on an open visit, is offered the buttons that add a question or a step
 export const canShowAddVisitRams = (
   visit: { status: string } | undefined,
   isGangLeader: boolean,
-) => isGangLeader && visit?.status === "planned";
+) => isGangLeader && isVisitOpen(visit);
 
 // FUNCTION
 // NOTE: the server accepts them only while the timer is started and not stopped (someone is running or paused)

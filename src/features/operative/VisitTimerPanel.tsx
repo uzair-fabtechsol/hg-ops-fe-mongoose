@@ -10,7 +10,11 @@ import { VISIT_TIMER_STATUS_BADGES } from "@/constants/operativeJob";
 import type { VisitTimerPanelProps } from "@/types/operative";
 import { formatVisitClock } from "@/utils/date";
 import { formatUtcDate } from "@/utils/format";
-import { getTimerStatus, getWorkedMilliseconds } from "@/utils/visitTimer";
+import {
+  getTimerStatus,
+  getWorkedMilliseconds,
+  isVisitOpen,
+} from "@/utils/visitTimer";
 
 // The live timer of the signed-in person on this visit, and the buttons that start, pause and stop everyone's timer
 // CMP
@@ -34,8 +38,8 @@ const VisitTimerPanel = ({
   const statuses = workingUserIds.map((id) =>
     getTimerStatus(timeSheets.find((sheet) => sheet.userDetails?._id === id)),
   );
-  const isPlanned = visit?.status === "planned";
-  const canChange = canChangeTimers && isPlanned && !isTimerPending;
+  const isOpen = isVisitOpen(visit);
+  const canChange = canChangeTimers && isOpen && !isTimerPending;
   const badge = VISIT_TIMER_STATUS_BADGES[ownStatus];
 
   // FUNCTIONS
@@ -117,9 +121,9 @@ const VisitTimerPanel = ({
               </div>
             )}
 
-            {!isPlanned && (
+            {!isOpen && (
               <p className="text-muted-foreground">
-                This visit is no longer planned, so the timers can&apos;t be
+                This visit is {visit.status}, so the timers can&apos;t be
                 changed.
               </p>
             )}

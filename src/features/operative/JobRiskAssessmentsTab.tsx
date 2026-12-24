@@ -25,7 +25,11 @@ import type {
   JobRiskAssessmentsTabProps,
   RiskAssessmentAnswerValues,
 } from "@/types/operative";
-import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
+import {
+  canShowAddVisitRams,
+  isVisitOpen,
+  isVisitTimerActive,
+} from "@/utils/visitTimer";
 
 import CustomRiskAssessmentDialog from "./CustomRiskAssessmentDialog";
 import OperativeRiskAssessmentCard from "./OperativeRiskAssessmentCard";
@@ -67,9 +71,7 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         ? gangLeader.userDetails?._id
         : undefined;
   const canAnswer =
-    visit?.status === "planned" &&
-    Boolean(me) &&
-    leaderTodayId === me?.user._id;
+    isVisitOpen(visit) && Boolean(me) && leaderTodayId === me?.user._id;
 
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
   const canAdd = visit !== undefined && isVisitTimerActive(visit);

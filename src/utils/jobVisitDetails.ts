@@ -7,6 +7,15 @@ import { camelToTitleCase, formatDate, formatUtcDate } from "@/utils/format";
 // What the job visit details page shows
 
 // FUNCTION
+export const getOutcomeLabel = (outcome: JobVisitResponseData["outcome"]) => {
+  if (!outcome) return EMPTY_VALUE;
+
+  const type = camelToTitleCase(outcome.type);
+
+  return outcome.description ? `${type}: ${outcome.description}` : type;
+};
+
+// FUNCTION
 export const getVisitItems = (visit: JobVisitResponseData) => [
   { label: "Visit code", value: visit.code },
   { label: "Visit date", value: formatUtcDate(visit.visitDate) },
@@ -16,7 +25,7 @@ export const getVisitItems = (visit: JobVisitResponseData) => [
     label: "Date range",
     value: visit.isOutOfRange ? "Out of range" : "In range",
   },
-  { label: "Outcome", value: visit.outcome ?? EMPTY_VALUE },
+  { label: "Outcome", value: getOutcomeLabel(visit.outcome) },
   { label: "Notes", value: visit.notes ?? EMPTY_VALUE },
   { label: "Created", value: formatDate(visit.createdAt) },
   { label: "Updated", value: formatDate(visit.updatedAt) },

@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader, and the list of SOR lines not on the visit (`GET /api/v1/job-visits/:id/sor-lines/available`) is for that leader only, as is adding extra SOR lines (`POST /api/v1/job-visits/:id/sor-lines`). Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader, and the list of SOR lines not on the visit (`GET /api/v1/job-visits/:id/sor-lines/available`) is for that leader only, as is adding extra SOR lines (`POST /api/v1/job-visits/:id/sor-lines`). Completing a visit (`POST /api/v1/job-visits/:id/complete`) is also for that leader only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -57,6 +57,8 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `PATCH`  | `/api/v1/job-visits/:id/sor-lines/:lineId`                                    | `200 Job visit SOR quantity recorded successfully`, `data.sorLine`                           |
 | `GET`    | `/api/v1/job-visits/:id/sor-lines/available`                                  | `200 Available SOR lines retrieved successfully`, `data.sorLines`, `data.pagination`         |
 | `POST`   | `/api/v1/job-visits/:id/sor-lines`                                            | `201 SOR lines added to the job visit successfully`, `data.sorLines`                         |
+| `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`                                      |
+| `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
 
 ## 3. Create
 
@@ -97,8 +99,8 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `visitNumber`      | `number`                     | Set by the server                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `isOutOfRange`     | `boolean`                    | `true` when outside the contract dates or after the due date                                                                                                                                                                                                                                                                                                                                                                            |
 | `notes`            | `string \| null`             |                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `outcome`          | `string \| null`             | `null` until the gang ends the visit                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `status`           | `"planned"`                  | `"completed"` and `"cancelled"` come later                                                                                                                                                                                                                                                                                                                                                                                              |
+| `outcome`          | `object \| null`             | `null` until the visit is ended: `{ type, description }`, where `type` is `completed`, `temporaryFix`, `variationRequired`, `scaffoldingRequired`, `noAccess`, `unsafe` or `other`. It is set when the visit is completed (section 21), cancelled or postponed (section 22), and has `type`, `description`, `recordedByUserId` and `recordedAt`                                                                                         |
+| `status`           | `string`                     | `planned` on a new visit; `ongoing` once its timers are started, and it stays so after they stop. `completed` once the leader completes it (section 21); `cancelled` and `postponed` are set by the planner (section 22)                                                                                                                                                                                                                |
 | `ramsCompleted`    | `boolean`                    | `false` on a new visit. `true` once every risk assessment question has an answer (set by the answer API, section 11)                                                                                                                                                                                                                                                                                                                    |
 | `methodStatements` | `array`                      | A copy of the active method statement steps of the visit's type (roofing or scaffolding) when it was created, in step order. Each has `methodStatementId`, `activityType` (scaffolding only, else `null`), `stepOrder`, `title`, `description`, `isCustom` (`true` for a step the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the step is edited                                        |
 | `riskAssessments`  | `array`                      | A copy of the active risk assessment checks of the visit's type when it was created, oldest first. Each has `riskAssessmentId`, `activityTypes` (scaffolding only, else `[]`), `hazardTitle`, `questionText`, `helpText`, `isCritical`, `isPhotoRequired`, `isCustom` (`true` for a question the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the check is edited                        |
@@ -119,19 +121,19 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 `GET /api/v1/job-visits`. Every query parameter is optional.
 
-| Parameter       | Values                                            | Default     | Notes                                                        |
-| --------------- | ------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `search`        | text, not empty                                   |             | Part of the visit's `code` or `title`                        |
-| `jobId`         | a job id                                          |             | The visits of one job                                        |
-| `gangId`        | a gang id                                         |             | The visits of one gang                                       |
-| `jobVisitType`  | `roofing`, `scaffolding`                          |             |                                                              |
-| `status`        | `planned`, `completed`, `cancelled`               |             |                                                              |
-| `visitDateFrom` | `YYYY-MM-DD`                                      |             | Visits from the start of this day                            |
-| `visitDateTo`   | `YYYY-MM-DD`                                      |             | Visits up to the end of this day. Not before `visitDateFrom` |
-| `page`          | 1 or more                                         | `1`         |                                                              |
-| `limit`         | 1 to 100                                          | `10`        |                                                              |
-| `sortBy`        | `createdAt`, `visitDate`, `visitNumber`, `status` | `createdAt` |                                                              |
-| `sortOrder`     | `asc`, `desc`                                     | `desc`      |                                                              |
+| Parameter       | Values                                                      | Default     | Notes                                                        |
+| --------------- | ----------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
+| `search`        | text, not empty                                             |             | Part of the visit's `code` or `title`                        |
+| `jobId`         | a job id                                                    |             | The visits of one job                                        |
+| `gangId`        | a gang id                                                   |             | The visits of one gang                                       |
+| `jobVisitType`  | `roofing`, `scaffolding`                                    |             |                                                              |
+| `status`        | `planned`, `ongoing`, `completed`, `cancelled`, `postponed` |             |                                                              |
+| `visitDateFrom` | `YYYY-MM-DD`                                                |             | Visits from the start of this day                            |
+| `visitDateTo`   | `YYYY-MM-DD`                                                |             | Visits up to the end of this day. Not before `visitDateFrom` |
+| `page`          | 1 or more                                                   | `1`         |                                                              |
+| `limit`         | 1 to 100                                                    | `10`        |                                                              |
+| `sortBy`        | `createdAt`, `visitDate`, `visitNumber`, `status`           | `createdAt` |                                                              |
+| `sortOrder`     | `asc`, `desc`                                               | `desc`      |                                                              |
 
 Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`. An unknown parameter returns `400 Validation failed`. The messages are `Invalid job ID format`, `Invalid gang ID format`, `Visit date from must be a date in YYYY-MM-DD format`, `Visit date to must be a date in YYYY-MM-DD format` and `Visit date to cannot be before visit date from`.
 
@@ -166,7 +168,7 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 | Status | Message                                                                            | When                                                    |
 | ------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                    |
-| `400`  | `Only planned visits can be changed`                                               | The visit is `completed` or `cancelled`                 |
+| `400`  | `Only planned visits can be changed`                                               | The visit is not `planned`                              |
 | `400`  | `A visit whose timer has started cannot be changed`                                | Any timer was started on the visit                      |
 | `404`  | `The selected job was not found. Refresh the job list and select it again`         | A new date was sent and the job no longer exists        |
 | `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again               |
@@ -179,7 +181,7 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 | Status | Message                                                                            | When                                      |
 | ------ | ---------------------------------------------------------------------------------- | ----------------------------------------- |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                      |
-| `400`  | `Only planned visits can be deleted`                                               | The visit is `completed` or `cancelled`   |
+| `400`  | `Only planned visits can be deleted`                                               | The visit is not `planned`                |
 | `400`  | `A visit whose timer has started cannot be deleted`                                | Any timer was started on the visit        |
 | `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again |
 
@@ -252,7 +254,7 @@ On-site time is the time from a `start` or `resume` event to the next `pause` or
 | `403`  | `Only the leader of this gang can change the timers of its visits`                                                                                                                                                   | The signed-in operative does not lead the visit's gang                            |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                                                                                                   | No visit has this id                                                              |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                                                                                                         | The visit's gang no longer exists                                                 |
-| `400`  | `Timers can only be changed on a planned visit`                                                                                                                                                                      | The visit is completed or cancelled                                               |
+| `400`  | `Timers can only be changed on a planned or ongoing visit`                                                                                                                                                           | The visit is completed or cancelled                                               |
 | `400`  | `This gang has no leader today because the leader is not covered. Cover the leader before starting the timers`                                                                                                       | Start, and the gang leader is uncovered, or their cover is not on today           |
 | `400`  | `No one is working with this gang today, so there is no timer to start`                                                                                                                                              | Start, and nobody on the gang is present or covering                              |
 | `400`  | `These people already have a timer running on another visit: <name> (<email or employee ID>), .... Stop it before starting this visit`, `data.users` (`_id`, `fullName`, `employeeId`) and `data.ongoingJobVisitIds` | Start, and someone to be started has a timer that is not stopped on another visit |
@@ -288,7 +290,7 @@ These three endpoints change the timer of one person: pause and resume for a mem
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                              |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`       | The visit's gang no longer exists                                 |
 | `404`  | `The selected user was not found. Refresh the user list and select it again`       | No user has this id                                               |
-| `400`  | `Timers can only be changed on a planned visit`                                    | The visit is completed or cancelled                               |
+| `400`  | `Timers can only be changed on a planned or ongoing visit`                         | The visit is completed or cancelled                               |
 | `400`  | `The timer of <name> has not been started on this visit`                           | The person has no timer on this visit yet                         |
 | `400`  | `The timer of <name> was already stopped on this visit`                            | The timer was stopped                                             |
 | `400`  | `The timer of <name> is already paused`                                            | Pause on a paused timer                                           |
@@ -300,7 +302,7 @@ These three endpoints change the timer of one person: pause and resume for a mem
 
 `PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`
 
-One question at a time. `:riskAssessmentId` is the `riskAssessmentId` of an entry in the visit's `riskAssessments`. Only the roofing operative who leads the visit's gang today can answer, and the visit must be `planned`. A question is answered **once** here: a question that already has an answer is refused, and its answer is changed with the update endpoint (section 13).
+One question at a time. `:riskAssessmentId` is the `riskAssessmentId` of an entry in the visit's `riskAssessments`. Only the roofing operative who leads the visit's gang today can answer, and the visit must be `planned` or `ongoing`. A question is answered **once** here: a question that already has an answer is refused, and its answer is changed with the update endpoint (section 13).
 
 ```json
 {
@@ -326,7 +328,7 @@ Success is `200 Job visit risk assessment answered successfully` with `data.jobV
 | `400`  | `The photos must be the ones uploaded for this question. Request upload URLs, upload the photos and send their keys` | A photo is not a key given by the photo upload URLs endpoint for this visit and question, or is sent twice                     |
 | `400`  | `This question needs at least one photo. Add a photo and submit again`                                               | The question has `isPhotoRequired` and `photos` is empty                                                                       |
 | `400`  | `This question does not need a photo. Submit the answer without photos`                                              | The question has `isPhotoRequired: false` and `photos` is not empty                                                            |
-| `400`  | `The risk assessment can only be answered on a planned visit`                                                        | The visit is completed or cancelled                                                                                            |
+| `400`  | `The risk assessment can only be answered on a planned or ongoing visit`                                             | The visit is completed or cancelled                                                                                            |
 | `403`  | `Only the leader of this gang can answer the risk assessment of its visits`                                          | The signed-in operative does not lead the visit's gang                                                                         |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                   | No visit has this id                                                                                                           |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                         | The visit's gang no longer exists                                                                                              |
@@ -342,7 +344,7 @@ Photos do not travel through this API. The file goes straight to a private S3 bu
 2. Send each file to its `uploadUrl` with `PUT`. The body is the file itself, and the `Content-Type` header must be the same `contentType` you asked for. This request goes to S3, not to this API, and it carries no cookie.
 3. Keep the `key` of every photo that uploaded successfully.
 
-Only the roofing operative who leads the visit's gang today can ask, the visit must be `planned`, and the question must have `isPhotoRequired: true`. The server picks every `key`; you cannot choose a path.
+Only the roofing operative who leads the visit's gang today can ask, the visit must be `planned` or `ongoing`, and the question must have `isPhotoRequired: true`. The server picks every `key`; you cannot choose a path.
 
 ```json
 { "photos": [{ "contentType": "image/jpeg" }, { "contentType": "image/png" }] }
@@ -375,7 +377,7 @@ Success is `200 Photo upload URLs created successfully`:
 | Status | Message                                                                                                    | When                                                                                                                                                                                   |
 | ------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `400`  | `Validation failed`, with `data.errors`                                                                    | An invalid id, `Photos are required`, `Send at least one photo`, `A maximum of 5 photos can be requested at once`, `Content type must be image/jpeg or image/png`, or an unknown field |
-| `400`  | `Photos can only be uploaded for the risk assessment of a planned visit`                                   | The visit is completed or cancelled                                                                                                                                                    |
+| `400`  | `Photos can only be uploaded for the risk assessment of a planned or ongoing visit`                        | The visit is completed or cancelled                                                                                                                                                    |
 | `400`  | `This question does not need a photo. Submit the answer without photos`                                    | The question has `isPhotoRequired: false`                                                                                                                                              |
 | `403`  | `Only the leader of this gang can upload photos for the risk assessment of its visits`                     | The signed-in operative does not lead the visit's gang                                                                                                                                 |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                         | No visit has this id                                                                                                                                                                   |
@@ -386,7 +388,7 @@ Success is `200 Photo upload URLs created successfully`:
 
 `PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`
 
-Changes the answer and photos of a question that is **already answered** (first answers use section 11). Only the roofing operative who leads the visit's gang today can change it, and the visit must be `planned`.
+Changes the answer and photos of a question that is **already answered** (first answers use section 11). Only the roofing operative who leads the visit's gang today can change it, and the visit must be `planned` or `ongoing`.
 
 ```json
 {
@@ -425,7 +427,7 @@ Changes the answer and photos of a question that is **already answered** (first 
 | `400`  | `This question needs at least one photo. Add a photo and submit again`                                                                                  | The question has `isPhotoRequired` and `photos` is empty                                                                       |
 | `400`  | `This question does not need a photo. Submit the answer without photos`                                                                                 | The question has `isPhotoRequired: false` and `photos` is not empty                                                            |
 | `400`  | `The photos must be the ones already on this answer or the ones uploaded for this question. Request upload URLs, upload the photos and send their keys` | A photo is not on the answer, is not an upload for this question, or is sent twice                                             |
-| `400`  | `The risk assessment answer can only be changed on a planned visit`                                                                                     | The visit is completed or cancelled                                                                                            |
+| `400`  | `The risk assessment answer can only be changed on a planned or ongoing visit`                                                                          | The visit is completed or cancelled                                                                                            |
 | `403`  | `Only the leader of this gang can change the risk assessment answers of its visits`                                                                     | The signed-in operative does not lead the visit's gang                                                                         |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                                      | No visit has this id                                                                                                           |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                                            | The visit's gang no longer exists                                                                                              |
@@ -445,7 +447,7 @@ The gang leader can add risk assessment questions and method statement steps tha
 | `PATCH`  | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId` | `title`, `description`, at least one. `description: null` clears it                   |
 | `DELETE` | `/api/v1/job-visits/:id/custom-method-statements/:methodStatementId` | None                                                                                  |
 
-- **Who and when:** only the roofing operative who leads the visit's gang today, on a `planned` visit whose timer is **started and not stopped** (a person's timer is running or paused). Before the timer starts, or after every timer is stopped, it is refused.
+- **Who and when:** only the roofing operative who leads the visit's gang today, on a `planned` or `ongoing` visit whose timer is **started and not stopped** (a person's timer is running or paused). Before the timer starts, or after every timer is stopped, it is refused.
 - **A new question starts unanswered.** Answer it with sections 11 to 13 like any other. Adding one sets `ramsCompleted` to `false` again, and the timers cannot be stopped until it is answered.
 - **A new step** is placed after the last step (`stepOrder` is the highest plus 1), with `activityType: null`.
 - **Change or delete:** only an item with `isCustom: true`, never a copy of the admin's. A question that is **answered** cannot be changed or deleted. Deleting the last unanswered question can set `ramsCompleted` to `true`.
@@ -454,7 +456,7 @@ The gang leader can add risk assessment questions and method statement steps tha
 | Status | Message                                                                                                    | When                                                                             |
 | ------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `400`  | `Validation failed`, with `data.errors`                                                                    | An invalid id, a missing or empty field, no field to update, or an unknown field |
-| `400`  | `The RAMS can only be added or changed on a planned visit`                                                 | The visit is completed or cancelled                                              |
+| `400`  | `The RAMS can only be added or changed on a planned or ongoing visit`                                      | The visit is completed or cancelled                                              |
 | `400`  | `The RAMS of a visit can only be added or changed while its timer is started. Start the timer first`       | No timer is started, or all are stopped                                          |
 | `400`  | `Only a question added to this visit can be changed or deleted`                                            | The question is a copy of the admin's                                            |
 | `400`  | `An answered question cannot be changed or deleted`                                                        | The question has an answer                                                       |
@@ -470,7 +472,7 @@ The gang leader can add risk assessment questions and method statement steps tha
 
 The gang leader can write notes on a visit, each with a title, a description and up to 5 optional images. Images do not travel through this API: the file goes straight to the private S3 bucket (the same three steps as section 12), so adding a note takes **two calls when it has images, and one when it has none**.
 
-Only the roofing operative who leads the visit's gang today (or the one covering the leader) can use both endpoints, and the visit must be `planned` with its timer **started and not stopped** (a person's timer is running or paused). Before the timer starts, or after every timer is stopped, both are refused.
+Only the roofing operative who leads the visit's gang today (or the one covering the leader) can use both endpoints, and the visit must be `planned` or `ongoing` with its timer **started and not stopped** (a person's timer is running or paused). Before the timer starts, or after every timer is stopped, both are refused.
 
 ### 15.1 Get image upload URLs
 
@@ -530,7 +532,7 @@ Success is `200 Image upload URLs created successfully`:
 
 `PATCH /api/v1/job-visits/:id/leader-notes/:leaderNoteId`
 
-Only the leader of the visit's gang, on a `planned` visit whose timer is **started and not stopped**. Every field is optional, but at least one must be sent; only the fields you send change.
+Only the leader of the visit's gang, on a `planned` or `ongoing` visit whose timer is **started and not stopped**. Every field is optional, but at least one must be sent; only the fields you send change.
 
 ```json
 {
@@ -569,24 +571,24 @@ Each entry of `images` is one of:
 
 `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`
 
-No body. Only the leader of the visit's gang, on a `planned` visit whose timer is **started and not stopped**: once every timer is stopped, a note can no longer be deleted. Success is `200 Job visit leader note deleted successfully` with `data.jobVisit`. The note and its images are deleted for good and cannot be recovered. The deletion is recorded in the audit log.
+No body. Only the leader of the visit's gang, on a `planned` or `ongoing` visit whose timer is **started and not stopped**: once every timer is stopped, a note can no longer be deleted. Success is `200 Job visit leader note deleted successfully` with `data.jobVisit`. The note and its images are deleted for good and cannot be recovered. The deletion is recorded in the audit log.
 
 ### 15.5 Errors
 
 | Status | Message                                                                                                                                                    | When                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `400`  | `Validation failed`, with `data.errors`                                                                                                                    | An invalid id, `Images are required`, `Send at least one image`, `A maximum of 5 images can be requested at once`, `Content type must be image/jpeg or image/png`, `Title is required`, `Description is required`, `An image cannot be empty`, `A maximum of 5 images can be sent`, `Title cannot be empty`, `Description cannot be empty`, `At least one field must be provided for update`, or an unknown field |
-| `400`  | `Images can only be uploaded for the notes of a planned visit`                                                                                             | 15.1: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
-| `400`  | `Notes can only be added to a planned visit`                                                                                                               | 15.2: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
+| `400`  | `Images can only be uploaded for the notes of a planned or ongoing visit`                                                                                  | 15.1: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
+| `400`  | `Notes can only be added to a planned or ongoing visit`                                                                                                    | 15.2: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
 | `400`  | `The images must be the ones uploaded for this visit's notes. Request upload URLs, upload the images and send their keys`                                  | 15.2: an image is not a key given for this visit, or is sent twice                                                                                                                                                                                                                                                                                                                                                |
 | `400`  | `An image is already on another note of this visit. Upload a new image for this note`                                                                      | 15.2: an image key is already on another note                                                                                                                                                                                                                                                                                                                                                                     |
 | `400`  | `Images for the notes of a visit can only be uploaded while its timer is started. Start the timer first`                                                   | 15.1: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                                     |
 | `400`  | `Notes can only be added to a visit while its timer is started. Start the timer first`                                                                     | 15.2: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                                     |
-| `400`  | `Notes can only be deleted from a planned visit`                                                                                                           | 15.4: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
+| `400`  | `Notes can only be deleted from a planned or ongoing visit`                                                                                                | 15.4: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
 | `400`  | `Notes can only be deleted from a visit while its timer is started. Start the timer first`                                                                 | 15.4: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                                     |
 | `403`  | `Only the leader of this gang can delete notes from its visits`                                                                                            | 15.4: the signed-in operative does not lead the visit's gang                                                                                                                                                                                                                                                                                                                                                      |
 | `404`  | `The selected leader note was not found on this visit. Refresh the visit and select it again`                                                              | 15.3 and 15.4: the id is not one of the visit's notes                                                                                                                                                                                                                                                                                                                                                             |
-| `400`  | `Notes can only be changed on a planned visit`                                                                                                             | 15.3: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
+| `400`  | `Notes can only be changed on a planned or ongoing visit`                                                                                                  | 15.3: the visit is completed or cancelled                                                                                                                                                                                                                                                                                                                                                                         |
 | `400`  | `Notes can only be changed on a visit while its timer is started. Start the timer first`                                                                   | 15.3: no timer is started, or all are stopped                                                                                                                                                                                                                                                                                                                                                                     |
 | `400`  | `The images must be the ones already on this note or the ones uploaded for this visit's notes. Request upload URLs, upload the images and send their keys` | 15.3: an image is not on the note, is not an upload for this visit, is on another note, or is sent twice                                                                                                                                                                                                                                                                                                          |
 | `403`  | `Only the leader of this gang can change notes of its visits`                                                                                              | 15.3: the signed-in operative does not lead the visit's gang                                                                                                                                                                                                                                                                                                                                                      |
@@ -630,7 +632,7 @@ Success is `200 Job visit leader note retrieved successfully` with `data.leaderN
 
 ## 17. Add Before Photos
 
-The photographs taken before the work. A photo is added in two calls: first get upload URLs (17.1), put the files in S3, then send the keys to the visit (17.2). Only the roofing operative who leads the visit's gang today can call both, the visit must be `planned`, and its timer must be started and not stopped (section 9). A visit can have at most **20** before photos. They are in `beforePhotos` of the visit (section 3), each a signed URL valid for 5 minutes.
+The photographs taken before the work. A photo is added in two calls: first get upload URLs (17.1), put the files in S3, then send the keys to the visit (17.2). Only the roofing operative who leads the visit's gang today can call both, the visit must be `planned` or `ongoing`, and its timer must be started and not stopped (section 9). A visit can have at most **20** before photos. They are in `beforePhotos` of the visit (section 3), each a signed URL valid for 5 minutes.
 
 ### 17.1 Get Upload URLs
 
@@ -685,8 +687,8 @@ Success is `201 Job visit before photos added successfully` with `data.jobVisit`
 | `403`  | `Only the leader of this gang can add before photos to its visits`                                                                | 17.2, and the signed-in operative does not lead the visit's gang                                                                                                                                                                                          |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                | No visit has this id                                                                                                                                                                                                                                      |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                      | The visit's gang no longer exists                                                                                                                                                                                                                         |
-| `400`  | `Before photos can only be uploaded for a planned visit`                                                                          | 17.1, and the visit is completed or cancelled                                                                                                                                                                                                             |
-| `400`  | `Before photos can only be added to a planned visit`                                                                              | 17.2, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `Before photos can only be uploaded for a planned or ongoing visit`                                                               | 17.1, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `Before photos can only be added to a planned or ongoing visit`                                                                   | 17.2, and the visit is completed or cancelled                                                                                                                                                                                                             |
 | `400`  | `Before photos can only be uploaded while the timer of the visit is started. Start the timer first`                               | 17.1, and no timer is started and not stopped                                                                                                                                                                                                             |
 | `400`  | `Before photos can only be added while the timer of the visit is started. Start the timer first`                                  | 17.2, and no timer is started and not stopped                                                                                                                                                                                                             |
 | `400`  | `The photos must be the ones uploaded for this visit's before photos. Request upload URLs, upload the photos and send their keys` | 17.2, a key is not one given by 17.1 for this visit, or a key is repeated in the request                                                                                                                                                                  |
@@ -716,7 +718,7 @@ Success is `200 Job visit before photos retrieved successfully` with `data.befor
 
 `DELETE /api/v1/job-visits/:id/before-photos`
 
-Only the roofing operative who leads the visit's gang today can call it, the visit must be `planned`, and its timer must be started and not stopped, the same as 17.2.
+Only the roofing operative who leads the visit's gang today can call it, the visit must be `planned` or `ongoing`, and its timer must be started and not stopped, the same as 17.2.
 
 ```json
 {
@@ -739,13 +741,13 @@ Success is `200 Job visit before photos deleted successfully` with `data.jobVisi
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                 | No visit has this id                                                                                                                                          |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                       | The visit's gang no longer exists                                                                                                                             |
 | `404`  | `A selected before photo was not found on this visit. Refresh the visit and select it again`       | A photo is not one of the visit's before photos                                                                                                               |
-| `400`  | `Before photos can only be deleted from a planned visit`                                           | The visit is completed or cancelled                                                                                                                           |
+| `400`  | `Before photos can only be deleted from a planned or ongoing visit`                                | The visit is completed or cancelled                                                                                                                           |
 | `400`  | `Before photos can only be deleted while the timer of the visit is started. Start the timer first` | No timer is started and not stopped                                                                                                                           |
 | `409`  | `The job visit was changed by another request. Please try again`                                   | Changed at the same moment: read it again                                                                                                                     |
 
 ## 18. Add After Photos
 
-The photographs taken after the work. A photo is added in two calls: first get upload URLs (18.1), put the files in S3, then send the keys to the visit (18.2). Only the roofing operative who leads the visit's gang today can call both, the visit must be `planned`, and its timer must be started and not stopped (section 9). A visit can have at most **20** after photos. They are in `afterPhotos` of the visit (section 3), each a signed URL valid for 5 minutes.
+The photographs taken after the work. A photo is added in two calls: first get upload URLs (18.1), put the files in S3, then send the keys to the visit (18.2). Only the roofing operative who leads the visit's gang today can call both, the visit must be `planned` or `ongoing`, and its timer must be started and not stopped (section 9). A visit can have at most **20** after photos. They are in `afterPhotos` of the visit (section 3), each a signed URL valid for 5 minutes.
 
 ### 18.1 Get Upload URLs
 
@@ -800,8 +802,8 @@ Success is `201 Job visit after photos added successfully` with `data.jobVisit` 
 | `403`  | `Only the leader of this gang can add after photos to its visits`                                                                | 18.2, and the signed-in operative does not lead the visit's gang                                                                                                                                                                                          |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                               | No visit has this id                                                                                                                                                                                                                                      |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                     | The visit's gang no longer exists                                                                                                                                                                                                                         |
-| `400`  | `After photos can only be uploaded for a planned visit`                                                                          | 18.1, and the visit is completed or cancelled                                                                                                                                                                                                             |
-| `400`  | `After photos can only be added to a planned visit`                                                                              | 18.2, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `After photos can only be uploaded for a planned or ongoing visit`                                                               | 18.1, and the visit is completed or cancelled                                                                                                                                                                                                             |
+| `400`  | `After photos can only be added to a planned or ongoing visit`                                                                   | 18.2, and the visit is completed or cancelled                                                                                                                                                                                                             |
 | `400`  | `After photos can only be uploaded while the timer of the visit is started. Start the timer first`                               | 18.1, and no timer is started and not stopped                                                                                                                                                                                                             |
 | `400`  | `After photos can only be added while the timer of the visit is started. Start the timer first`                                  | 18.2, and no timer is started and not stopped                                                                                                                                                                                                             |
 | `400`  | `The photos must be the ones uploaded for this visit's after photos. Request upload URLs, upload the photos and send their keys` | 18.2, a key is not one given by 18.1 for this visit, or a key is repeated in the request                                                                                                                                                                  |
@@ -831,7 +833,7 @@ Success is `200 Job visit after photos retrieved successfully` with `data.afterP
 
 `DELETE /api/v1/job-visits/:id/after-photos`
 
-Only the roofing operative who leads the visit's gang today can call it, the visit must be `planned`, and its timer must be started and not stopped, the same as 18.2.
+Only the roofing operative who leads the visit's gang today can call it, the visit must be `planned` or `ongoing`, and its timer must be started and not stopped, the same as 18.2.
 
 ```json
 {
@@ -854,13 +856,13 @@ Success is `200 Job visit after photos deleted successfully` with `data.jobVisit
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                | No visit has this id                                                                                                                                          |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                      | The visit's gang no longer exists                                                                                                                             |
 | `404`  | `A selected after photo was not found on this visit. Refresh the visit and select it again`       | A photo is not one of the visit's after photos                                                                                                                |
-| `400`  | `After photos can only be deleted from a planned visit`                                           | The visit is completed or cancelled                                                                                                                           |
+| `400`  | `After photos can only be deleted from a planned or ongoing visit`                                | The visit is completed or cancelled                                                                                                                           |
 | `400`  | `After photos can only be deleted while the timer of the visit is started. Start the timer first` | No timer is started and not stopped                                                                                                                           |
 | `409`  | `The job visit was changed by another request. Please try again`                                  | Changed at the same moment: read it again                                                                                                                     |
 
 ## 19. Summary
 
-A visit has one `summary`: a text the gang leader writes about the visit. `jobVisit.summary` is `null` until it is written. The leader can add, change and delete it only on a `planned` visit while the timer is started and not stopped (paused counts as started), the same as the notes. Once the timers are stopped it can no longer be changed, and **stopping everyone's timer (section 9) is refused until the summary is added**. Reading it (19.2) works at any time. Every API here is for the roofing operative who leads the visit's gang today, **including the read**: other operatives and planners get `403`.
+A visit has one `summary`: a text the gang leader writes about the visit. `jobVisit.summary` is `null` until it is written. The leader can add, change and delete it only on a `planned` or `ongoing` visit while the timer is started and not stopped (paused counts as started), the same as the notes. Once the timers are stopped it can no longer be changed, and **stopping everyone's timer (section 9) is refused until the summary is added**. Reading it (19.2) works at any time. Every API here is for the roofing operative who leads the visit's gang today, **including the read**: other operatives and planners get `403`.
 
 ### 19.1 Add the Summary
 
@@ -907,11 +909,11 @@ No body. The summary goes back to `null`. Success is `200 Job visit summary dele
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                 | The visit's gang no longer exists                                                                        |
 | `400`  | `This visit already has a summary. Update it instead`                                        | 19.1, the visit already has a summary                                                                    |
 | `404`  | `This visit has no summary. Add one first`                                                   | 19.3 or 19.4, the visit has no summary                                                                   |
-| `400`  | `A summary can only be added to a planned visit`                                             | 19.1, the visit is completed or cancelled                                                                |
+| `400`  | `A summary can only be added to a planned or ongoing visit`                                  | 19.1, the visit is completed or cancelled                                                                |
 | `400`  | `A summary can only be added while the timer of the visit is started. Start the timer first` | 19.1, no timer is started and not stopped                                                                |
-| `400`  | `The summary can only be changed on a planned visit`                                         | 19.3, the visit is completed or cancelled                                                                |
+| `400`  | `The summary can only be changed on a planned or ongoing visit`                              | 19.3, the visit is completed or cancelled                                                                |
 | `400`  | `The summary can only be changed while the timer of the visit is started`                    | 19.3, no timer is started and not stopped                                                                |
-| `400`  | `The summary can only be deleted from a planned visit`                                       | 19.4, the visit is completed or cancelled                                                                |
+| `400`  | `The summary can only be deleted from a planned or ongoing visit`                            | 19.4, the visit is completed or cancelled                                                                |
 | `400`  | `The summary can only be deleted while the timer of the visit is started`                    | 19.4, no timer is started and not stopped                                                                |
 | `409`  | `The job visit was changed by another request. Please try again`                             | Changed at the same moment: read it again                                                                |
 
@@ -964,7 +966,7 @@ The lines are in contract order. **A roofing operative gets no `rateInPence`**, 
 
 ### 20.2 Record a Quantity
 
-`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`, only for the leader of the visit's gang, on a `planned` visit whose timer is started and not stopped.
+`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`, only for the leader of the visit's gang, on a `planned` or `ongoing` visit whose timer is started and not stopped.
 
 `:lineId` is the line's `contractSorLineId` when `isExtra` is `false`, and its `sorLineId` when `isExtra` is `true`.
 
@@ -982,7 +984,7 @@ Success is `200 Job visit SOR quantity recorded successfully` with `data.sorLine
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                   | No visit has this id                                                                                                    |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                         | The visit's gang no longer exists                                                                                       |
 | `404`  | `The selected SOR line was not found on this visit. Refresh the visit and select it again`           | 20.2, the line is not on this visit                                                                                     |
-| `400`  | `SOR quantities can only be recorded on a planned visit`                                             | 20.2, the visit is completed or cancelled                                                                               |
+| `400`  | `SOR quantities can only be recorded on a planned or ongoing visit`                                  | 20.2, the visit is completed or cancelled                                                                               |
 | `400`  | `SOR quantities can only be recorded while the timer of the visit is started. Start the timer first` | 20.2, no timer is started and not stopped                                                                               |
 | `409`  | `The job visit was changed by another request. Please try again`                                     | Changed at the same moment: read it again                                                                               |
 
@@ -996,7 +998,7 @@ Success is `200 Available SOR lines retrieved successfully` with `data.sorLines`
 
 ### 20.4 Add Extra SOR Lines
 
-`POST /api/v1/job-visits/:id/sor-lines`, only for the leader of the visit's gang, on a `planned` visit whose timer is started and not stopped. It adds SOR lines that are not on the contract.
+`POST /api/v1/job-visits/:id/sor-lines`, only for the leader of the visit's gang, on a `planned` or `ongoing` visit whose timer is started and not stopped. It adds SOR lines that are not on the contract.
 
 ```json
 { "sorLineIds": ["6755e5a6e4b0a1b2c3d4e900"] }
@@ -1007,7 +1009,7 @@ Success is `200 Available SOR lines retrieved successfully` with `data.sorLines`
 | Status | Message                                                                                                       | When                                      |
 | ------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `403`  | `Only the leader of this gang can add SOR lines to its visits`                                                | Not the leader of the visit's gang        |
-| `400`  | `SOR lines can only be added to a planned visit`                                                              | The visit is completed or cancelled       |
+| `400`  | `SOR lines can only be added to a planned or ongoing visit`                                                   | The visit is completed or cancelled       |
 | `400`  | `SOR lines can only be added while the timer of the visit is started. Start the timer first`                  | No timer is started and not stopped       |
 | `400`  | `SOR lines cannot be added to this visit because its job has no contract`                                     | The job has no contract                   |
 | `400`  | `The SOR lines <codes> are already on this visit`, with `data.sorLineIds`                                     | A line is already on the visit            |
@@ -1016,3 +1018,52 @@ Success is `200 Available SOR lines retrieved successfully` with `data.sorLines`
 | `409`  | `The job visit was changed by another request. Please try again`                                              | Changed at the same moment: read it again |
 
 A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body messages: `Select at least one SOR line`, `Too many SOR lines at once`, `Duplicate SOR line IDs are not allowed`, `Invalid SOR line ID format`.
+
+## 21. Complete a Visit
+
+`POST /api/v1/job-visits/:id/complete`, only for the roofing operative who leads the visit's gang today, on an `ongoing` visit.
+
+| Field         | Type     | Notes                                                                                                              |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `type`        | `string` | Required: `completed`, `temporaryFix`, `variationRequired`, `scaffoldingRequired`, `noAccess`, `unsafe` or `other` |
+| `description` | `string` | Required, not empty, at most 2000 characters                                                                       |
+
+```json
+{ "type": "completed", "description": "Tiles replaced and site cleared" }
+```
+
+The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit`.
+
+| Status | Message                                                                            | When                                      |
+| ------ | ---------------------------------------------------------------------------------- | ----------------------------------------- |
+| `403`  | `Only the leader of this gang can complete its visits`                             | Not the leader of the visit's gang        |
+| `400`  | `Only an ongoing visit can be completed. Start the timer of a planned visit first` | The visit is not `ongoing`                |
+| `400`  | `The visit cannot be completed until every risk assessment question is answered`   | A question has no answer                  |
+| `400`  | `The visit cannot be completed until at least one before photo is added`           | No before photo                           |
+| `400`  | `The visit cannot be completed until at least one after photo is added`            | No after photo                            |
+| `400`  | `The visit cannot be completed until the summary is added`                         | No summary                                |
+| `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again |
+
+A missing visit or gang returns the usual `404` messages.
+
+## 22. Cancel or Postpone a Visit
+
+`PATCH /api/v1/job-visits/:id/status`, for roofing planners.
+
+```json
+{ "status": "postponed", "description": "Client asked to move it to next week" }
+```
+
+| Field         | Type     | Notes                                               |
+| ------------- | -------- | --------------------------------------------------- |
+| `status`      | `string` | Required: `cancelled` or `postponed`                |
+| `description` | `string` | Required reason, not empty, at most 2000 characters |
+
+A `planned` or `ongoing` visit can be cancelled or postponed; a `postponed` one can only be cancelled. No timer may be running or paused. The response's `outcome` has `type` (the new status), `description`, `recordedByUserId` and `recordedAt`. Success is `200 Job visit status changed successfully` with `data.jobVisit`. There is no endpoint yet to plan a postponed visit again.
+
+| Status | Message                                                                                                       | When                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `400`  | `A <current status> visit cannot be <new status>`                                                             | The current status does not allow it      |
+| `400`  | `A visit with a running or paused timer cannot be <new status>. Ask the gang leader to stop the timers first` | A timer is open                           |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                            | No visit has this id                      |
+| `409`  | `The job visit was changed by another request. Please try again`                                              | Changed at the same moment: read it again |
