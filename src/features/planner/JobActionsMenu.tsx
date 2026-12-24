@@ -12,8 +12,7 @@ import type { JobActionsMenuProps } from "@/types/planner";
 // CMP
 const JobActionsMenu = ({ job }: JobActionsMenuProps) => {
   // VARS
-  const { _id: id, address, connectReference } = job;
-  const name = connectReference ?? address;
+  const { _id: id, code, title } = job;
   const navigate = useNavigate();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { mutate: deleteJob, isPending: isDeleting } = useDeleteJob();
@@ -41,7 +40,7 @@ const JobActionsMenu = ({ job }: JobActionsMenuProps) => {
             onSelect: handleOpenDelete,
           },
         ]}
-        label={`Actions for ${name}`}
+        label={`Actions for ${title}`}
         isLoading={isDeleting}
       />
 
@@ -53,7 +52,7 @@ const JobActionsMenu = ({ job }: JobActionsMenuProps) => {
         icon={Trash2}
         title="Delete this job?"
         description="This cannot be undone."
-        message={`The job ${name} will be permanently deleted. A job with visits cannot be deleted.`}
+        message={`The job ${title} (${code}) will be permanently deleted. A job with visits cannot be deleted.`}
         confirmLabel="Delete job"
         onConfirm={handleDelete}
         isPending={isDeleting}

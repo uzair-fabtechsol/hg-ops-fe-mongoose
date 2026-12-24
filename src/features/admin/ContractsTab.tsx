@@ -121,11 +121,14 @@ const ContractsTab = () => {
 
   const columns: AppTableColumn<Contract>[] = [
     {
-      key: "reference",
+      key: "title",
       label: "Contract",
-      render: ({ reference, description }) => (
+      render: ({ title, code, reference, description }) => (
         <div className="flex flex-col">
-          <span className="font-semibold">{reference}</span>
+          <span className="font-semibold">{title}</span>
+          <span className="text-muted-foreground">
+            {code} · {reference}
+          </span>
           <span className="text-muted-foreground">{description}</span>
         </div>
       ),
@@ -192,7 +195,7 @@ const ContractsTab = () => {
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end gap-4">
           <AppSearchBar
-            placeholder="Reference or description"
+            placeholder="Code, title, reference or description"
             onChange={handleSearchChange}
             className="min-w-56 flex-1"
           />

@@ -165,10 +165,12 @@ const PlanningJobMapTab = () => {
                 {selectedJob ? (
                   <div className="flex flex-col items-start gap-3">
                     <div className="space-y-2">
-                      <p className="font-semibold">
-                        {selectedJob.connectReference ?? NO_REFERENCE_LABEL} ·{" "}
-                        {selectedJob.address}
+                      <p className="font-semibold">{selectedJob.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {selectedJob.code} ·{" "}
+                        {selectedJob.connectReference ?? NO_REFERENCE_LABEL}
                       </p>
+                      <p>{selectedJob.address}</p>
                       <StatusBadge
                         label={JOB_MAP_STATUS_LABELS[selectedJob.status]}
                         tone={JOB_MAP_STATUS_TONES[selectedJob.status]}

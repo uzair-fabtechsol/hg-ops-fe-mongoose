@@ -11,7 +11,7 @@ import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 
 import OperativeJobActionsMenu from "./OperativeJobActionsMenu";
 
-// One job of the list: reference, address, client, priority, due date and status.
+// One job of the list: title, code, reference, address, client, priority, due date and status.
 // The "today" layout is a formal record: an accent edge, the position and labelled fields.
 // CMP
 const OperativeJobListCard = ({
@@ -21,6 +21,8 @@ const OperativeJobListCard = ({
 }: OperativeJobListCardProps) => {
   // VARS
   const {
+    code,
+    title,
     connectReference,
     address,
     clientDetails,
@@ -62,9 +64,13 @@ const OperativeJobListCard = ({
 
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-lg font-bold">{reference}</span>
+            <span className="text-lg font-bold">{title}</span>
             {statusBadge}
           </div>
+
+          <p className="text-muted-foreground">
+            {code} · {reference}
+          </p>
 
           <p className="font-medium">{address}</p>
 
@@ -89,9 +95,13 @@ const OperativeJobListCard = ({
     <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4">
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-semibold">{reference}</span>
+          <span className="text-base font-semibold">{title}</span>
           {statusBadge}
         </div>
+
+        <p className="text-muted-foreground">
+          {code} · {reference}
+        </p>
 
         <p className="flex items-start gap-2">
           <AppIcon icon={MapPin} />

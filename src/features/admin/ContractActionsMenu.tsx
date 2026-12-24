@@ -13,7 +13,7 @@ import type { ContractActionsMenuProps } from "@/types/admin";
 // CMP
 const ContractActionsMenu = ({ contract }: ContractActionsMenuProps) => {
   // VARS
-  const { _id: id, reference } = contract;
+  const { _id: id, code, title } = contract;
   const navigate = useNavigate();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -45,7 +45,7 @@ const ContractActionsMenu = ({ contract }: ContractActionsMenuProps) => {
             onSelect: handleOpenDelete,
           },
         ]}
-        label={`Actions for ${reference}`}
+        label={`Actions for ${title}`}
         isLoading={isDeleting}
       />
 
@@ -61,7 +61,7 @@ const ContractActionsMenu = ({ contract }: ContractActionsMenuProps) => {
         icon={Trash2}
         title="Delete this contract?"
         description="This cannot be undone."
-        message={`${reference} and its SOR line copies will be permanently deleted. A contract used by jobs cannot be deleted, so make it inactive instead.`}
+        message={`${title} (${code}) and its SOR line copies will be permanently deleted. A contract used by jobs cannot be deleted, so make it inactive instead.`}
         confirmLabel="Delete contract"
         onConfirm={handleDelete}
         isPending={isDeleting}

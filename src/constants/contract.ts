@@ -28,6 +28,7 @@ export const CONTRACT_STATUS_FILTER_ITEMS: AppFilterItem<ContractStatusFilter>[]
   ];
 
 export const CONTRACT_FORM_DEFAULT_VALUES: ContractValues = {
+  title: "",
   reference: "",
   description: "",
   companyId: "",
@@ -40,6 +41,7 @@ export const CONTRACT_FORM_DEFAULT_VALUES: ContractValues = {
 
 export const CONTRACT_SCHEMA = z
   .object({
+    title: z.string().trim().min(1, "Enter the title"),
     reference: z.string().trim().min(1, "Enter the contract reference"),
     description: z.string().trim().min(1, "Enter the description"),
     companyId: z.string().min(1, "Choose the company"),

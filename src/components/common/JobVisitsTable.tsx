@@ -60,7 +60,7 @@ const JobVisitsTable = ({ jobId, gangId }: JobVisitsTableProps) => {
       label: "Actions",
       render: (visit) => (
         <AppDropDownMenu
-          label={`Actions for visit ${visit.visitNumber}`}
+          label={`Actions for ${visit.title}`}
           items={[
             {
               label: "View",
@@ -128,7 +128,7 @@ const JobVisitsTable = ({ jobId, gangId }: JobVisitsTableProps) => {
         description="This cannot be undone."
         message={
           visitToDelete
-            ? `Visit #${visitToDelete.visitNumber} on ${formatUtcDate(visitToDelete.visitDate)} will be deleted. The gang's other visits keep their numbers.`
+            ? `${visitToDelete.title} (${visitToDelete.code}) on ${formatUtcDate(visitToDelete.visitDate)} will be deleted. The gang's other visits keep their numbers.`
             : undefined
         }
         confirmLabel="Delete visit"

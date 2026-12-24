@@ -130,6 +130,9 @@ export interface ContractSorLine {
 
 export interface Contract {
   _id: string;
+  // Unique, "CON-" and 6 characters, made by the server. Never changes
+  code: string;
+  title: string;
   // Unique
   reference: string;
   description: string;
@@ -153,6 +156,7 @@ export interface ContractResponseData {
 // ============================================================================
 
 export interface CreateContractRequestBody {
+  title: string;
   reference: string;
   description: string;
   clientId: string;
@@ -225,7 +229,6 @@ export interface ContractGuardErrorData {
   jobs?: number;
   jobVisits?: number;
   unfinishedJobs?: number;
-  jobVisitSorLines?: number;
 }
 
 export type DeleteContractResponse =

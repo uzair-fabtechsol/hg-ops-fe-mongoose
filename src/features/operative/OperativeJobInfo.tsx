@@ -19,6 +19,8 @@ const OperativeJobInfo = ({ jobId }: OperativeJobInfoProps) => {
   const job = data?.data.job;
   const dueDate = job?.clientDueDate ?? job?.plannedDueDate;
   const fields = job && [
+    { label: "Title", value: job.title },
+    { label: "Job code", value: job.code },
     { label: "Address", value: job.address },
     { label: "Reference", value: job.connectReference ?? NO_REFERENCE_LABEL },
     { label: "Job type", value: camelToTitleCase(job.jobType) },

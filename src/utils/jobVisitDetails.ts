@@ -8,6 +8,7 @@ import { camelToTitleCase, formatDate, formatUtcDate } from "@/utils/format";
 
 // FUNCTION
 export const getVisitItems = (visit: JobVisitResponseData) => [
+  { label: "Visit code", value: visit.code },
   { label: "Visit date", value: formatUtcDate(visit.visitDate) },
   { label: "Visit number", value: `#${visit.visitNumber}` },
   { label: "Status", value: camelToTitleCase(visit.status) },
@@ -27,6 +28,8 @@ export const getVisitJobItems = ({
 }: Pick<JobVisitResponseData, "jobDetails">) =>
   jobDetails
     ? [
+        { label: "Title", value: jobDetails.title },
+        { label: "Job code", value: jobDetails.code },
         {
           label: "Connect reference",
           value: jobDetails.connectReference ?? NO_REFERENCE_LABEL,

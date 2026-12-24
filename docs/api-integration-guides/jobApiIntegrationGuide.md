@@ -32,6 +32,7 @@ Which fields a job needs depends on its `source`:
 
 | Field              | Type                           | Connect job | Private job |
 | ------------------ | ------------------------------ | ----------- | ----------- |
+| `title`            | `string`, not empty            | Required    | Required    |
 | `jobType`          | `"roofing" \| "scaffolding"`   | Required    | Required    |
 | `source`           | `"connect" \| "private"`       | Required    | Required    |
 | `connectReference` | `string`, can repeat           | Required    | Not allowed |
@@ -49,6 +50,7 @@ Which fields a job needs depends on its `source`:
 
 ```json
 {
+  "title": "Replace broken roof tiles",
   "jobType": "roofing",
   "source": "private",
   "companyId": "6755e5a6e4b0a1b2c3d4e100",
@@ -60,19 +62,21 @@ Which fields a job needs depends on its `source`:
 }
 ```
 
+The server gives every new job a unique `code`: `JOB-` and 6 characters from `A`–`Z` and `2`–`9`, without `O` and `I`. It never changes, and sending `code` in a create or update returns `400 Validation failed`. If no free code can be drawn, the create returns `409 A job code could not be generated. Please try again`.
+
 Pick the company first, then offer only its clients (`GET /api/v1/clients?companyId=<id>`) and, for a Connect job, their contracts (`GET /api/v1/contracts?clientId=<id>&companyId=<id>`).
 
 `data.job` of the `201` has the shape in section 5 without `jobChangeHistoryDetails`: a new job has no history yet.
 
 ## 4. List
 
-| Parameter                                                                                        | Default     | Description                                                         |
-| ------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------- |
-| `search`                                                                                         | none        | Part of `address` or `connectReference`; do not send it empty       |
-| `jobType`, `source`, `status`, `companyId`, `clientId`, `contractId`, `priorityRuleId`, `gangId` | none        | Exact filters                                                       |
-| `page`, `limit`                                                                                  | `1`, `10`   | `limit` at most 100                                                 |
-| `sortBy`                                                                                         | `createdAt` | `createdAt`, `clientDueDate`, `plannedDueDate`, `address`, `status` |
-| `sortOrder`                                                                                      | `desc`      | `asc` or `desc`                                                     |
+| Parameter                                                                                        | Default     | Description                                                                    |
+| ------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------ |
+| `search`                                                                                         | none        | Part of `code`, `title`, `address` or `connectReference`; do not send it empty |
+| `jobType`, `source`, `status`, `companyId`, `clientId`, `contractId`, `priorityRuleId`, `gangId` | none        | Exact filters                                                                  |
+| `page`, `limit`                                                                                  | `1`, `10`   | `limit` at most 100                                                            |
+| `sortBy`                                                                                         | `createdAt` | `createdAt`, `clientDueDate`, `plannedDueDate`, `address`, `status`            |
+| `sortOrder`                                                                                      | `desc`      | `asc` or `desc`                                                                |
 
 List items have no `jobChangeHistoryDetails`.
 
@@ -91,6 +95,8 @@ List items have no `jobChangeHistoryDetails`.
 ```json
 {
   "_id": "6755e5a6e4b0a1b2c3d4f100",
+  "code": "JOB-7KQ2MX",
+  "title": "Replace broken roof tiles",
   "jobType": "roofing",
   "source": "private",
   "connectReference": null,

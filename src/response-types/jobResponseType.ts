@@ -105,6 +105,9 @@ export interface JobClient {
 // The contract without its SOR lines
 export interface JobContract {
   _id: string;
+  // "CON-" and 6 characters
+  code: string;
+  title: string;
   reference: string;
   description: string;
   clientId: string;
@@ -145,6 +148,9 @@ export interface JobAssignment {
 // ids are in the ...Details records
 export interface Job {
   _id: string;
+  // Unique, "JOB-" and 6 characters, made by the server. Never changes
+  code: string;
+  title: string;
   jobType: JobType;
   source: JobSource;
   // null for private jobs. Several jobs can share one
@@ -172,6 +178,8 @@ export interface Job {
 
 // The readable name of each changed field
 export type JobChangeField =
+  | "code"
+  | "title"
   | "jobType"
   | "source"
   | "connectReference"
@@ -237,6 +245,7 @@ export interface JobResponseData {
 
 // Which fields are required or not allowed depends on source (see the guide)
 export interface CreateJobRequestBody {
+  title: string;
   jobType: JobType;
   source: JobSource;
   // Connect: required. Private: not allowed
@@ -271,7 +280,7 @@ export type CreateJobResponse =
 
 // Sent as URL query parameters (so as strings); every one is optional
 export interface GetJobsQueryParams {
-  // Case-insensitive, matches part of address or connectReference
+  // Case-insensitive, matches part of code, title, address or connectReference
   search?: string;
   jobType?: JobType;
   source?: JobSource;

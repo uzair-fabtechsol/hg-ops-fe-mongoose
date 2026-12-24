@@ -66,7 +66,7 @@ const ContractDetails = () => {
   return (
     <PageFlexCol backButton>
       <PageHeader
-        pageHeading={`Contract ${contract.reference}`}
+        pageHeading={contract.title}
         pageDescription={contract.description}
         pageHeaderRightSection={
           <StatusBadge
@@ -81,6 +81,7 @@ const ContractDetails = () => {
           <SectionCard title="Contract details" icon={FileText}>
             <KeyValueList
               items={[
+                { label: "Code", value: contract.code },
                 { label: "Reference", value: contract.reference },
                 {
                   label: "Start date",

@@ -113,7 +113,10 @@ const JobPartyFields = ({
         ({ companyDetails, clientDetails }) =>
           companyDetails?._id === companyId && clientDetails?._id === clientId,
       )
-      .map(({ _id: id, reference }) => ({ value: id, label: reference })) ?? [];
+      .map(({ _id: id, reference, title }) => ({
+        value: id,
+        label: `${reference} · ${title}`,
+      })) ?? [];
 
   // FUNCTIONS
   // A new search starts again from the first page
@@ -254,7 +257,7 @@ const JobPartyFields = ({
               ? [
                   {
                     value: job.contractDetails._id,
-                    label: job.contractDetails.reference,
+                    label: `${job.contractDetails.reference} · ${job.contractDetails.title}`,
                   },
                 ]
               : []

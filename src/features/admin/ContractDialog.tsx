@@ -36,6 +36,7 @@ const getSorLineIds = ({ sorLines }: Contract) =>
   sorLines.flatMap(({ sorLineDetails }) => sorLineDetails?._id ?? []);
 
 const getFormValues = (contract: Contract): ContractValues => ({
+  title: contract.title,
   reference: contract.reference,
   description: contract.description,
   companyId: contract.companyDetails?._id ?? "",
@@ -55,6 +56,7 @@ const getUpdateBody = (
   const current = getFormValues(contract);
   const update: UpdateContractRequestBody = {};
 
+  if (body.title !== current.title) update.title = body.title;
   if (body.reference !== current.reference) update.reference = body.reference;
   if (body.description !== current.description) {
     update.description = body.description;
@@ -242,9 +244,17 @@ const ContractDialog = ({ open, onClose, contract }: ContractDialogProps) => {
     >
       <FormInputField
         control={control}
+        name="title"
+        label="Title"
+        placeholder="e.g. Miller roofing 2027"
+        error={errors.title?.message}
+      />
+
+      <FormInputField
+        control={control}
         name="reference"
         label="Contract reference"
-        placeholder="e.g. CON-2026-001"
+        placeholder="e.g. CT-001"
         error={errors.reference?.message}
       />
 

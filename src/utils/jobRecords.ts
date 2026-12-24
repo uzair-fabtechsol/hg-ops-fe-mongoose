@@ -83,11 +83,13 @@ export const getClientRecord = (client: Client): RecordDetails => ({
 
 // FUNCTION
 export const getContractRecord = (contract: Contract): RecordDetails => ({
-  title: contract.reference,
+  title: contract.title,
   sections: [
     {
       heading: "Contract details",
       items: [
+        { label: "Code", value: contract.code },
+        { label: "Reference", value: contract.reference },
         { label: "Description", value: contract.description },
         { label: "Start date", value: formatUtcDate(contract.startDate) },
         { label: "End date", value: formatUtcDate(contract.endDate) },

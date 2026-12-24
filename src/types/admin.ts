@@ -156,6 +156,7 @@ export type ClientFormDialogProps = {
 };
 
 export type ContractValues = {
+  title: string;
   reference: string;
   description: string;
   companyId: string;

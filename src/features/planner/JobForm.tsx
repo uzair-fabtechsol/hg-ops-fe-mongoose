@@ -72,6 +72,15 @@ const JobForm = ({ source, onBack }: JobFormProps) => {
         {/* DIVIDER Job details ------------------------- */}
         <FormSection number={2} title="Job details">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormInputField
+              control={control}
+              name="title"
+              label="Title"
+              placeholder="e.g. Replace broken roof tiles"
+              fieldClassName="sm:col-span-2"
+              error={errors.title?.message}
+            />
+
             {isConnect && (
               <FormInputField
                 control={control}

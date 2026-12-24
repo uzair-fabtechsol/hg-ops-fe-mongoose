@@ -17,10 +17,14 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const { data, isPending } = useGetJobVisitDetails(visitId);
   const visit = data?.data.jobVisit;
   const fields = visit && [
+    { label: "Title", value: visit.title },
+    { label: "Visit code", value: visit.code },
     { label: "Visit number", value: `#${visit.visitNumber}` },
     { label: "Visit date", value: formatUtcDate(visit.visitDate) },
     { label: "Visit type", value: camelToTitleCase(visit.jobVisitType) },
     { label: "Gang", value: visit.gangDetails?.gangCode ?? EMPTY_VALUE },
+    { label: "Job title", value: visit.jobDetails?.title ?? EMPTY_VALUE },
+    { label: "Job code", value: visit.jobDetails?.code ?? EMPTY_VALUE },
     { label: "Job address", value: visit.jobDetails?.address ?? EMPTY_VALUE },
     {
       label: "Job reference",
@@ -28,7 +32,6 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
     },
     { label: "Notes", value: visit.notes ?? EMPTY_VALUE },
     { label: "Outcome", value: visit.outcome ?? EMPTY_VALUE },
-    { label: "SOR lines recorded", value: String(visit.sorLines.length) },
     { label: "Created", value: formatDate(visit.createdAt) },
     { label: "Last updated", value: formatDate(visit.updatedAt) },
   ];

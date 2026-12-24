@@ -48,8 +48,11 @@ const VisitTimerPanel = ({
 
         {visit && (
           <>
+            <p className="font-semibold wrap-break-word">{visit.title}</p>
+
             <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Visit #{visit.visitNumber} · {formatUtcDate(visit.visitDate)}
+              {visit.code} · Visit #{visit.visitNumber} ·{" "}
+              {formatUtcDate(visit.visitDate)}
             </p>
 
             <p className="text-6xl font-bold tabular-nums text-primary-light">

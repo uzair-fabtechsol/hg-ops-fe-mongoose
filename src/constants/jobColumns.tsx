@@ -19,12 +19,20 @@ export const JOB_STATUS_TONES: Record<JobStatus, StatusTone> = {
 // The columns of the jobs table, without its actions
 export const JOB_COLUMNS: AppTableColumn<Job>[] = [
   {
+    key: "title",
+    label: "Job",
+    render: ({ title, code }) => (
+      <div className="flex flex-col">
+        <span className="font-semibold">{title}</span>
+        <span className="text-muted-foreground">{code}</span>
+      </div>
+    ),
+  },
+  {
     key: "connectReference",
     label: "Reference",
     render: ({ connectReference }) => (
-      <span className="font-semibold">
-        {connectReference ?? NO_REFERENCE_LABEL}
-      </span>
+      <span>{connectReference ?? NO_REFERENCE_LABEL}</span>
     ),
   },
   {

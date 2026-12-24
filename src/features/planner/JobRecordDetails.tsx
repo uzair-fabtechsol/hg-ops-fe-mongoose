@@ -146,16 +146,13 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
     <PageFlexCol backButton>
       <PageHeader
         pageHeading={
-          <span
-            className="block truncate"
-            title={job.connectReference ?? job.address}
-          >
-            {job.connectReference ?? job.address}
+          <span className="block truncate" title={job.title}>
+            {job.title}
           </span>
         }
         pageDescription={
           <span className="block truncate" title={job.address}>
-            {job.address}
+            {job.code} · {job.address}
           </span>
         }
         pageHeaderRightSection={

@@ -22,6 +22,7 @@ A contract is an agreement between a client and a company, with the SOR line rat
 
 | Field                  | Required | Rules                                            |
 | ---------------------- | -------- | ------------------------------------------------ |
+| `title`                | Yes      | Not empty                                        |
 | `reference`            | Yes      | Not empty, unique                                |
 | `description`          | Yes      | Not empty                                        |
 | `clientId`             | Yes      | A platform client linked to the company          |
@@ -32,6 +33,7 @@ A contract is an agreement between a client and a company, with the SOR line rat
 
 ```json
 {
+  "title": "Miller roofing 2027",
   "reference": "CT-001",
   "description": "Roof repairs 2027",
   "clientId": "6755e5a6e4b0a1b2c3d4ea00",
@@ -42,23 +44,25 @@ A contract is an agreement between a client and a company, with the SOR line rat
 }
 ```
 
+The server gives every new contract a unique `code`: `CON-` and 6 characters from `A`–`Z` and `2`–`9`, without `O` and `I`. It never changes, and sending `code` in a create or update returns `400 Validation failed`.
+
 A private client (source type `private`) cannot have a contract, so offer only platform clients linked to the company.
 
 Pick the company first, then offer only its clients and its SOR lines (`GET /api/v1/sor-lines?companyId=<id>`). Each line's code, description, unit and rate are copied into the contract, so a later SOR line change does not affect it.
 
 ## 4. List
 
-| Parameter                         | Default     | Description                                                |
-| --------------------------------- | ----------- | ---------------------------------------------------------- |
-| `search`                          | none        | Part of `reference` or `description`; do not send it empty |
-| `status`, `clientId`, `companyId` | none        | Exact filters                                              |
-| `page`, `limit`                   | `1`, `10`   | `limit` at most 100                                        |
-| `sortBy`                          | `createdAt` | `createdAt`, `reference`, `startDate`, `endDate`, `status` |
-| `sortOrder`                       | `desc`      | `asc` or `desc`                                            |
+| Parameter                         | Default     | Description                                                                 |
+| --------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `search`                          | none        | Part of `code`, `title`, `reference` or `description`; do not send it empty |
+| `status`, `clientId`, `companyId` | none        | Exact filters                                                               |
+| `page`, `limit`                   | `1`, `10`   | `limit` at most 100                                                         |
+| `sortBy`                          | `createdAt` | `createdAt`, `reference`, `startDate`, `endDate`, `status`                  |
+| `sortOrder`                       | `desc`      | `asc` or `desc`                                                             |
 
 ## 5. Response Shape
 
-`data.contract` has `_id`, `reference`, `description`, `startDate`, `endDate`, `status`, `clientDetails`, `companyDetails`, `sorLines`, `createdAt` and `updatedAt`. There is no `clientId` or `companyId`. `clientDetails` lists its companies as `companyIds`.
+`data.contract` has `_id`, `code`, `title`, `reference`, `description`, `startDate`, `endDate`, `status`, `clientDetails`, `companyDetails`, `sorLines`, `createdAt` and `updatedAt`. There is no `clientId` or `companyId`. `clientDetails` lists its companies as `companyIds`.
 
 Each item of `sorLines` has its own `_id`, the copied `code`, `description`, `unit`, `rateInPence`, and `sorLineDetails` (the SOR line as it is now, or `null`). Show the copied values as the agreed ones.
 
@@ -74,8 +78,9 @@ Each item of `sorLines` has its own `_id`, the copied `code`, `description`, `un
 | `404`  | `One or more of the selected SOR lines were not found. Refresh the SOR line list and select them again`             | Create, with `data.sorLineIds` |
 | `400`  | `The SOR lines <codes> do not belong to <company>. Select only SOR lines of that company`                           | Create, with `data.sorLineIds` |
 | `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                | Details                        |
+| `409`  | `A contract code could not be generated. Please try again`                                                          | Create                         |
 
-A `400 Validation failed` has these field messages: `Reference is required`, `Description is required`, `Start date must be a date in YYYY-MM-DD format`, `End date must be a date in YYYY-MM-DD format`, `End date cannot be before start date`, `At least one SOR line is required`, `Duplicate SOR line IDs are not allowed`, and `Invalid client|company|SOR line|contract ID format`.
+A `400 Validation failed` has these field messages: `Title is required`, `Reference is required`, `Description is required`, `Start date must be a date in YYYY-MM-DD format`, `End date must be a date in YYYY-MM-DD format`, `End date cannot be before start date`, `At least one SOR line is required`, `Duplicate SOR line IDs are not allowed`, and `Invalid client|company|SOR line|contract ID format`.
 
 ## 7. Update and Delete
 
@@ -90,17 +95,16 @@ What jobs block:
 - A visit that is not cancelled: dates that would leave it outside.
 - A visit that used a line: removing that line.
 
-| Status | Message                                                                                                                                       | Where                                           |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                                          | Update, delete                                  |
-| `400`  | `The client and company of contract <reference> cannot be changed because <n> job(s) use it. Create a new contract instead`                   | Update, `data.jobs`                             |
-| `400`  | `<client> is a private client, so the contract cannot be moved to them. Only platform clients can have contracts`                             | Update (a newly chosen client)                  |
-| `400`  | `<client> is not linked to <company>, so the contract cannot be moved to them. Add the company to the client and try again`                   | Update                                          |
-| `400`  | `End date cannot be before start date. Change one of the dates and try again`                                                                 | Update                                          |
-| `400`  | `The dates of contract <reference> cannot be changed because <n> job visit(s) would fall outside them. Choose dates that include every visit` | Update, `data.jobVisits`                        |
-| `400`  | `Contract <reference> cannot be made inactive because <n> job(s) are not completed. Complete them first`                                      | Update, `data.unfinishedJobs`                   |
-| `400`  | `The SOR lines <codes> cannot be removed because job visits have used them. Keep them on the contract`                                        | Update, `data.sorLineIds`                       |
-| `409`  | `The contract was changed by another request. Please try again`                                                                               | Update                                          |
-| `400`  | `Contract <reference> cannot be deleted because jobs or job visits use it. Make it inactive instead`                                          | Delete, `data.jobs` and `data.jobVisitSorLines` |
+| Status | Message                                                                                                                                       | Where                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `404`  | `The selected contract was not found. Refresh the contract list and select it again`                                                          | Update, delete                 |
+| `400`  | `The client and company of contract <reference> cannot be changed because <n> job(s) use it. Create a new contract instead`                   | Update, `data.jobs`            |
+| `400`  | `<client> is a private client, so the contract cannot be moved to them. Only platform clients can have contracts`                             | Update (a newly chosen client) |
+| `400`  | `<client> is not linked to <company>, so the contract cannot be moved to them. Add the company to the client and try again`                   | Update                         |
+| `400`  | `End date cannot be before start date. Change one of the dates and try again`                                                                 | Update                         |
+| `400`  | `The dates of contract <reference> cannot be changed because <n> job visit(s) would fall outside them. Choose dates that include every visit` | Update, `data.jobVisits`       |
+| `400`  | `Contract <reference> cannot be made inactive because <n> job(s) are not completed. Complete them first`                                      | Update, `data.unfinishedJobs`  |
+| `409`  | `The contract was changed by another request. Please try again`                                                                               | Update                         |
+| `400`  | `Contract <reference> cannot be deleted because jobs use it. Make it inactive instead`                                                        | Delete, `data.jobs`            |
 
 An empty update returns `400 Validation failed` with `At least one field must be provided for update`. On `409`, reload the contract and retry.

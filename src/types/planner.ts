@@ -1,4 +1,7 @@
-import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
+import type {
+  CreateJobVisitRequestBody,
+  JobVisitResponseData,
+} from "@/response-types/jobVisitResponseType";
 import type { Control, FieldErrors, UseFormSetValue } from "react-hook-form";
 import type {
   CreateJobRequestBody,
@@ -82,6 +85,7 @@ export type ReviewQueueItem = {
 
 // Form values match their controls, including the initially empty map location.
 export type JobValues = {
+  title: string;
   jobType: JobType;
   connectReference: string;
   companyId: string;
@@ -492,9 +496,13 @@ export type CompletionFixValues = {
 export type JobsView = "list" | "connect" | "private";
 
 export type JobVisitValues = {
+  title: string;
   visitDate: string;
   notes: string;
 };
+
+// What the visit form submits. The job ID is added on create.
+export type JobVisitBody = Omit<CreateJobVisitRequestBody, "jobId">;
 
 export type JobVisitDialogProps = {
   // The job the visit is for. Needed to create; when editing it is still loading or missing, the API checks the dates.

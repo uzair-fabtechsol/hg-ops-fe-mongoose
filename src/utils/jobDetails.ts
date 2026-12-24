@@ -24,6 +24,7 @@ const toDay = (date: string | null) =>
 
 // FUNCTION
 export const getJobItems = (job: Job) => [
+  { label: "Job code", value: job.code },
   { label: "Job type", value: camelToTitleCase(job.jobType) },
   { label: "Source", value: camelToTitleCase(job.source) },
   {
@@ -46,6 +47,8 @@ export const getJobItems = (job: Job) => [
 
 // FUNCTION
 export const getContractItems = (contract: JobContract) => [
+  { label: "Code", value: contract.code },
+  { label: "Title", value: contract.title },
   { label: "Reference", value: contract.reference },
   { label: "Description", value: contract.description },
   { label: "Start date", value: formatUtcDate(contract.startDate) },

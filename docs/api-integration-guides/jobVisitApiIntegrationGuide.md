@@ -1,11 +1,11 @@
 # Job Visit API Integration Guide
 
-A job visit is one trip by a gang to a job's address. A job can have several visits. The planner creates, lists, changes and deletes planned visits here; the gang's own steps (start, end, outcome, SOR quantities) come with later APIs. Base path: `/api/v1/job-visits`. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts).
+A job visit is one trip by a gang to a job's address. A job can have several visits. The planner creates, lists, changes and deletes planned visits here; the gang's own steps (start, end, outcome) come with later APIs. Base path: `/api/v1/job-visits`. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts).
 
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), which only the roofing operative who leads the visit's gang can call. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:contractSorLineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -53,24 +53,29 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `GET`    | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary retrieved successfully`, `data.summary`                               |
 | `PATCH`  | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary changed successfully`, `data.jobVisit`                                |
 | `DELETE` | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary deleted successfully`, `data.jobVisit`                                |
+| `GET`    | `/api/v1/job-visits/:id/sor-lines`                                            | `200 Job visit SOR lines retrieved successfully`, `data.sorLines`, `data.pagination`         |
+| `PATCH`  | `/api/v1/job-visits/:id/sor-lines/:contractSorLineId`                         | `200 Job visit SOR quantity recorded successfully`, `data.sorLine`                           |
 
 ## 3. Create
 
 | Field       | Type                                   | Required |
 | ----------- | -------------------------------------- | -------- |
 | `jobId`     | a job that is allocated to a gang      | Yes      |
+| `title`     | `string`, not empty                    | Yes      |
 | `visitDate` | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ssZ` | Yes      |
 | `notes`     | `string`, not empty                    | No       |
 
 ```json
 {
   "jobId": "6755e5a6e4b0a1b2c3d4e500",
+  "title": "Strip and replace tiles",
   "visitDate": "2026-12-21",
   "notes": "Ring the tenant before arriving"
 }
 ```
 
 - **`visitDate`** is a day (`2026-12-21`, taken as 00:00 UTC) or a day and time (`2026-12-21T08:30:00Z`; an offset such as `+01:00` is accepted). It is returned as an ISO 8601 date-time string.
+- **`code`** is made by the server: `VIS-` and 6 characters from `A`–`Z` and `2`–`9`, without `O` and `I`. It is unique, never changes, and cannot be sent.
 - **The gang** is the job's gang, copied onto the visit when it is created. Moving the job to another gang later does not change an existing visit.
 - **`visitNumber`** is the order of this visit among the gang's visits of the same UTC day: 1, 2, 3 and so on, across all of that gang's jobs. Cancelled visits keep their number.
 - **Dates never stop a visit.** The dates of the job and its contract are only information. The server sets `isOutOfRange` to `true` when the visit day is:
@@ -83,6 +88,8 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | Field              | Type                         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `_id`              | `string`                     |                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `code`             | `string`                     | `VIS-` and 6 characters, set by the server                                                                                                                                                                                                                                                                                                                                                                                              |
+| `title`            | `string`                     |                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `visitDate`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `jobVisitType`     | `"roofing" \| "scaffolding"` | Copied from the job's `jobType` when the visit is created. You cannot send it                                                                                                                                                                                                                                                                                                                                                           |
 | `visitNumber`      | `number`                     | Set by the server                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -96,12 +103,13 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `leaderNotes`      | `array`                      | The notes of the gang leader, oldest first. Empty until one is added (section 15). Each has `_id`, `title`, `description`, `images` (signed URLs, empty for a note without images), `createdByUserDetails` (`_id`, `fullName`, `employeeId`, `role`; `null` if the user no longer exists), `createdAt` and `updatedAt`                                                                                                                  |
 | `beforePhotos`     | `array`                      | The photographs taken before the work, each a signed URL. Empty until the gang leader adds one                                                                                                                                                                                                                                                                                                                                          |
 | `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9)                                                                                                                                                                                                                                                                                                                           |
-| `sorLines`         | `array`                      | Empty on a new visit                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `jobDetails`       | `object \| null`             | `_id`, `jobType`, `source`, `connectReference`, `address`, `status`                                                                                                                                                                                                                                                                                                                                                                     |
+| `jobDetails`       | `object \| null`             | `_id`, `code`, `title`, `jobType`, `source`, `connectReference`, `address`, `status`                                                                                                                                                                                                                                                                                                                                                    |
 | `gangDetails`      | `object \| null`             | `_id`, `gangCode`, `type`, `status`                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `gangSnapshot`     | `object \| null`             | The gang as it was when the visit was created, never changed afterwards: `gangCode`, `type`, `status`, `totalMembers`, `isUnderstaffed`, `gangLeader` and `gangMembers[]`. Each person has `coverStatus`, `coverReason`, `coverStartDate`, `coverEndDate`, `userDetails` (`_id`, `fullName`, `employeeId`, `role`) and `coverUserDetails` (same fields, `null` when nobody covers). `null` on a visit created before this field existed |
 | `createdAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `updatedAt`        | `string`                     | ISO 8601 date-time                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+**SOR lines are not part of the visit.** A new visit copies the SOR lines of the job's contract, each with quantity `0` (`null` for a job without a contract). No visit response carries them: read them with section 20.
 
 **Photos are signed URLs.** The server stores only the S3 key of each photo. Wherever a visit is returned (create, list, get one, update, timers, answer), every `beforePhotos`, `afterPhotos`, `riskAssessments[].photos` and `leaderNotes[].images` entry is a complete presigned URL valid for 5 minutes. Use it straight in `<img src>`. Do not store it and do not send it back: when it expires, read the visit again. To save an answer, send keys (section 11), never these URLs.
 
@@ -111,6 +119,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 | Parameter       | Values                                            | Default     | Notes                                                        |
 | --------------- | ------------------------------------------------- | ----------- | ------------------------------------------------------------ |
+| `search`        | text, not empty                                   |             | Part of the visit's `code` or `title`                        |
 | `jobId`         | a job id                                          |             | The visits of one job                                        |
 | `gangId`        | a gang id                                         |             | The visits of one gang                                       |
 | `jobVisitType`  | `roofing`, `scaffolding`                          |             |                                                              |
@@ -139,6 +148,7 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 
 | Field       | Type                                   | Notes                                     |
 | ----------- | -------------------------------------- | ----------------------------------------- |
+| `title`     | `string`                               | Not empty                                 |
 | `visitDate` | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ssZ` | The same date rules as create (section 3) |
 | `notes`     | `string` or `null`                     | Not empty. `null` clears the notes        |
 
@@ -902,3 +912,68 @@ No body. The summary goes back to `null`. Success is `200 Job visit summary dele
 | `400`  | `The summary can only be deleted from a planned visit`                                       | 19.4, the visit is completed or cancelled                                                                |
 | `400`  | `The summary can only be deleted while the timer of the visit is started`                    | 19.4, no timer is started and not stopped                                                                |
 | `409`  | `The job visit was changed by another request. Please try again`                             | Changed at the same moment: read it again                                                                |
+
+## 20. SOR Quantities
+
+When a visit is created, every SOR line of the job's contract is copied onto it with `quantity: 0`. The copy never changes when the contract does. For a job without a contract SOR does not apply: the list returns `data.sorLines: null` and `data.pagination: null`. An empty array means a search or page matched nothing.
+
+### 20.1 List the SOR Lines
+
+`GET /api/v1/job-visits/:id/sor-lines`, for a roofing planner, or the roofing operative who leads the visit's gang today. Every query parameter is optional.
+
+| Parameter | Values    | Default | Notes                                         |
+| --------- | --------- | ------- | --------------------------------------------- |
+| `search`  | text      |         | Matches the code or description, case ignored |
+| `page`    | 1 or more | `1`     |                                               |
+| `limit`   | 1 to 100  | `10`    |                                               |
+
+The lines are in contract order. **A roofing operative gets no `rateInPence`**, here or in 20.2: only a planner sees rates. `data.pagination` is `{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`.
+
+```json
+{
+  "status": "success",
+  "message": "Job visit SOR lines retrieved successfully",
+  "data": {
+    "sorLines": [
+      {
+        "contractSorLineId": "6755e5a6e4b0a1b2c3d4e600",
+        "code": "RF-2190",
+        "description": "Ridge tiles re-bed",
+        "unit": "M",
+        "rateInPence": 1850,
+        "quantity": 0
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "totalDocuments": 1,
+      "totalPages": 1,
+      "hasNextPage": false,
+      "hasPrevPage": false
+    }
+  }
+}
+```
+
+### 20.2 Record a Quantity
+
+`PATCH /api/v1/job-visits/:id/sor-lines/:contractSorLineId`, only for the leader of the visit's gang, on a `planned` visit whose timer is started and not stopped.
+
+| Field      | Type     | Notes                                                                                              |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `quantity` | `number` | Required, from 0 to 1000000, in the line's unit. It replaces the saved value; send `0` to clear it |
+
+Success is `200 Job visit SOR quantity recorded successfully` with `data.sorLine`, in the shape shown in 20.1, without `rateInPence`. Quantities are not needed to stop the timers.
+
+| Status | Message                                                                                              | When                                                                                                                    |
+| ------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                              | An invalid id, `Quantity must be a number`, `Quantity cannot be negative`, `Quantity is too large`, or an unknown field |
+| `403`  | `Only the leader of this gang can see the SOR lines of its visits`                                   | 20.1, an operative who does not lead the visit's gang                                                                   |
+| `403`  | `Only the leader of this gang can record SOR quantities on its visits`                               | 20.2, same                                                                                                              |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                   | No visit has this id                                                                                                    |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                         | The visit's gang no longer exists                                                                                       |
+| `404`  | `The selected SOR line was not found on this visit. Refresh the visit and select it again`           | 20.2, the line is not on this visit                                                                                     |
+| `400`  | `SOR quantities can only be recorded on a planned visit`                                             | 20.2, the visit is completed or cancelled                                                                               |
+| `400`  | `SOR quantities can only be recorded while the timer of the visit is started. Start the timer first` | 20.2, no timer is started and not stopped                                                                               |
+| `409`  | `The job visit was changed by another request. Please try again`                                     | Changed at the same moment: read it again                                                                               |

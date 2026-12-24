@@ -9,7 +9,7 @@ import type { OperativeJobActionsMenuProps } from "@/types/operative";
 // CMP
 const OperativeJobActionsMenu = ({ job }: OperativeJobActionsMenuProps) => {
   // VARS
-  const { address, connectReference } = job;
+  const { title } = job;
   const navigate = useNavigate();
 
   // FUNCTIONS
@@ -20,7 +20,7 @@ const OperativeJobActionsMenu = ({ job }: OperativeJobActionsMenuProps) => {
   return (
     <AppDropDownMenu
       items={[{ label: "View", icon: Eye, onSelect: handleView }]}
-      label={`Actions for ${connectReference ?? address}`}
+      label={`Actions for ${title}`}
     />
   );
 };

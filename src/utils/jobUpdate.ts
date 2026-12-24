@@ -13,6 +13,7 @@ const toInputValue = (date: string | null) => date?.slice(0, 10) ?? "";
 
 // FUNCTION
 export const getJobValues = (job: Job): JobValues => ({
+  title: job.title,
   jobType: job.jobType,
   connectReference: job.connectReference ?? "",
   companyId: job.companyDetails?._id ?? "",

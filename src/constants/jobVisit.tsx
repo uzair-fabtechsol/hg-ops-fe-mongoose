@@ -2,7 +2,6 @@
 import { z } from "zod";
 
 import StatusBadge from "@/components/common/StatusBadge";
-import { NO_REFERENCE_LABEL } from "@/constants/job";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { Job } from "@/response-types/jobResponseType";
 import type {
@@ -16,6 +15,7 @@ import type { JobVisitValues } from "@/types/planner";
 
 // CONSTANTS
 export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
+  title: "",
   visitDate: "",
   notes: "",
 };
@@ -23,6 +23,7 @@ export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
 // NOTE: a visit cannot be planned for a day that has passed. A visit being edited may keep its own date, so its notes can still change.
 export const getJobVisitSchema = (currentDate?: string) =>
   z.object({
+    title: z.string().trim().min(1, "Enter the title"),
     visitDate: z
       .string()
       .min(1, "Choose the visit date")
@@ -78,6 +79,18 @@ export const JOB_VISIT_STATUS_TONES: Record<JobVisitStatus, StatusTone> = {
 
 // The columns of the job visits table
 export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [
+  {
+    key: "title",
+    label: "Visit",
+    render: ({ title, code }) => (
+      <div className="flex max-w-xs flex-col">
+        <span className="truncate font-semibold" title={title}>
+          {title}
+        </span>
+        <span className="text-muted-foreground">{code}</span>
+      </div>
+    ),
+  },
   {
     key: "visitDate",
     label: "Visit date",
@@ -140,10 +153,9 @@ export const GANG_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] =
             jobDetails ? (
               <span
                 className="block max-w-xs truncate"
-                title={jobDetails.address}
+                title={`${jobDetails.title} · ${jobDetails.address}`}
               >
-                {jobDetails.connectReference ?? NO_REFERENCE_LABEL} ·{" "}
-                {jobDetails.address}
+                {jobDetails.code} · {jobDetails.title}
               </span>
             ) : (
               EMPTY_VALUE

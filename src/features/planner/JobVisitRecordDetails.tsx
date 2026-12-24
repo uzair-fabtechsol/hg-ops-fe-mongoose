@@ -80,8 +80,8 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   return (
     <PageFlexCol backButton>
       <PageHeader
-        pageHeading={`Visit #${visit.visitNumber}`}
-        pageDescription={`${formatUtcDate(visit.visitDate)}${
+        pageHeading={visit.title}
+        pageDescription={`${visit.code} · Visit #${visit.visitNumber} · ${formatUtcDate(visit.visitDate)}${
           visit.jobDetails ? ` · ${visit.jobDetails.address}` : ""
         }`}
         pageHeaderRightSection={
@@ -137,7 +137,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
         icon={Trash2}
         title="Delete the visit?"
         description="This cannot be undone."
-        message={`Visit #${visit.visitNumber} on ${formatUtcDate(visit.visitDate)} will be deleted. The gang's other visits keep their numbers.`}
+        message={`${visit.title} (${visit.code}) on ${formatUtcDate(visit.visitDate)} will be deleted. The gang's other visits keep their numbers.`}
         confirmLabel="Delete visit"
         onConfirm={handleDelete}
         isPending={isDeleting}

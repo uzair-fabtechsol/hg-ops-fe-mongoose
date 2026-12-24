@@ -49,6 +49,9 @@ export type JobVisitStatus = "planned" | "completed" | "cancelled";
 // The job of a visit. jobId is not sent: the job id is jobDetails._id
 export interface JobVisitJob {
   _id: string;
+  // "JOB-" and 6 characters
+  code: string;
+  title: string;
   jobType: "roofing" | "scaffolding";
   source: "connect" | "private";
   // null for a private job
@@ -93,12 +96,18 @@ export interface JobVisitGangSnapshot {
   isUnderstaffed: boolean;
 }
 
-// The quantity done of one contract SOR line. Empty on a new visit: the gang
-// records it later
+// One SOR line of a visit: a copy of the contract line, with the quantity done.
+// Not part of a visit response: read it with API 40
 export interface JobVisitSorLine {
   // The _id of the line inside the contract's sorLines
   contractSorLineId: string;
-  // Above 0, in the unit of the contract SOR line
+  code: string;
+  description: string;
+  unit: "M" | "M2" | "M3" | "EACH" | "HOUR" | "WEEK" | "PAIR" | "ITEM";
+  // The agreed rate, in whole pence. Sent to planners only: a roofing operative
+  // never gets it
+  rateInPence?: number;
+  // 0 until the gang leader records it, in the unit above
   quantity: number;
 }
 
@@ -182,6 +191,9 @@ export interface JobVisitRiskAssessment {
 // gangDetails._id
 export interface JobVisitResponseData {
   _id: string;
+  // Unique, "VIS-" and 6 characters, made by the server. Never changes
+  code: string;
+  title: string;
   // ISO 8601 date-time string, as sent: a day is returned at 00:00:00.000Z
   visitDate: string;
   // The order of this visit among the gang's visits of the same UTC day, 1 or
@@ -215,7 +227,6 @@ export interface JobVisitResponseData {
   // The summary the gang leader wrote (APIs 36 to 39). null until written
   summary: string | null;
   visitTimeSheet: JobVisitTimeSheet[];
-  sorLines: JobVisitSorLine[];
   // null if the job or gang no longer exists
   jobDetails: JobVisitJob | null;
   gangDetails: JobVisitGang | null;
@@ -234,6 +245,7 @@ export interface JobVisitResponseData {
 export interface CreateJobVisitRequestBody {
   // A job that is allocated to a gang. The visit is for that gang
   jobId: string;
+  title: string;
   // YYYY-MM-DD (taken as 00:00 UTC) or YYYY-MM-DDTHH:mm:ssZ (an offset such as
   // +01:00 is also accepted)
   visitDate: string;
@@ -258,6 +270,8 @@ export type CreateJobVisitResponse =
 
 // Every parameter is optional
 export interface ListJobVisitsQuery {
+  // Case-insensitive, matches part of code or title
+  search?: string;
   jobId?: string;
   gangId?: string;
   jobVisitType?: JobVisitType;
@@ -309,6 +323,7 @@ export type GetJobVisitResponse =
 
 // Send at least one field. Only the sent fields change
 export interface UpdateJobVisitRequestBody {
+  title?: string;
   // YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ. On another day the visit gets the next
   // number of that day
   visitDate?: string;
@@ -842,5 +857,46 @@ export type DeleteJobVisitSummaryResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
       "Job visit summary deleted successfully"
+    >
+  | ApiErrorResponse;
+
+// API 40: GET /api/v1/job-visits/:id/sor-lines (200 Job visit SOR lines retrieved successfully)
+// A planner, or the leader of the visit's gang. In contract order
+export interface GetJobVisitSorLinesQueryParams {
+  // Matches the code or description
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface GetJobVisitSorLinesResponseData {
+  // Both null when the job has no contract, so SOR does not apply
+  sorLines: JobVisitSorLine[] | null;
+  pagination: Pagination | null;
+}
+
+export type GetJobVisitSorLinesResponse =
+  | SuccessApiResponse<
+      GetJobVisitSorLinesResponseData,
+      "Job visit SOR lines retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// API 41: PATCH /api/v1/job-visits/:id/sor-lines/:contractSorLineId (200 Job visit SOR quantity recorded successfully)
+// Only the leader of the visit's gang, on a planned visit whose timer is started
+// and not stopped
+export interface UpdateJobVisitSorLineRequestBody {
+  // From 0 to 1000000. Replaces the saved quantity
+  quantity: number;
+}
+
+export interface UpdateJobVisitSorLineResponseData {
+  sorLine: JobVisitSorLine;
+}
+
+export type UpdateJobVisitSorLineResponse =
+  | SuccessApiResponse<
+      UpdateJobVisitSorLineResponseData,
+      "Job visit SOR quantity recorded successfully"
     >
   | ApiErrorResponse;

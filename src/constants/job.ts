@@ -148,6 +148,7 @@ export const JOB_LOCATION_MAP_BOUNDS: [JobLocation, JobLocation] = [
 ];
 
 export const JOB_FORM_DEFAULT_VALUES: JobValues = {
+  title: "",
   jobType: "roofing",
   connectReference: "",
   companyId: "",
@@ -170,6 +171,7 @@ const isPrice = (value: string) =>
 export const getJobSchema = (source: JobSource) =>
   z
     .object({
+      title: z.string().trim().min(1, "Enter the title"),
       jobType: z.enum(["roofing", "scaffolding"]),
       connectReference: z.string().trim(),
       companyId: z.string().min(1, "Choose the company"),
@@ -229,6 +231,7 @@ export const getJobSchema = (source: JobSource) =>
     })
     // NOTE: the API rejects empty values, and fields that do not belong to the source
     .transform((values): CreateJobRequestBody => ({
+      title: values.title,
       jobType: values.jobType,
       source,
       companyId: values.companyId,

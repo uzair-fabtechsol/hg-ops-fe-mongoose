@@ -15,29 +15,31 @@ import {
 } from "@/constants/jobVisit";
 import { useCreateJobVisit, useUpdateJobVisit } from "@/hooks/useJobVisitHook";
 import type {
-  CreateJobVisitRequestBody,
   JobVisitResponseData,
   UpdateJobVisitRequestBody,
 } from "@/response-types/jobVisitResponseType";
 import { toInputDate } from "@/utils/date";
-import type { JobVisitDialogProps, JobVisitValues } from "@/types/planner";
-
-// TYPES
-type JobVisitBody = Omit<CreateJobVisitRequestBody, "jobId">;
+import type {
+  JobVisitBody,
+  JobVisitDialogProps,
+  JobVisitValues,
+} from "@/types/planner";
 
 // HELPER FUNCTIONS
 const getFormValues = (visit: JobVisitResponseData): JobVisitValues => ({
+  title: visit.title,
   visitDate: visit.visitDate.slice(0, 10),
   notes: visit.notes ?? "",
 });
 
 // Only the changed fields are sent. Emptying the notes clears them with null.
 const getUpdateBody = (
-  { visitDate, notes }: JobVisitBody,
+  { title, visitDate, notes }: JobVisitBody,
   visit: JobVisitResponseData,
 ) => {
   const update: UpdateJobVisitRequestBody = {};
 
+  if (title !== visit.title) update.title = title;
   if (visitDate !== visit.visitDate.slice(0, 10)) update.visitDate = visitDate;
   if ((notes ?? null) !== visit.notes) update.notes = notes ?? null;
 
@@ -105,6 +107,14 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
         </AppButton>
       }
     >
+      <FormInputField
+        control={control}
+        name="title"
+        label="Title"
+        placeholder="e.g. Strip and replace tiles"
+        error={errors.title?.message}
+      />
+
       <FormInputField
         control={control}
         name="visitDate"
