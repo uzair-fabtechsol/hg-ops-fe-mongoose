@@ -380,7 +380,8 @@ export type DeleteJobVisitResponse =
 // ============================================================================
 
 // No request body. Only the roofing operative who leads the visit's gang can
-// call it. Starts the timer of everyone working with the gang today who has
+// call it, and only on the visit date (the UTC day of visitDate): any other day
+// is a 400. Starts the timer of everyone working with the gang today who has
 // none yet, all with the same time. Each person gets an entry in visitTimeSheet
 // with a start event
 export interface JobVisitTimerResponseData {

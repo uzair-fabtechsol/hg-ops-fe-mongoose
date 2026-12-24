@@ -8,7 +8,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { VISIT_TIMER_STATUS_BADGES } from "@/constants/operativeJob";
 import type { VisitTimerPanelProps } from "@/types/operative";
-import { formatVisitClock } from "@/utils/date";
+import { formatVisitClock, getUtcToday } from "@/utils/date";
 import { formatUtcDate } from "@/utils/format";
 import {
   getTimerStatus,
@@ -41,6 +41,8 @@ const VisitTimerPanel = ({
   const isOpen = isVisitOpen(visit);
   const canChange = canChangeTimers && isOpen && !isTimerPending;
   const badge = VISIT_TIMER_STATUS_BADGES[ownStatus];
+  // NOTE: the server starts timers only on the visit date, compared as UTC days
+  const isVisitDay = visit?.visitDate.slice(0, 10) === getUtcToday();
 
   // FUNCTIONS
 
@@ -74,6 +76,7 @@ const VisitTimerPanel = ({
                   leftIcon={<AppIcon icon={Play} inheritColor />}
                   disabled={
                     !canChange ||
+                    !isVisitDay ||
                     !statuses.some((status) => status === "notStarted")
                   }
                   onClick={actions.onStartAll}
@@ -119,6 +122,13 @@ const VisitTimerPanel = ({
                   Stop everyone
                 </AppButton>
               </div>
+            )}
+
+            {canChangeTimers && isOpen && !isVisitDay && (
+              <p className="text-muted-foreground">
+                The timers can be started only on the visit date (
+                {formatUtcDate(visit.visitDate)}).
+              </p>
             )}
 
             {!isOpen && (
