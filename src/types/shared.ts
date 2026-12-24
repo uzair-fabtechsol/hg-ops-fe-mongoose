@@ -8,14 +8,6 @@ import type {
 } from "@/types/ui";
 
 // A line of the agreed price list for a job: what is required, before anything is recorded
-export type SorRequiredLine = {
-  code: string;
-  description: string;
-  unit: string;
-  // The agreed quantity from the client price list
-  quantity: number;
-};
-
 export type ProfileData = {
   fullName: string;
   email: string;

@@ -11,6 +11,7 @@ import type {
   GetJobVisitResponse,
   JobVisitResponseData,
   ListJobVisitsQuery,
+  GetJobVisitSorLinesQueryParams,
 } from "@/response-types/jobVisitResponseType";
 import {
   answerJobVisitRiskAssessment,
@@ -49,6 +50,8 @@ import {
   uploadJobVisitBeforePhotos,
   uploadJobVisitLeaderNoteImages,
   uploadJobVisitRiskAssessmentPhotos,
+  getJobVisitSorLines,
+  updateJobVisitSorLine,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
@@ -60,6 +63,8 @@ type GetJobVisitSuccess = Extract<GetJobVisitResponse, { status: "success" }>;
 // Every job visit key lives here, so any other code reuses it from this object
 export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
+  sorLines: ["jobVisits", "sorLines"],
+  updateSorLine: ["jobVisits", "updateSorLine"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
   update: ["jobVisits", "update"],
@@ -697,5 +702,40 @@ export const useDeleteJobVisitSummary = () => {
     onError: (error) => {
       handleApiError(error);
     },
+  });
+};
+
+// Waits until there is a job visit ID
+// FUNCTION
+export const useGetJobVisitSorLines = (
+  jobVisitId: string,
+  query: GetJobVisitSorLinesQueryParams,
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.sorLines, jobVisitId, query],
+    queryFn: () => getJobVisitSorLines(jobVisitId, query),
+    enabled: Boolean(jobVisitId),
+    // The current rows stay on screen while another page or search loads
+    placeholderData: keepPreviousData,
+  });
+
+// FUNCTION
+export const useUpdateJobVisitSorLine = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.updateSorLine,
+    mutationFn: updateJobVisitSorLine,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the line may have been changed elsewhere
+    onSettled: (_response, _error, { jobVisitId }) =>
+      queryClient.invalidateQueries({
+        queryKey: [...JOB_VISIT_KEYS.sorLines, jobVisitId],
+      }),
   });
 };

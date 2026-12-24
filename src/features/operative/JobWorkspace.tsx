@@ -4,6 +4,7 @@ import { useState } from "react";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
 import { JOB_WORKSPACE_TABS } from "@/constants/operativeJob";
+import { useGetMe } from "@/hooks/useAuthHook";
 import { useGetJobDetails } from "@/hooks/useJobHook";
 import type { JobWorkspaceProps } from "@/types/operative";
 
@@ -12,7 +13,7 @@ import JobAfterPhotosTab from "./JobAfterPhotosTab";
 import JobBeforePhotosTab from "./JobBeforePhotosTab";
 import JobLeaderNotesTab from "./JobLeaderNotesTab";
 import JobRamsTab from "./JobRamsTab";
-import JobSorTab from "@/components/shared/JobSorTab";
+import JobSorTab from "./JobSorTab";
 import Clock from "./Clock";
 import JobSummaryTab from "./JobSummaryTab";
 import OperativeJobInfo from "./OperativeJobInfo";
@@ -24,9 +25,12 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
   // VARS
   const [view, setView] = useState("clock");
   const { data } = useGetJobDetails(jobId);
-  // NOTE: a private job has no SOR codes, so its tab shows only once the job is known to be a Connect job
+  const me = useGetMe().data?.data;
+  // NOTE: a private job has no SOR codes, and only the gang leader may read them
+  const showsSor =
+    data?.data.job.source === "connect" && Boolean(me?.isGangLeader);
   const tabs = JOB_WORKSPACE_TABS.filter(
-    ({ value }) => value !== "sor" || data?.data.job.source === "connect",
+    ({ value }) => value !== "sor" || showsSor,
   );
 
   // FUNCTIONS
@@ -54,13 +58,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
       {view === "beforePhotos" && <JobBeforePhotosTab visitId={visitId} />}
       {view === "afterPhotos" && <JobAfterPhotosTab visitId={visitId} />}
       {view === "materials" && <JobMaterialsTab jobRef={job.ref} />}
-      {view === "sor" && tabs.some(({ value }) => value === "sor") && (
-        <JobSorTab
-          sorLines={job.sorLines}
-          backLabel="Back to work"
-          onBack={() => setView("summary")}
-        />
-      )}
+      {view === "sor" && showsSor && <JobSorTab visitId={visitId} />}
       {view === "rams" && <JobRamsTab visitId={visitId} />}
       {view === "clock" && <Clock visitId={visitId} />}
     </PageFlexCol>

@@ -39,11 +39,17 @@ export const MATERIAL_REQUEST_SCHEMA = z.object({
   note: z.string(),
 });
 
+// NOTE: the API takes a quantity from 0 to 1000000
 export const QUANTITY_SCHEMA = z.object({
   quantity: z
     .string()
-    .refine((value) => value !== "" && Number(value) >= 0, "Enter a quantity"),
+    .trim()
+    .min(1, "Enter a quantity")
+    .refine((value) => Number(value) >= 0, "The quantity cannot be negative")
+    .refine((value) => Number(value) <= 1_000_000, "The quantity is too large"),
 });
+
+export const JOB_SOR_LINES_PER_PAGE = 10;
 
 // The tabs of the job workspace
 export const JOB_WORKSPACE_TABS = [
@@ -52,9 +58,9 @@ export const JOB_WORKSPACE_TABS = [
   { value: "leaderNotes", label: "Leader notes" },
   { value: "beforePhotos", label: "Before photos" },
   { value: "afterPhotos", label: "After photos" },
+  { value: "sor", label: "SOR" },
   { value: "summary", label: "Summary" },
   { value: "materials", label: "Materials" },
-  { value: "sor", label: "SOR" },
 ];
 
 // The tabs inside the RAMS tab

@@ -1,5 +1,6 @@
 import type { GangAssignment } from "@/response-types/gangResponseType";
 import type {
+  JobVisitSorLine,
   JobVisitGangSnapshot,
   JobVisitLeaderNote,
   JobVisitMethodStatement,
@@ -32,12 +33,6 @@ export type OperativeJob = {
   sorLines: OperativeSorLine[];
 };
 
-export type SorCatalogueItem = {
-  code: string;
-  description: string;
-  unit: string;
-};
-
 export type VanItem = { name: string; onVan: number };
 
 export type PhotoKind = "before" | "after";
@@ -64,13 +59,6 @@ export type MaterialRequest = {
   deliverTo: string;
   note: string;
   time: string;
-};
-
-export type ExtraSorLine = {
-  code: string;
-  description: string;
-  unit: string;
-  quantity: number;
 };
 
 export type LeaderNoteValues = {
@@ -164,6 +152,14 @@ export type MaterialRequestValues = {
 };
 
 export type QuantityValues = { quantity: string };
+
+export type JobSorTabProps = { visitId: string };
+
+export type SorQuantityDialogProps = {
+  visitId: string;
+  line: JobVisitSorLine;
+  onClose: () => void;
+};
 
 export type VanStockLine = {
   item: string;

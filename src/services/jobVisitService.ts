@@ -52,6 +52,10 @@ import type {
   UpdateJobVisitRiskAssessmentAnswerRequestBody,
   UpdateJobVisitResponse,
   SuccessApiResponse,
+  GetJobVisitSorLinesQueryParams,
+  GetJobVisitSorLinesResponse,
+  UpdateJobVisitSorLineRequestBody,
+  UpdateJobVisitSorLineResponse,
 } from "@/response-types/jobVisitResponseType";
 
 // TYPES
@@ -719,6 +723,37 @@ export const deleteJobVisitSummary = async (jobVisitId: string) => {
   const response = await axiosClient.delete<
     Success<DeleteJobVisitSummaryResponse>
   >(`/job-visits/${jobVisitId}/summary`);
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/sor-lines
+// FUNCTION
+export const getJobVisitSorLines = async (
+  jobVisitId: string,
+  query: GetJobVisitSorLinesQueryParams,
+) => {
+  const response = await axiosClient.get<Success<GetJobVisitSorLinesResponse>>(
+    `/job-visits/${jobVisitId}/sor-lines`,
+    { params: query },
+  );
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/sor-lines/:contractSorLineId
+// FUNCTION
+export const updateJobVisitSorLine = async ({
+  jobVisitId,
+  contractSorLineId,
+  ...body
+}: UpdateJobVisitSorLineRequestBody & {
+  jobVisitId: string;
+  contractSorLineId: string;
+}) => {
+  const response = await axiosClient.patch<
+    Success<UpdateJobVisitSorLineResponse>
+  >(`/job-visits/${jobVisitId}/sor-lines/${contractSorLineId}`, body);
 
   return response.data;
 };
