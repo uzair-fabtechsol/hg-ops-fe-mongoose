@@ -116,7 +116,12 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
 
   return (
     <>
-      <SectionCard title="SOR lines" icon={Tag}>
+      <SectionCard
+        title="SOR lines"
+        icon={Tag}
+        // TODO: open the list once adding a SOR code has an API
+        action={<AppButton>Add SOR from the list</AppButton>}
+      >
         <div className="flex flex-col gap-4">
           <AppSearchBar
             placeholder="Code or description"
