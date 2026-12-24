@@ -35,7 +35,8 @@ const SorQuantityDialog = ({
     recordQuantity(
       {
         jobVisitId: visitId,
-        contractSorLineId: line.contractSorLineId,
+        // NOTE: an extra line has no contract line, so it goes by its SOR line id
+        lineId: line.contractSorLineId ?? line.sorLineId,
         quantity: Number(quantity),
       },
       { onSuccess: onClose },

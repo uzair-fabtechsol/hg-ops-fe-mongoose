@@ -150,7 +150,11 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
       </SectionCard>
 
       {isListOpen && (
-        <SorListDialog visitId={visitId} onClose={() => setIsListOpen(false)} />
+        <SorListDialog
+          visitId={visitId}
+          canAdd={canRecord}
+          onClose={() => setIsListOpen(false)}
+        />
       )}
 
       {recording && (

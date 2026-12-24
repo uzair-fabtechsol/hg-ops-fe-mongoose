@@ -99,8 +99,12 @@ export interface JobVisitGangSnapshot {
 // One SOR line of a visit: a copy of the contract line, with the quantity done.
 // Not part of a visit response: read it with API 40
 export interface JobVisitSorLine {
-  // The _id of the line inside the contract's sorLines
-  contractSorLineId: string;
+  // The id of the SOR line it was copied from
+  sorLineId: string;
+  // The _id of the line inside the contract's sorLines, null on an extra line
+  contractSorLineId: string | null;
+  // true for a line that is not on the contract, added to this visit only
+  isExtra: boolean;
   code: string;
   description: string;
   unit: "M" | "M2" | "M3" | "EACH" | "HOUR" | "WEEK" | "PAIR" | "ITEM";
@@ -931,5 +935,26 @@ export type GetJobVisitAvailableSorLinesResponse =
   | SuccessApiResponse<
       GetJobVisitAvailableSorLinesResponseData,
       "Available SOR lines retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 43: POST /api/v1/job-visits/:id/sor-lines (Add extra SOR lines)
+// ============================================================================
+
+export interface AddJobVisitSorLinesRequestBody {
+  // Ids of SOR lines (from API 42), at least one, at most 100
+  sorLineIds: string[];
+}
+
+export interface AddJobVisitSorLinesResponseData {
+  // The added lines, without rates: isExtra true, contractSorLineId null
+  sorLines: JobVisitSorLine[];
+}
+
+export type AddJobVisitSorLinesResponse =
+  | SuccessApiResponse<
+      AddJobVisitSorLinesResponseData,
+      "SOR lines added to the job visit successfully"
     >
   | ApiErrorResponse;

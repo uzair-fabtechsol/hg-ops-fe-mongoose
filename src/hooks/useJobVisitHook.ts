@@ -53,6 +53,7 @@ import {
   uploadJobVisitRiskAssessmentPhotos,
   getJobVisitSorLines,
   getJobVisitAvailableSorLines,
+  addJobVisitSorLines,
   updateJobVisitSorLine,
 } from "@/services/jobVisitService";
 import { handleApiError } from "@/utils/apiError";
@@ -68,6 +69,7 @@ export const JOB_VISIT_KEYS = {
   sorLines: ["jobVisits", "sorLines"],
   availableSorLines: ["jobVisits", "availableSorLines"],
   updateSorLine: ["jobVisits", "updateSorLine"],
+  addSorLines: ["jobVisits", "addSorLines"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
   update: ["jobVisits", "update"],
@@ -735,6 +737,29 @@ export const useGetJobVisitAvailableSorLines = (
     // The current rows stay on screen while another page or search loads
     placeholderData: keepPreviousData,
   });
+
+// FUNCTION
+export const useAddJobVisitSorLines = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.addSorLines,
+    mutationFn: addJobVisitSorLines,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read both lists again after a failure too, as a line may have been added elsewhere
+    onSettled: (_response, _error, { jobVisitId }) =>
+      Promise.all(
+        [JOB_VISIT_KEYS.sorLines, JOB_VISIT_KEYS.availableSorLines].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [...key, jobVisitId] }),
+        ),
+      ),
+  });
+};
 
 // FUNCTION
 export const useUpdateJobVisitSorLine = () => {

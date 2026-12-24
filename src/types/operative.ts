@@ -146,6 +146,7 @@ export type JobSorTabProps = { visitId: string };
 
 export type SorListDialogProps = {
   visitId: string;
+  canAdd: boolean;
   onClose: () => void;
 };
 

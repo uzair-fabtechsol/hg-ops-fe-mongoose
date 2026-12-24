@@ -8,8 +8,14 @@ import AppSearchBar from "@/components/common/AppSearchBar";
 import AppTable from "@/components/common/AppTable";
 import EmptyState from "@/components/common/EmptyState";
 import { Checkbox } from "@/components/ui/checkbox";
-import { JOB_SOR_LINES_PER_PAGE } from "@/constants/operativeJob";
-import { useGetJobVisitAvailableSorLines } from "@/hooks/useJobVisitHook";
+import {
+  JOB_SOR_LINES_MAX_ADD,
+  JOB_SOR_LINES_PER_PAGE,
+} from "@/constants/operativeJob";
+import {
+  useAddJobVisitSorLines,
+  useGetJobVisitAvailableSorLines,
+} from "@/hooks/useJobVisitHook";
 import type { JobVisitAvailableSorLine } from "@/response-types/jobVisitResponseType";
 import type { SorListDialogProps } from "@/types/operative";
 import type { AppTableColumn } from "@/types/ui";
@@ -18,7 +24,7 @@ import { getSorUnitLabel } from "@/utils/sorLine";
 // The company's SOR lines that are not on this visit. The leader selects some and submits them.
 // NOTE: mount it only while it is open, so it always starts from the first page
 // CMP
-const SorListDialog = ({ visitId, onClose }: SorListDialogProps) => {
+const SorListDialog = ({ visitId, canAdd, onClose }: SorListDialogProps) => {
   // VARS
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -31,6 +37,8 @@ const SorListDialog = ({ visitId, onClose }: SorListDialogProps) => {
       search: search || undefined,
     });
 
+  const { mutate: addSorLines, isPending: isAdding } = useAddJobVisitSorLines();
+
   const columns: AppTableColumn<JobVisitAvailableSorLine>[] = [
     {
       key: "select",
@@ -39,6 +47,11 @@ const SorListDialog = ({ visitId, onClose }: SorListDialogProps) => {
         <Checkbox
           aria-label={`Select ${code}`}
           checked={selectedIds.includes(_id)}
+          disabled={
+            isAdding ||
+            (selectedIds.length >= JOB_SOR_LINES_MAX_ADD &&
+              !selectedIds.includes(_id))
+          }
           onCheckedChange={(checked) => handleSelect(_id, checked)}
         />
       ),
@@ -64,8 +77,12 @@ const SorListDialog = ({ visitId, onClose }: SorListDialogProps) => {
       isSelected ? [...ids, id] : ids.filter((selected) => selected !== id),
     );
 
-  // TODO: send the ids once adding SOR lines to a visit has an API
-  const handleSubmit = () => console.log(selectedIds);
+  // After a failure the dialog stays open, with the selection kept
+  const handleSubmit = () =>
+    addSorLines(
+      { jobVisitId: visitId, sorLineIds: selectedIds },
+      { onSuccess: onClose },
+    );
 
   // JSX
   return (
@@ -77,8 +94,14 @@ const SorListDialog = ({ visitId, onClose }: SorListDialogProps) => {
       title="SOR list"
       description="SOR codes not on this visit."
       isLoading={isPending}
+      // NOTE: Escape or a click outside must not hide a request in progress
+      isLocked={isAdding}
       footer={
-        <AppButton onClick={handleSubmit} disabled={selectedIds.length === 0}>
+        <AppButton
+          onClick={handleSubmit}
+          loading={isAdding}
+          disabled={!canAdd || selectedIds.length === 0}
+        >
           Add selected ({selectedIds.length})
         </AppButton>
       }
@@ -92,6 +115,12 @@ const SorListDialog = ({ visitId, onClose }: SorListDialogProps) => {
         />
       ) : (
         <>
+          {!canAdd && (
+            <p className="text-muted-foreground">
+              Start the timer to add SOR codes.
+            </p>
+          )}
+
           <AppSearchBar
             placeholder="Code or description"
             onChange={handleSearchChange}

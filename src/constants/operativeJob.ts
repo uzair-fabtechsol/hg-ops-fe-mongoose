@@ -50,6 +50,8 @@ export const QUANTITY_SCHEMA = z.object({
 });
 
 export const JOB_SOR_LINES_PER_PAGE = 10;
+// The most SOR lines the server adds to a visit at once
+export const JOB_SOR_LINES_MAX_ADD = 100;
 
 // The tabs of the job workspace
 export const JOB_WORKSPACE_TABS = [

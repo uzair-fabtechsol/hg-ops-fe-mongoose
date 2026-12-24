@@ -5,7 +5,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:contractSorLineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader, and the list of SOR lines not on the visit (`GET /api/v1/job-visits/:id/sor-lines/available`) is for that leader only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause`, `resume` and `stop` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader, and the list of SOR lines not on the visit (`GET /api/v1/job-visits/:id/sor-lines/available`) is for that leader only, as is adding extra SOR lines (`POST /api/v1/job-visits/:id/sor-lines`). Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
@@ -54,8 +54,9 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `PATCH`  | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary changed successfully`, `data.jobVisit`                                |
 | `DELETE` | `/api/v1/job-visits/:id/summary`                                              | `200 Job visit summary deleted successfully`, `data.jobVisit`                                |
 | `GET`    | `/api/v1/job-visits/:id/sor-lines`                                            | `200 Job visit SOR lines retrieved successfully`, `data.sorLines`, `data.pagination`         |
-| `PATCH`  | `/api/v1/job-visits/:id/sor-lines/:contractSorLineId`                         | `200 Job visit SOR quantity recorded successfully`, `data.sorLine`                           |
+| `PATCH`  | `/api/v1/job-visits/:id/sor-lines/:lineId`                                    | `200 Job visit SOR quantity recorded successfully`, `data.sorLine`                           |
 | `GET`    | `/api/v1/job-visits/:id/sor-lines/available`                                  | `200 Available SOR lines retrieved successfully`, `data.sorLines`, `data.pagination`         |
+| `POST`   | `/api/v1/job-visits/:id/sor-lines`                                            | `201 SOR lines added to the job visit successfully`, `data.sorLines`                         |
 
 ## 3. Create
 
@@ -928,6 +929,8 @@ When a visit is created, every SOR line of the job's contract is copied onto it 
 | `page`    | 1 or more | `1`     |                                               |
 | `limit`   | 1 to 100  | `10`    |                                               |
 
+Each line has `sorLineId` (the SOR line it was copied from), `contractSorLineId` and `isExtra`. `isExtra: true` marks a line that is not on the contract, and its `contractSorLineId` is `null`; every line copied from the contract has `isExtra: false`. Extra lines are added with 20.4.
+
 The lines are in contract order. **A roofing operative gets no `rateInPence`**, here or in 20.2: only a planner sees rates. `data.pagination` is `{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`.
 
 ```json
@@ -937,7 +940,9 @@ The lines are in contract order. **A roofing operative gets no `rateInPence`**, 
   "data": {
     "sorLines": [
       {
+        "sorLineId": "6755e5a6e4b0a1b2c3d4e900",
         "contractSorLineId": "6755e5a6e4b0a1b2c3d4e600",
+        "isExtra": false,
         "code": "RF-2190",
         "description": "Ridge tiles re-bed",
         "unit": "M",
@@ -959,7 +964,9 @@ The lines are in contract order. **A roofing operative gets no `rateInPence`**, 
 
 ### 20.2 Record a Quantity
 
-`PATCH /api/v1/job-visits/:id/sor-lines/:contractSorLineId`, only for the leader of the visit's gang, on a `planned` visit whose timer is started and not stopped.
+`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`, only for the leader of the visit's gang, on a `planned` visit whose timer is started and not stopped.
+
+`:lineId` is the line's `contractSorLineId` when `isExtra` is `false`, and its `sorLineId` when `isExtra` is `true`.
 
 | Field      | Type     | Notes                                                                                              |
 | ---------- | -------- | -------------------------------------------------------------------------------------------------- |
@@ -983,6 +990,29 @@ Success is `200 Job visit SOR quantity recorded successfully` with `data.sorLine
 
 `GET /api/v1/job-visits/:id/sor-lines/available`, only for the roofing operative who leads the visit's gang today. It takes `search`, `page` and `limit` as in 20.1.
 
-It returns the **active** SOR lines of the job's company that are not on the visit, ordered by code. Each has `_id` (the SOR line id), `code`, `description` and `unit`, and no rate. For a job without a contract, `data.sorLines` and `data.pagination` are `null`. This only lists the lines: there is no endpoint yet to add one to a visit.
+It returns the **active** SOR lines of the job's company that are not on the visit, ordered by code. Each has `_id` (the SOR line id), `code`, `description` and `unit`, and no rate. For a job without a contract, `data.sorLines` and `data.pagination` are `null`. To add some of them to the visit, use 20.4.
 
 Success is `200 Available SOR lines retrieved successfully` with `data.sorLines` and `data.pagination`. The `403` and `404` messages are those of 20.1 for the leader, the visit and the gang, plus `404 The selected job was not found. Refresh the job list and select it again`.
+
+### 20.4 Add Extra SOR Lines
+
+`POST /api/v1/job-visits/:id/sor-lines`, only for the leader of the visit's gang, on a `planned` visit whose timer is started and not stopped. It adds SOR lines that are not on the contract.
+
+```json
+{ "sorLineIds": ["6755e5a6e4b0a1b2c3d4e900"] }
+```
+
+`sorLineIds` are SOR line ids from 20.3: at least one, at most 100, no duplicates. Each is copied onto the visit with `isExtra: true`, `contractSorLineId: null` and `quantity: 0`. Record its quantity with 20.2. Success is `201 SOR lines added to the job visit successfully` with `data.sorLines` (the added lines, without rates). Either every line is added or none is.
+
+| Status | Message                                                                                                       | When                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `403`  | `Only the leader of this gang can add SOR lines to its visits`                                                | Not the leader of the visit's gang        |
+| `400`  | `SOR lines can only be added to a planned visit`                                                              | The visit is completed or cancelled       |
+| `400`  | `SOR lines can only be added while the timer of the visit is started. Start the timer first`                  | No timer is started and not stopped       |
+| `400`  | `SOR lines cannot be added to this visit because its job has no contract`                                     | The job has no contract                   |
+| `400`  | `The SOR lines <codes> are already on this visit`, with `data.sorLineIds`                                     | A line is already on the visit            |
+| `404`  | `One or more of the selected SOR lines were not found. Refresh the SOR line list and select them again`       | An id matches no SOR line                 |
+| `400`  | `The SOR lines <codes> cannot be added. Select only active SOR lines of the job's company`, `data.sorLineIds` | Inactive, or of another company           |
+| `409`  | `The job visit was changed by another request. Please try again`                                              | Changed at the same moment: read it again |
+
+A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body messages: `Select at least one SOR line`, `Too many SOR lines at once`, `Duplicate SOR line IDs are not allowed`, `Invalid SOR line ID format`.

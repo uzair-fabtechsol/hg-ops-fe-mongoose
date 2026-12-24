@@ -54,6 +54,8 @@ import type {
   SuccessApiResponse,
   GetJobVisitAvailableSorLinesQueryParams,
   GetJobVisitAvailableSorLinesResponse,
+  AddJobVisitSorLinesRequestBody,
+  AddJobVisitSorLinesResponse,
   GetJobVisitSorLinesQueryParams,
   GetJobVisitSorLinesResponse,
   UpdateJobVisitSorLineRequestBody,
@@ -756,19 +758,33 @@ export const getJobVisitAvailableSorLines = async (
   return response.data;
 };
 
-// NOTE: PATCH /job-visits/:id/sor-lines/:contractSorLineId
+// NOTE: POST /job-visits/:id/sor-lines. Adds lines that are not on the contract
+// FUNCTION
+export const addJobVisitSorLines = async ({
+  jobVisitId,
+  ...body
+}: AddJobVisitSorLinesRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<Success<AddJobVisitSorLinesResponse>>(
+    `/job-visits/${jobVisitId}/sor-lines`,
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/sor-lines/:lineId. lineId is the contractSorLineId, or the sorLineId of an extra line
 // FUNCTION
 export const updateJobVisitSorLine = async ({
   jobVisitId,
-  contractSorLineId,
+  lineId,
   ...body
 }: UpdateJobVisitSorLineRequestBody & {
   jobVisitId: string;
-  contractSorLineId: string;
+  lineId: string;
 }) => {
   const response = await axiosClient.patch<
     Success<UpdateJobVisitSorLineResponse>
-  >(`/job-visits/${jobVisitId}/sor-lines/${contractSorLineId}`, body);
+  >(`/job-visits/${jobVisitId}/sor-lines/${lineId}`, body);
 
   return response.data;
 };
