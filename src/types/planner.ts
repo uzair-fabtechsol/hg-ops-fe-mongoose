@@ -1,5 +1,8 @@
 import type { z } from "zod";
-import type { JOB_VISIT_STATUS_REASON_SCHEMA } from "@/constants/jobVisit";
+import type {
+  getRescheduleSchema,
+  JOB_VISIT_STATUS_REASON_SCHEMA,
+} from "@/constants/jobVisit";
 import type {
   CreateJobVisitRequestBody,
   JobVisitResponseData,
@@ -532,5 +535,15 @@ export type VisitStatusValues = z.infer<typeof JOB_VISIT_STATUS_REASON_SCHEMA>;
 export type VisitStatusDialogProps = {
   visitId: string;
   status: VisitStatusAction;
+  onClose: () => void;
+};
+
+export type RescheduleVisitValues = z.infer<
+  ReturnType<typeof getRescheduleSchema>
+>;
+
+export type RescheduleVisitDialogProps = {
+  job?: Job;
+  visit: JobVisitResponseData;
   onClose: () => void;
 };

@@ -1001,3 +1001,20 @@ export type ChangeJobVisitStatusResponse =
       "Job visit status changed successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 46: PATCH /api/v1/job-visits/:id/reschedule (Plan a postponed visit again)
+// ============================================================================
+
+export interface RescheduleJobVisitRequestBody {
+  // YYYY-MM-DD, or a date and time with its offset. Its day must be after the
+  // current visit date and not in the past
+  visitDate: string;
+}
+
+export type RescheduleJobVisitResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit planned again successfully"
+    >
+  | ApiErrorResponse;

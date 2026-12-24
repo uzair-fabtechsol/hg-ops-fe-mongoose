@@ -58,6 +58,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/sor-lines`                                            | `201 SOR lines added to the job visit successfully`, `data.sorLines`                         |
 | `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`                                      |
 | `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
+| `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
 
 ## 3. Create
 
@@ -1053,7 +1054,7 @@ A missing visit or gang returns the usual `404` messages.
 | `status`      | `string` | Required: `cancelled` or `postponed`                |
 | `description` | `string` | Required reason, not empty, at most 2000 characters |
 
-A `planned` or `ongoing` visit can be cancelled or postponed; a `postponed` one can only be cancelled. No timer may be running or paused. The response's `outcome` has `type` (the new status), `description`, `recordedByUserId` and `recordedAt`. Success is `200 Job visit status changed successfully` with `data.jobVisit`. There is no endpoint yet to plan a postponed visit again.
+A `planned` or `ongoing` visit can be cancelled or postponed; a `postponed` one can only be cancelled. No timer may be running or paused. The response's `outcome` has `type` (the new status), `description`, `recordedByUserId` and `recordedAt`. Success is `200 Job visit status changed successfully` with `data.jobVisit`. A postponed visit can be planned again (section 23).
 
 | Status | Message                                                                                                     | When                                      |
 | ------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -1061,3 +1062,26 @@ A `planned` or `ongoing` visit can be cancelled or postponed; a `postponed` one 
 | `400`  | `A visit with a running or paused timer cannot be <new status>. Ask the gang leader to complete it instead` | A timer is open                           |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                          | No visit has this id                      |
 | `409`  | `The job visit was changed by another request. Please try again`                                            | Changed at the same moment: read it again |
+
+## 23. Plan a Postponed Visit Again
+
+`PATCH /api/v1/job-visits/:id/reschedule`, for roofing planners.
+
+```json
+{ "visitDate": "2027-01-18" }
+```
+
+The visit becomes `planned` on the new date: `outcome` is cleared, `visitNumber` is the next one of the gang's new day and `isOutOfRange` is worked out again. The postpone reason stays in the audit log. The new day must be after the current visit date and today or later. Success is `200 Job visit planned again successfully` with `data.jobVisit`.
+
+| Status | Message                                                                                  | When                                                                          |
+| ------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `400`  | `Validation failed`, with `data.errors`                                                  | An invalid id or `visitDate`                                                  |
+| `400`  | `Only a postponed visit can be planned again`                                            | Any other status                                                              |
+| `400`  | `A visit that was already worked on cannot be planned again. Create a new visit instead` | Its timers were started before it was postponed                               |
+| `400`  | `The new visit date must be after the current visit date (<YYYY-MM-DD>)`                 | The same or an earlier day                                                    |
+| `400`  | `A visit cannot be moved to the past. Select today or a future date`                     | A past day                                                                    |
+| `400`  | `The job is no longer allocated to the gang of this visit. Create a new visit instead`   | The job was moved or unassigned                                               |
+| `400`  | `Gang <code> is inactive and cannot take a visit. Make the gang active first`            | Inactive gang                                                                 |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`       | No visit has this id (also for a missing job or gang, with their own message) |
+| `409`  | `The job visit was changed by another request. Please try again`                         | Changed at the same moment                                                    |
+| `409`  | `Another visit was added to this gang's day at the same moment. Please try again`        | The new day's numbers were taken                                              |

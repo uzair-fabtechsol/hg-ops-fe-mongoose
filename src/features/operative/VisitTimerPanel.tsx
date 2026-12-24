@@ -1,5 +1,5 @@
 // IMPORTS
-import { Pause, Play, Square } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
@@ -16,7 +16,7 @@ import {
   isVisitOpen,
 } from "@/utils/visitTimer";
 
-// The live timer of the signed-in person on this visit, and the buttons that start, pause and stop everyone's timer
+// The live timer of the signed-in person on this visit, and the buttons that start, pause and resume everyone's timer
 // CMP
 const VisitTimerPanel = ({
   visit,
@@ -107,20 +107,6 @@ const VisitTimerPanel = ({
                 >
                   Resume everyone
                 </AppButton>
-                <AppButton
-                  fullWidth
-                  variant="destructive"
-                  leftIcon={<AppIcon icon={Square} inheritColor />}
-                  disabled={
-                    !canChange ||
-                    !statuses.some(
-                      (status) => status === "running" || status === "paused",
-                    )
-                  }
-                  onClick={actions.onStopAll}
-                >
-                  Stop everyone
-                </AppButton>
               </div>
             )}
 
@@ -141,7 +127,8 @@ const VisitTimerPanel = ({
             <p className="text-muted-foreground">
               <b>Time on site.</b> The time is counted from the moments the
               server recorded, so it keeps running when this tab is closed. Only
-              the gang leader can start, pause or stop the timers.
+              the gang leader can start and pause the timers. They end when the
+              visit is completed.
             </p>
           </>
         )}

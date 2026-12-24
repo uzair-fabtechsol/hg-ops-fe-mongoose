@@ -43,7 +43,6 @@ import type {
   ResumeAllJobVisitTimersResponse,
   ResumeJobVisitTimerResponse,
   StartAllJobVisitTimersResponse,
-  StopAllJobVisitTimersResponse,
   StopJobVisitTimerLeftEarlyResponse,
   UpdateJobVisitCustomMethodStatementRequestBody,
   UpdateJobVisitCustomRiskAssessmentRequestBody,
@@ -60,6 +59,8 @@ import type {
   ChangeJobVisitStatusResponse,
   CompleteJobVisitRequestBody,
   CompleteJobVisitResponse,
+  RescheduleJobVisitRequestBody,
+  RescheduleJobVisitResponse,
   GetJobVisitSorLinesQueryParams,
   GetJobVisitSorLinesResponse,
   UpdateJobVisitSorLineRequestBody,
@@ -202,16 +203,6 @@ export const pauseAllJobVisitTimers = async ({
   const response = await axiosClient.post<
     Success<PauseAllJobVisitTimersResponse>
   >(`/job-visits/${jobVisitId}/timers/pause`, body);
-
-  return response.data;
-};
-
-// NOTE: POST /job-visits/:id/timers/stop. Stops every timer that is not stopped.
-// FUNCTION
-export const stopAllJobVisitTimers = async (jobVisitId: string) => {
-  const response = await axiosClient.post<
-    Success<StopAllJobVisitTimersResponse>
-  >(`/job-visits/${jobVisitId}/timers/stop`);
 
   return response.data;
 };
@@ -816,6 +807,20 @@ export const changeJobVisitStatus = async ({
   const response = await axiosClient.patch<
     Success<ChangeJobVisitStatusResponse>
   >(`/job-visits/${jobVisitId}/status`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/reschedule. Plans a postponed visit again
+// FUNCTION
+export const rescheduleJobVisit = async ({
+  jobVisitId,
+  ...body
+}: RescheduleJobVisitRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.patch<Success<RescheduleJobVisitResponse>>(
+    `/job-visits/${jobVisitId}/reschedule`,
+    body,
+  );
 
   return response.data;
 };

@@ -12,7 +12,6 @@ import {
   useResumeAllJobVisitTimers,
   useResumeJobVisitTimer,
   useStartAllJobVisitTimers,
-  useStopAllJobVisitTimers,
   useStopJobVisitTimerLeftEarly,
   useGetJobVisitDetails,
 } from "@/hooks/useJobVisitHook";
@@ -48,7 +47,6 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   const startAll = useStartAllJobVisitTimers();
   const pauseAll = usePauseAllJobVisitTimers();
   const resumeAll = useResumeAllJobVisitTimers();
-  const stopAll = useStopAllJobVisitTimers();
   const leftEarly = useStopJobVisitTimerLeftEarly();
   const isTimerPending = [
     pauseOne,
@@ -56,7 +54,6 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     startAll,
     pauseAll,
     resumeAll,
-    stopAll,
     leftEarly,
   ].some((mutation) => mutation.isPending);
   const actions: VisitTimerActions = {
@@ -66,7 +63,6 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     onStartAll: () => startAll.mutate(visitId),
     onPauseAll: () => setPauseTarget({ userId: null }),
     onResumeAll: () => resumeAll.mutate(visitId),
-    onStopAll: () => stopAll.mutate(visitId),
   };
 
   // The timers tick every second

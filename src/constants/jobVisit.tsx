@@ -9,7 +9,7 @@ import type {
   JobVisitStatus,
 } from "@/response-types/jobVisitResponseType";
 import type { AppTableColumn, StatusTone } from "@/types/ui";
-import { toInputDate } from "@/utils/date";
+import { getUtcToday, toInputDate } from "@/utils/date";
 import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 import type { JobVisitValues } from "@/types/planner";
 
@@ -103,6 +103,28 @@ export const JOB_VISIT_STATUS_ACTIONS = {
     confirmLabel: "Cancel visit",
   },
 } as const;
+
+// NOTE: the server takes a day after the current visit date that is not in the past, compared as UTC days
+// FUNCTION
+export const getRescheduleMinDate = (visitDate: string) => {
+  const dayAfter = new Date(`${toDay(visitDate)}T00:00:00Z`);
+  dayAfter.setUTCDate(dayAfter.getUTCDate() + 1);
+  const nextDay = toDay(dayAfter.toISOString());
+  const today = getUtcToday();
+
+  return nextDay > today ? nextDay : today;
+};
+
+export const getRescheduleSchema = (minDate: string) =>
+  z.object({
+    visitDate: z
+      .string()
+      .min(1, "Choose the visit date")
+      .refine(
+        (date) => date >= minDate,
+        `Choose ${formatUtcDate(minDate)} or a later day`,
+      ),
+  });
 
 // The columns of the job visits table
 export const JOB_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] = [

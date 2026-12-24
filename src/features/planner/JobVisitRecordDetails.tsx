@@ -1,5 +1,11 @@
 // IMPORTS
-import { Ban, CalendarClock, PencilLine, Trash2 } from "lucide-react";
+import {
+  Ban,
+  CalendarClock,
+  CalendarPlus,
+  PencilLine,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -31,6 +37,7 @@ import {
 } from "@/utils/jobVisitDetails";
 
 import JobVisitDialog from "./JobVisitDialog";
+import RescheduleVisitDialog from "./RescheduleVisitDialog";
 import VisitStatusDialog from "./VisitStatusDialog";
 
 // Everything about the job visit with this ID
@@ -45,6 +52,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   const { data: jobResponse } = useGetJobDetails(jobId);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isRescheduling, setIsRescheduling] = useState(false);
   const [statusAction, setStatusAction] = useState<VisitStatusAction | null>(
     null,
   );
@@ -80,6 +88,9 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   // NOTE: the API postpones a planned or ongoing visit, and cancels a postponed one too
   const canPostpone = isPlanned || visit.status === "ongoing";
   const canCancel = canPostpone || visit.status === "postponed";
+  // NOTE: a visit whose timers were started before it was postponed cannot be planned again
+  const canReschedule =
+    visit.status === "postponed" && !visit.visitTimeSheet?.length;
   // NOTE: the API sends null when the job or gang no longer exists, so its section is left out
   const sections = [
     { title: "Visit details", items: getVisitItems(visit) },
@@ -104,6 +115,14 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               label={camelToTitleCase(visit.status)}
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
+            {canReschedule && (
+              <AppButton
+                leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}
+                onClick={() => setIsRescheduling(true)}
+              >
+                Plan again
+              </AppButton>
+            )}
             {canPostpone && (
               <AppButton
                 variant="outline"
@@ -155,6 +174,13 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
           visit={visit}
           open={isEditing}
           onClose={() => setIsEditing(false)}
+        />
+      )}
+      {isRescheduling && (
+        <RescheduleVisitDialog
+          job={jobResponse?.data.job}
+          visit={visit}
+          onClose={() => setIsRescheduling(false)}
         />
       )}
       {statusAction && (

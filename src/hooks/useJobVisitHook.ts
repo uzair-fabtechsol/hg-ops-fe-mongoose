@@ -41,7 +41,6 @@ import {
   resumeAllJobVisitTimers,
   resumeJobVisitTimer,
   startAllJobVisitTimers,
-  stopAllJobVisitTimers,
   stopJobVisitTimerLeftEarly,
   updateJobVisit,
   updateJobVisitCustomMethodStatement,
@@ -55,6 +54,7 @@ import {
   getJobVisitAvailableSorLines,
   completeJobVisit,
   changeJobVisitStatus,
+  rescheduleJobVisit,
   addJobVisitSorLines,
   updateJobVisitSorLine,
 } from "@/services/jobVisitService";
@@ -74,6 +74,7 @@ export const JOB_VISIT_KEYS = {
   addSorLines: ["jobVisits", "addSorLines"],
   complete: ["jobVisits", "complete"],
   changeStatus: ["jobVisits", "changeStatus"],
+  reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
   update: ["jobVisits", "update"],
@@ -85,7 +86,6 @@ export const JOB_VISIT_KEYS = {
   startAllTimers: ["jobVisits", "startAllTimers"],
   pauseAllTimers: ["jobVisits", "pauseAllTimers"],
   resumeAllTimers: ["jobVisits", "resumeAllTimers"],
-  stopAllTimers: ["jobVisits", "stopAllTimers"],
   answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
   updateRiskAssessmentAnswer: ["jobVisits", "updateRiskAssessmentAnswer"],
   uploadRiskAssessmentPhotos: ["jobVisits", "uploadRiskAssessmentPhotos"],
@@ -282,23 +282,6 @@ export const usePauseAllJobVisitTimers = () => {
     mutationKey: JOB_VISIT_KEYS.pauseAllTimers,
     mutationFn: pauseAllJobVisitTimers,
     onSuccess: (response, { jobVisitId }) => {
-      handleApiSuccess(response);
-      saveVisit(jobVisitId, response);
-    },
-    onError: (error) => {
-      handleApiError(error);
-    },
-  });
-};
-
-// FUNCTION
-export const useStopAllJobVisitTimers = () => {
-  const saveVisit = useSaveTimerVisit();
-
-  return useMutation({
-    mutationKey: JOB_VISIT_KEYS.stopAllTimers,
-    mutationFn: stopAllJobVisitTimers,
-    onSuccess: (response, jobVisitId) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);
     },
@@ -819,6 +802,25 @@ export const useChangeJobVisitStatus = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.changeStatus,
     mutationFn: changeJobVisitStatus,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the visit may have been changed elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// FUNCTION
+export const useRescheduleJobVisit = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.reschedule,
+    mutationFn: rescheduleJobVisit,
     onSuccess: (response) => {
       handleApiSuccess(response);
     },
