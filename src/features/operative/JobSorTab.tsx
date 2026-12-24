@@ -9,6 +9,7 @@ import AppSearchBar from "@/components/common/AppSearchBar";
 import AppTable from "@/components/common/AppTable";
 import EmptyState from "@/components/common/EmptyState";
 import SectionCard from "@/components/common/SectionCard";
+import { Badge } from "@/components/ui/badge";
 import { JOB_SOR_LINES_PER_PAGE } from "@/constants/operativeJob";
 import { useGetMe } from "@/hooks/useAuthHook";
 import {
@@ -55,6 +56,15 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
       key: "unit",
       label: "Unit",
       render: ({ unit }) => getSorUnitLabel(unit),
+    },
+    {
+      key: "isExtra",
+      label: "Type",
+      render: ({ isExtra }) => (
+        <Badge variant={isExtra ? "default" : "secondary"}>
+          {isExtra ? "Extra" : "Contract"}
+        </Badge>
+      ),
     },
     { key: "quantity", label: "Quantity done" },
     ...(canRecord
