@@ -426,20 +426,6 @@ export type ResumeAllJobVisitTimersResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 9: POST /api/v1/job-visits/:id/timers/stop (Stop everyone's timer)
-// ============================================================================
-
-// No request body. Stops every timer that is not stopped yet, all with the same
-// time. endedAt is set. Refused (400) until every risk assessment question is
-// answered and the visit has at least one before photo, one after photo and a summary
-export type StopAllJobVisitTimersResponse =
-  | SuccessApiResponse<
-      JobVisitTimerResponseData,
-      "Job visit timers stopped successfully"
-    >
-  | ApiErrorResponse;
-
-// ============================================================================
 // API 10: POST /api/v1/job-visits/:id/timers/:userId/pause (Pause one member's timer)
 // ============================================================================
 

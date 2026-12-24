@@ -570,7 +570,7 @@ Success is `200` `User updated successfully`, with the user and its `companyDeta
 | `403`  | `You cannot delete your own account`                                                                                                                                                     |
 | `404`  | `User not found`                                                                                                                                                                         |
 | `400`  | `<user> cannot be deleted because gangs or history records use this user. Make the account inactive instead` (`data.gangs`, `gangHistories`, `jobHistories`, `auditLogs`, `rateChanges`) |
-| `400`  | `This user cannot be changed while a timer is running on visit <n> on <date>. Stop the timer first`, `data.ongoingJobVisitId`                                                            | Any user update or delete, while the user has a timer that is not stopped on any visit |
+| `400`  | `This user cannot be changed while a timer is running on visit <n> on <date>. Complete that visit first`, `data.ongoingJobVisitId`                                                       | Any user update or delete, while the user has a timer that is not stopped on any visit |
 
 A user who has done any tracked action has audit logs, so offer **deactivate** (`PATCH /api/v1/users/:id/account-status`) when delete is refused.
 
