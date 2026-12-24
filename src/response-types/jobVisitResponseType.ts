@@ -40,8 +40,9 @@ export interface Pagination {
   hasPrevPage: boolean;
 }
 
-// planned: created by the planner. ongoing: its timers were started.
-// completed, cancelled and postponed: set by the planner (API 45)
+// planned: created, or planned again, by the planner. ongoing: its timers were
+// started. completed: set by the gang leader (API 44). cancelled and postponed:
+// set by the planner (API 45)
 export type JobVisitType = "roofing" | "scaffolding";
 
 export type JobVisitStatus =
@@ -665,8 +666,8 @@ export interface UpdateJobVisitLeaderNoteRequestBody {
 // API 27: POST /api/v1/job-visits/:id/timers/:userId/left-early (200 Job visit timer stopped successfully)
 // No request body. Only the leader of the visit's gang, on a planned or ongoing visit.
 // Stops the timer of one member who left, running or paused: an end event with
-// reason "Left early" is added and endedAt is set. The bulk start, pause,
-// resume and stop leave a stopped timer as it is
+// reason "Left early" is added and endedAt is set. The bulk start, pause
+// and resume leave a stopped timer as it is
 export type StopJobVisitTimerLeftEarlyResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
