@@ -15,9 +15,9 @@ import JobLeaderNotesTab from "./JobLeaderNotesTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "./JobSorTab";
 import Clock from "./Clock";
-import JobSummaryTab from "./JobSummaryTab";
 import OperativeJobInfo from "./OperativeJobInfo";
 import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
+import VisitSummaryCard from "./VisitSummaryCard";
 
 // One job of the day: its header and the tabs for the summary, photos, notes, materials, SOR codes and RAMS
 // CMP
@@ -26,11 +26,12 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
   const [view, setView] = useState("clock");
   const { data } = useGetJobDetails(jobId);
   const me = useGetMe().data?.data;
-  // NOTE: a private job has no SOR codes, and only the gang leader may read them
-  const showsSor =
-    data?.data.job.source === "connect" && Boolean(me?.isGangLeader);
+  // NOTE: the server gives the SOR codes and the visit summary to the gang leader only, and a private job has no SOR codes
+  const isLeader = Boolean(me?.isGangLeader);
+  const showsSor = isLeader && data?.data.job.source === "connect";
   const tabs = JOB_WORKSPACE_TABS.filter(
-    ({ value }) => value !== "sor" || showsSor,
+    ({ value }) =>
+      (value !== "sor" || showsSor) && (value !== "summary" || isLeader),
   );
 
   // FUNCTIONS
@@ -51,9 +52,7 @@ const JobWorkspace = ({ job, jobId, visitId }: JobWorkspaceProps) => {
         />
       </div>
 
-      {view === "summary" && (
-        <JobSummaryTab job={job} visitId={visitId} onOpenTab={setView} />
-      )}
+      {view === "summary" && <VisitSummaryCard visitId={visitId} />}
       {view === "leaderNotes" && <JobLeaderNotesTab visitId={visitId} />}
       {view === "beforePhotos" && <JobBeforePhotosTab visitId={visitId} />}
       {view === "afterPhotos" && <JobAfterPhotosTab visitId={visitId} />}

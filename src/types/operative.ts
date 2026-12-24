@@ -9,16 +9,6 @@ import type {
 } from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
-export type OperativeSorLine = {
-  code: string;
-  description: string;
-  unit: string;
-  // The agreed quantity from the client price list
-  quantity: number;
-  // Price of one unit, used for the value of the line
-  rate: number;
-};
-
 export type OperativeJob = {
   ref: string;
   address: string;
@@ -30,7 +20,6 @@ export type OperativeJob = {
   access: string;
   scaffold: string;
   value: string;
-  sorLines: OperativeSorLine[];
 };
 
 export type VanItem = { name: string; onVan: number };
