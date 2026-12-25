@@ -58,7 +58,8 @@ export type AuditLogArea =
   | "gangs"
   | "jobs"
   | "jobVisits"
-  | "materialCategories";
+  | "materialCategories"
+  | "suppliers";
 
 export type UserRole =
   | "administrator"

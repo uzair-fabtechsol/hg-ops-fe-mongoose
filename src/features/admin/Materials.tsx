@@ -2,6 +2,7 @@
 import PageTabs from "@/components/common/PageTabs";
 
 import MaterialCategoriesTab from "./MaterialCategoriesTab";
+import SuppliersTab from "./SuppliersTab";
 
 // CMP
 const Materials = () => {
@@ -18,6 +19,7 @@ const Materials = () => {
           label: "Material categories",
           content: <MaterialCategoriesTab />,
         },
+        { value: "suppliers", label: "Suppliers", content: <SuppliersTab /> },
       ]}
     />
   );

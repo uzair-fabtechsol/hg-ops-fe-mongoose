@@ -16,12 +16,18 @@ export type SuccessApiResponse<TData, TMessage extends string> = {
 };
 
 // Any endpoint can return this instead of its success shape. status is "fail"
-// for a 4xx and "error" for a 5xx. data is null, except for a validation error.
+// for a 4xx and "error" for a 5xx. data is null, except for a validation error
+// and a category that is still in use.
 export type ApiErrorResponse = {
   status: "fail" | "error";
   message: string;
-  data: ValidationErrorData | null;
+  data: ValidationErrorData | CategoryInUseErrorData | null;
 };
+
+// data of the 400 for deleting a category that suppliers supply
+export interface CategoryInUseErrorData {
+  suppliers: number;
+}
 
 // data of a 400 "Validation failed". field is the name of the invalid value
 // (e.g. "title"), or "" for an error about the whole body or query (e.g. an

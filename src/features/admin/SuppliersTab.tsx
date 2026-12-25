@@ -1,0 +1,207 @@
+// IMPORTS
+import { Plus, Truck } from "lucide-react";
+import { useState } from "react";
+
+import AppButton from "@/components/common/AppButton";
+import AppFilter from "@/components/common/AppFilter";
+import AppIcon from "@/components/common/AppIcon";
+import AppLoader from "@/components/common/AppLoader";
+import AppSearchBar from "@/components/common/AppSearchBar";
+import AppSearchFilter from "@/components/common/AppSearchFilter";
+import AppTable from "@/components/common/AppTable";
+import PageFlexCol from "@/components/common/PageFlexCol";
+import PageHeader from "@/components/common/PageHeader";
+import SectionCard from "@/components/common/SectionCard";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import {
+  ALL_CATEGORIES_ITEM,
+  SUPPLIER_CATEGORY_OPTIONS_PER_PAGE,
+  SUPPLIER_STATUS_FILTER_ITEMS,
+  SUPPLIERS_PER_PAGE,
+} from "@/constants/supplier";
+import { ALL_FILTER } from "@/constants/user";
+import { useGetMaterialCategories } from "@/hooks/useMaterialCategoryHook";
+import { useGetSuppliers } from "@/hooks/useSupplierHook";
+import type { Supplier } from "@/response-types/supplierResponseType";
+import type { SupplierStatusFilter } from "@/types/admin";
+import type { AppTableColumn } from "@/types/ui";
+
+import SupplierActionsMenu from "./SupplierActionsMenu";
+import SupplierDialog from "./SupplierDialog";
+
+// CMP
+const SuppliersTab = () => {
+  // VARS
+  const [status, setStatus] = useState<SupplierStatusFilter>(ALL_FILTER);
+  const [categoryId, setCategoryId] = useState<string>(ALL_FILTER);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+
+  const [categorySearch, setCategorySearch] = useState("");
+  const [categoryPage, setCategoryPage] = useState(1);
+  const categories = useGetMaterialCategories({
+    page: categoryPage,
+    limit: SUPPLIER_CATEGORY_OPTIONS_PER_PAGE,
+    search: categorySearch || undefined,
+    sortBy: "title",
+    sortOrder: "asc",
+  });
+  const categoryItems = (categories.data?.data.materialCategories ?? []).map(
+    ({ _id, title }) => ({ itemLabel: title, itemValue: _id }),
+  );
+
+  const {
+    data: response,
+    isPending: isLoadingSuppliers,
+    isPlaceholderData: isLoadingPage,
+  } = useGetSuppliers({
+    page,
+    limit: SUPPLIERS_PER_PAGE,
+    search: search || undefined,
+    status: status === ALL_FILTER ? undefined : status,
+    categoryId: categoryId === ALL_FILTER ? undefined : categoryId,
+  });
+  const suppliers = response?.data.suppliers ?? [];
+  const pagination = response?.data.pagination;
+  // NOTE: deleting or filtering out the last row of the last page would leave an empty page, so go back to the new last one
+  const lastPage = Math.max(pagination?.totalPages ?? page, 1);
+  if (!isLoadingPage && page > lastPage) setPage(lastPage);
+
+  const columns: AppTableColumn<Supplier>[] = [
+    { key: "name", label: "Name" },
+    { key: "contactName", label: "Contact" },
+    { key: "phone", label: "Phone" },
+    { key: "email", label: "Email" },
+    {
+      key: "categoryDetails",
+      label: "Categories",
+      render: ({ categoryDetails }) => (
+        <div className="flex flex-wrap gap-1">
+          {categoryDetails.map(({ _id, title }) => (
+            <Badge key={_id} variant="secondary">
+              {title}
+            </Badge>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: ({ status }) => (
+        <StatusBadge
+          label={status === "active" ? "Active" : "Inactive"}
+          tone={status === "active" ? "success" : "neutral"}
+        />
+      ),
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      align: "right",
+      // NOTE: rows are keyed by position, so the menu is keyed by supplier to keep an open dialog with its own supplier
+      render: (supplier) => (
+        <SupplierActionsMenu key={supplier._id} supplier={supplier} />
+      ),
+    },
+  ];
+
+  // FUNCTIONS
+  // A new search or filter starts again from the first page
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleStatusChange = (value: SupplierStatusFilter) => {
+    setStatus(value);
+    setPage(1);
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setCategoryId(value);
+    setPage(1);
+  };
+
+  const handleCategorySearch = (value: string) => {
+    setCategorySearch(value);
+    setCategoryPage(1);
+  };
+
+  // JSX
+  return (
+    <PageFlexCol>
+      <PageHeader
+        pageHeading="Suppliers"
+        pageDescription="The businesses the company buys material from. Every change is audited."
+        pageHeaderRightSection={
+          <AppButton
+            leftIcon={<AppIcon icon={Plus} inheritColor />}
+            onClick={() => setIsAddOpen(true)}
+          >
+            Add supplier
+          </AppButton>
+        }
+      />
+
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end gap-4">
+          <AppSearchBar
+            placeholder="Name, contact or email"
+            onChange={handleSearchChange}
+            className="min-w-56 flex-1"
+          />
+          <AppFilter
+            label="Status"
+            items={SUPPLIER_STATUS_FILTER_ITEMS}
+            value={status}
+            onChange={handleStatusChange}
+          />
+          <AppSearchFilter
+            label="Category"
+            searchPlaceholder="Search categories"
+            items={categoryItems}
+            pinnedItem={ALL_CATEGORIES_ITEM}
+            value={categoryId}
+            onChange={handleCategoryChange}
+            onSearchChange={handleCategorySearch}
+            page={categoryPage}
+            pageCount={categories.data?.data.pagination.totalPages ?? 1}
+            totalCount={categories.data?.data.pagination.totalDocuments ?? 0}
+            onPageChange={setCategoryPage}
+            isLoading={categories.isFetching}
+            emptyText={
+              categories.isError
+                ? "The categories could not be loaded"
+                : "No categories found"
+            }
+          />
+        </div>
+
+        <SectionCard title="All suppliers" icon={Truck}>
+          {isLoadingSuppliers ? (
+            <AppLoader />
+          ) : (
+            <AppTable
+              columns={columns}
+              data={suppliers}
+              serverPagination={{
+                page: pagination?.page ?? page,
+                pageSize: SUPPLIERS_PER_PAGE,
+                totalCount: pagination?.totalDocuments ?? 0,
+                onPageChange: setPage,
+                isLoading: isLoadingPage,
+              }}
+            />
+          )}
+        </SectionCard>
+      </div>
+
+      {isAddOpen && <SupplierDialog onClose={() => setIsAddOpen(false)} />}
+    </PageFlexCol>
+  );
+};
+
+export default SuppliersTab;

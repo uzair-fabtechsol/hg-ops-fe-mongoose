@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { SUPPLIER_KEYS } from "@/hooks/useSupplierHook";
 import type { GetMaterialCategoriesQueryParams } from "@/response-types/materialCategoryResponseType";
 import {
   createMaterialCategory,
@@ -76,6 +77,8 @@ export const useUpdateMaterialCategory = () => {
     onSuccess: (response) => {
       handleApiSuccess(response);
       queryClient.invalidateQueries({ queryKey: MATERIAL_CATEGORY_KEYS.all });
+      // A category's title is shown on its suppliers
+      queryClient.invalidateQueries({ queryKey: SUPPLIER_KEYS.all });
     },
     onError: (error) => {
       handleApiError(error);

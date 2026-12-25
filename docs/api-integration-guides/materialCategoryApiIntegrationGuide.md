@@ -5,10 +5,10 @@ Material categories are the kinds of material the company uses, for example Fixi
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- Signed in, with the `accessToken` cookie (send credentials). **Create, update and delete are for administrators only.** The list and details are also open to roofing planners and roofing operatives. Every other role gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- Signed in, with the `accessToken` cookie (send credentials). **Every material category API is for administrators only.** Every other role gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`.
 - `title` is unique, ignoring capitals.
-- Only the administrator changes the list. Show `status=active` categories when a user picks one.
+- Show `status=active` categories when a user picks one.
 
 ## 2. Endpoints
 
@@ -57,8 +57,9 @@ For a dropdown: `?status=active&sortBy=title&sortOrder=asc&limit=100`.
 
 ## 6. Errors
 
-| Status | Message                                              | When                                                                                                                                                                 |
-| ------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `Validation failed`                                  | `Title is required`, `Title cannot be empty`, `Description cannot be empty`, `At least one field must be provided for update`, `Invalid material category ID format` |
-| `400`  | `A material category with this title already exists` | Create, update                                                                                                                                                       |
-| `404`  | `Material category not found`                        | Details, update, delete                                                                                                                                              |
+| Status | Message                                                                                                                         | When                                                                                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`                                                                                                             | `Title is required`, `Title cannot be empty`, `Description cannot be empty`, `At least one field must be provided for update`, `Invalid material category ID format` |
+| `400`  | `A material category with this title already exists`                                                                            | Create, update                                                                                                                                                       |
+| `404`  | `Material category not found`                                                                                                   | Details, update, delete                                                                                                                                              |
+| `400`  | `<title> cannot be deleted because <n> supplier(s) supply it. Set the category to inactive instead`, with `data: { suppliers }` | Delete, while a supplier uses the category                                                                                                                           |

@@ -1,4 +1,8 @@
 import type {
+  Supplier,
+  SupplierStatus,
+} from "@/response-types/supplierResponseType";
+import type {
   MaterialCategory,
   MaterialCategoryStatus,
 } from "@/response-types/materialCategoryResponseType";
@@ -657,4 +661,38 @@ export type MaterialCategoryDialogProps = {
 
 export type MaterialCategoryActionsMenuProps = {
   materialCategory: MaterialCategory;
+};
+
+// DIVIDER Suppliers
+
+// The optional fields are empty when unknown
+export type SupplierValues = {
+  name: string;
+  categoryIds: string[];
+  contactName: string;
+  phone: string;
+  email: string;
+  fullAddress: string;
+  vatNumber: string;
+  // As typed
+  paymentTermDays: string;
+  description: string;
+  status: SupplierStatus;
+};
+
+export type SupplierStatusFilter = SupplierStatus | AllFilter;
+
+export type SupplierDialogProps = {
+  onClose: () => void;
+  // The supplier to edit. Without it, the form creates one.
+  supplier?: Supplier;
+};
+
+export type SupplierDetailsDialogProps = {
+  supplierId: string;
+  onClose: () => void;
+};
+
+export type SupplierActionsMenuProps = {
+  supplier: Supplier;
 };
