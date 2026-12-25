@@ -12,6 +12,14 @@ import type { AppFilterItem } from "@/types/ui";
 // CONSTANTS
 export const MATERIAL_CATEGORIES_PER_PAGE = 10;
 
+// The category dropdowns of other screens list the categories page by page
+export const MATERIAL_CATEGORY_OPTIONS_PER_PAGE = 10;
+
+export const ALL_CATEGORIES_ITEM: AppFilterItem = {
+  itemLabel: "All categories",
+  itemValue: ALL_FILTER,
+};
+
 export const MATERIAL_CATEGORY_STATUS_OPTIONS: {
   value: MaterialCategoryStatus;
   label: string;

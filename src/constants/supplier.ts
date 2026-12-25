@@ -9,14 +9,6 @@ import type { AppFilterItem } from "@/types/ui";
 // CONSTANTS
 export const SUPPLIERS_PER_PAGE = 10;
 
-// The category dropdowns list the material categories page by page
-export const SUPPLIER_CATEGORY_OPTIONS_PER_PAGE = 10;
-
-export const ALL_CATEGORIES_ITEM: AppFilterItem = {
-  itemLabel: "All categories",
-  itemValue: ALL_FILTER,
-};
-
 export const SUPPLIER_STATUS_OPTIONS: {
   value: SupplierStatus;
   label: string;

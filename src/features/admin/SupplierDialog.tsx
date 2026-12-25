@@ -10,8 +10,8 @@ import FormInputField from "@/components/common/FormInputField";
 import FormSearchSelect from "@/components/common/FormSearchSelect";
 import FormSelectField from "@/components/common/FormSelectField";
 import FormTextareaField from "@/components/common/FormTextareaField";
+import { MATERIAL_CATEGORY_OPTIONS_PER_PAGE } from "@/constants/materialCategory";
 import {
-  SUPPLIER_CATEGORY_OPTIONS_PER_PAGE,
   SUPPLIER_FORM_DEFAULT_VALUES,
   SUPPLIER_SCHEMA,
   SUPPLIER_STATUS_OPTIONS,
@@ -97,7 +97,7 @@ const SupplierDialog = ({ onClose, supplier }: SupplierDialogProps) => {
   // Only active categories can be picked. One the supplier already has stays chosen.
   const categories = useGetMaterialCategories({
     page: categoryPage,
-    limit: SUPPLIER_CATEGORY_OPTIONS_PER_PAGE,
+    limit: MATERIAL_CATEGORY_OPTIONS_PER_PAGE,
     search: categorySearch || undefined,
     status: "active",
     sortBy: "title",

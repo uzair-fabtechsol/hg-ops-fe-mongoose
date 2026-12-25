@@ -24,8 +24,9 @@ export type ApiErrorResponse = {
   data: ValidationErrorData | CategoryInUseErrorData | null;
 };
 
-// data of the 400 for deleting a category that suppliers supply
+// data of the 400 for deleting a category that is in use
 export interface CategoryInUseErrorData {
+  materials: number;
   suppliers: number;
 }
 

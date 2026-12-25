@@ -71,6 +71,7 @@ TypeScript types for every request and response are in [`src/response-types/audi
 | `jobVisits`                   | `Job visit created`, `Job visit updated`, `Job visit deleted`                                                                              |
 | `materialCategories`          | `Material category created`, `Material category updated`, `Material category deleted`                                                      |
 | `suppliers`                   | `Supplier created`, `Supplier updated`, `Supplier deleted`                                                                                 |
+| `materials`                   | `Material created`, `Material updated`, `Material deleted`                                                                                 |
 
 More areas are added as new modules are built. A value is never renamed or removed once logs use it.
 

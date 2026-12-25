@@ -1,4 +1,9 @@
 import type {
+  Material,
+  MaterialStatus,
+  MaterialUnit,
+} from "@/response-types/materialResponseType";
+import type {
   Supplier,
   SupplierStatus,
 } from "@/response-types/supplierResponseType";
@@ -695,4 +700,29 @@ export type SupplierDetailsDialogProps = {
 
 export type SupplierActionsMenuProps = {
   supplier: Supplier;
+};
+
+// DIVIDER Materials
+
+export type MaterialValues = {
+  categoryId: string;
+  title: string;
+  unit: MaterialUnit;
+  // Empty when the material has no description
+  description: string;
+  status: MaterialStatus;
+};
+
+export type MaterialStatusFilter = MaterialStatus | AllFilter;
+
+export type MaterialUnitFilter = MaterialUnit | AllFilter;
+
+export type MaterialDialogProps = {
+  onClose: () => void;
+  // The material to edit. Without it, the form creates one.
+  material?: Material;
+};
+
+export type MaterialActionsMenuProps = {
+  material: Material;
 };

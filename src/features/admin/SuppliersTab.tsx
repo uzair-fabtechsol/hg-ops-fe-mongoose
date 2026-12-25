@@ -16,7 +16,9 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import {
   ALL_CATEGORIES_ITEM,
-  SUPPLIER_CATEGORY_OPTIONS_PER_PAGE,
+  MATERIAL_CATEGORY_OPTIONS_PER_PAGE,
+} from "@/constants/materialCategory";
+import {
   SUPPLIER_STATUS_FILTER_ITEMS,
   SUPPLIERS_PER_PAGE,
 } from "@/constants/supplier";
@@ -43,7 +45,7 @@ const SuppliersTab = () => {
   const [categoryPage, setCategoryPage] = useState(1);
   const categories = useGetMaterialCategories({
     page: categoryPage,
-    limit: SUPPLIER_CATEGORY_OPTIONS_PER_PAGE,
+    limit: MATERIAL_CATEGORY_OPTIONS_PER_PAGE,
     search: categorySearch || undefined,
     sortBy: "title",
     sortOrder: "asc",
