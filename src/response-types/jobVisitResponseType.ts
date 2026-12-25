@@ -401,7 +401,8 @@ export type StartAllJobVisitTimersResponse =
 // ============================================================================
 
 // Pauses every running timer, all with the same time and reason. A timer can
-// pause as many times as needed
+// pause as many times as needed. Answering a risk assessment question "no" also
+// pauses every running timer, with reason "Risk assessment answered no"
 export interface PauseJobVisitTimerRequestBody {
   // Why the timer is paused, not empty
   reason: string;
