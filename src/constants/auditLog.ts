@@ -46,4 +46,5 @@ export const AREA_FILTER_ITEMS: AppFilterItem<AuditLogArea | typeof ALL>[] = [
     itemValue: "scaffoldingGangSettings",
   },
   { itemLabel: "Gangs", itemValue: "gangs" },
+  { itemLabel: "Material categories", itemValue: "materialCategories" },
 ];

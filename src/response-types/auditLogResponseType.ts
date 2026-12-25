@@ -57,7 +57,8 @@ export type AuditLogArea =
   | "scaffoldingGangSettings"
   | "gangs"
   | "jobs"
-  | "jobVisits";
+  | "jobVisits"
+  | "materialCategories";
 
 export type UserRole =
   | "administrator"

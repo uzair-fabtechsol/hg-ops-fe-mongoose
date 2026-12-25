@@ -1,4 +1,8 @@
 import type {
+  MaterialCategory,
+  MaterialCategoryStatus,
+} from "@/response-types/materialCategoryResponseType";
+import type {
   User,
   UserAccountStatus,
   UserRole,
@@ -632,4 +636,25 @@ export type SorLineDialogProps = {
 
 export type SorLineActionsMenuProps = {
   sorLine: SorLine;
+};
+
+// DIVIDER Material categories
+
+export type MaterialCategoryValues = {
+  title: string;
+  // Empty when the category has no description
+  description: string;
+  status: MaterialCategoryStatus;
+};
+
+export type MaterialCategoryStatusFilter = MaterialCategoryStatus | AllFilter;
+
+export type MaterialCategoryDialogProps = {
+  onClose: () => void;
+  // The category to edit. Without it, the form creates one.
+  materialCategory?: MaterialCategory;
+};
+
+export type MaterialCategoryActionsMenuProps = {
+  materialCategory: MaterialCategory;
 };

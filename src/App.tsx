@@ -67,6 +67,7 @@ import AdminGangDetailPage from "@/pages/AdminGangDetailPage";
 import AdminClientsAndPricesPage from "@/pages/AdminClientsAndPricesPage";
 import AdminSafetyAndSettingsPage from "@/pages/AdminSafetyAndSettingsPage";
 import AdminDataAndAuditPage from "@/pages/AdminDataAndAuditPage";
+import AdminMaterialsPage from "@/pages/AdminMaterialsPage";
 import AdminAuditHistoryPage from "@/pages/AdminAuditHistoryPage";
 import AdminProfilePage from "@/pages/AdminProfilePage";
 import AdminNotificationsPage from "@/pages/AdminNotificationsPage";
@@ -315,6 +316,7 @@ const App = () => {
                 path="/admin/safety-and-settings"
                 element={<AdminSafetyAndSettingsPage />}
               />
+              <Route path="/admin/materials" element={<AdminMaterialsPage />} />
               <Route
                 path="/admin/data-and-audit"
                 element={<AdminDataAndAuditPage />}

@@ -1,4 +1,4 @@
-import { Eye, Shield, Tag, Users } from "lucide-react";
+import { Boxes, Eye, Shield, Tag, Users } from "lucide-react";
 
 import AppOfficeLayout from "@/components/layout/AppOfficeLayout";
 import type { AppBrand, AppUser, NavGroup } from "@/types/navigation";
@@ -21,6 +21,7 @@ const GROUPS: NavGroup[] = [
         to: "/admin/safety-and-settings",
         icon: Shield,
       },
+      { label: "Materials", to: "/admin/materials", icon: Boxes },
       { label: "Data & audit", to: "/admin/data-and-audit", icon: Eye },
     ],
   },
