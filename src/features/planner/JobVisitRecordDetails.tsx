@@ -15,6 +15,7 @@ import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormSection from "@/components/common/FormSection";
+import GangRoster from "@/components/common/GangRoster";
 import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
@@ -29,7 +30,11 @@ import type {
   JobVisitRecordDetailsProps,
   VisitStatusAction,
 } from "@/types/planner";
-import { camelToTitleCase, formatUtcDate } from "@/utils/format";
+import {
+  camelToTitleCase,
+  formatDateTime,
+  formatUtcDate,
+} from "@/utils/format";
 import {
   getVisitGangItems,
   getVisitItems,
@@ -38,6 +43,13 @@ import {
 
 import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
+import VisitLeaderNotes from "./VisitLeaderNotes";
+import VisitMaterialsUsed from "./VisitMaterialsUsed";
+import VisitMethodStatements from "./VisitMethodStatements";
+import VisitPhotoGrid from "./VisitPhotoGrid";
+import VisitRiskAssessments from "./VisitRiskAssessments";
+import VisitSorLines from "./VisitSorLines";
+import VisitTimeSheet from "./VisitTimeSheet";
 import VisitStatusDialog from "./VisitStatusDialog";
 
 // Everything about the job visit with this ID
@@ -91,12 +103,113 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   // NOTE: a visit whose timers were started before it was postponed cannot be planned again
   const canReschedule =
     visit.status === "postponed" && !visit.visitTimeSheet?.length;
-  // NOTE: the API sends null when the job or gang no longer exists, so its section is left out
+  const visitItems = [
+    ...getVisitItems(visit),
+    {
+      label: "Outcome recorded",
+      value: visit.outcome ? formatDateTime(visit.outcome.recordedAt) : "—",
+    },
+    { label: "RAMS completed", value: visit.ramsCompleted ? "Yes" : "No" },
+  ];
+  // NOTE: the API sends null when the job or gang no longer exists, and on an old visit no copy of the gang
+  const jobItems = getVisitJobItems(visit);
+  const gangItems = getVisitGangItems(visit);
+  const gang = visit.gangSnapshot;
+
   const sections = [
-    { title: "Visit details", items: getVisitItems(visit) },
-    { title: "Job", items: getVisitJobItems(visit) },
-    { title: "Gang", items: getVisitGangItems(visit) },
-  ].filter(({ items }) => items.length > 0);
+    {
+      title: "Visit details",
+      content: <KeyValueBoxes items={visitItems} />,
+    },
+    jobItems.length > 0 && {
+      title: "Job",
+      content: <KeyValueBoxes items={jobItems} />,
+    },
+    (gangItems.length > 0 || gang) && {
+      title: "Gang",
+      content: (
+        <div className="flex flex-col gap-3">
+          <KeyValueBoxes
+            items={[
+              ...gangItems,
+              ...(gang
+                ? [
+                    { label: "People", value: gang.totalMembers },
+                    {
+                      label: "Understaffed",
+                      value: gang.isUnderstaffed ? "Yes" : "No",
+                    },
+                  ]
+                : []),
+            ]}
+          />
+          {gang && (
+            <>
+              <p className="text-muted-foreground">
+                The gang as it was when the visit was created.
+              </p>
+              <GangRoster
+                leader={gang.gangLeader}
+                members={gang.gangMembers}
+                showsCoverDetails
+              />
+            </>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: "Time sheet",
+      content: <VisitTimeSheet timeSheets={visit.visitTimeSheet} />,
+    },
+    {
+      title: "Material used",
+      content: <VisitMaterialsUsed materialsUsed={visit.materialsUsed ?? []} />,
+    },
+    { title: "SOR lines", content: <VisitSorLines visitId={visitId} /> },
+    {
+      title: "Risk assessment",
+      content: <VisitRiskAssessments riskAssessments={visit.riskAssessments} />,
+    },
+    {
+      title: "Method statement",
+      content: (
+        <VisitMethodStatements methodStatements={visit.methodStatements} />
+      ),
+    },
+    {
+      title: "Before photos",
+      content: (
+        <VisitPhotoGrid
+          photos={visit.beforePhotos}
+          title="Before photo"
+          emptyText="No before photos were added."
+        />
+      ),
+    },
+    {
+      title: "After photos",
+      content: (
+        <VisitPhotoGrid
+          photos={visit.afterPhotos}
+          title="After photo"
+          emptyText="No after photos were added."
+        />
+      ),
+    },
+    {
+      title: "Leader notes",
+      content: <VisitLeaderNotes leaderNotes={visit.leaderNotes} />,
+    },
+    {
+      title: "Summary",
+      content: visit.summary ? (
+        <p className="whitespace-pre-wrap wrap-break-word">{visit.summary}</p>
+      ) : (
+        <p className="text-muted-foreground">No summary was written.</p>
+      ),
+    },
+  ].filter((section) => !!section);
 
   return (
     <PageFlexCol backButton>
@@ -162,9 +275,9 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
         }
       />
 
-      {sections.map(({ title, items }, index) => (
+      {sections.map(({ title, content }, index) => (
         <FormSection key={title} number={index + 1} title={title}>
-          <KeyValueBoxes items={items} />
+          {content}
         </FormSection>
       ))}
 

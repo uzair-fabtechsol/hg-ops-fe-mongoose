@@ -1,3 +1,10 @@
+import type {
+  JobVisitLeaderNote,
+  JobVisitMaterialUsed,
+  JobVisitMethodStatement,
+  JobVisitRiskAssessment,
+  JobVisitTimeSheet,
+} from "@/response-types/jobVisitResponseType";
 import type { z } from "zod";
 import type {
   getRescheduleSchema,
@@ -546,4 +553,38 @@ export type RescheduleVisitDialogProps = {
   job?: Job;
   visit: JobVisitResponseData;
   onClose: () => void;
+};
+
+// DIVIDER Visit details
+
+export type VisitPhotoGridProps = {
+  photos: string[];
+  // Names the photos, for example "Before photo"
+  title: string;
+  // Shown when there is no photo
+  emptyText: string;
+};
+
+export type VisitMaterialsUsedProps = {
+  materialsUsed: JobVisitMaterialUsed[];
+};
+
+export type VisitRiskAssessmentsProps = {
+  riskAssessments: JobVisitRiskAssessment[];
+};
+
+export type VisitMethodStatementsProps = {
+  methodStatements: JobVisitMethodStatement[];
+};
+
+export type VisitLeaderNotesProps = {
+  leaderNotes: JobVisitLeaderNote[];
+};
+
+export type VisitTimeSheetProps = {
+  timeSheets: JobVisitTimeSheet[];
+};
+
+export type VisitSorLinesProps = {
+  visitId: string;
 };

@@ -5,8 +5,7 @@ import type { ReactNode } from "react";
 import AppIcon from "@/components/common/AppIcon";
 import StatusBadge from "@/components/common/StatusBadge";
 import { cn } from "@/lib/utils";
-import type { GangAssignment } from "@/response-types/gangResponseType";
-import type { GangRosterProps } from "@/types/gang";
+import type { GangRosterProps, RosterAssignment } from "@/types/gang";
 import { formatUtcDate } from "@/utils/format";
 
 // HELPER FUNCTIONS
@@ -16,7 +15,7 @@ const getCoverText = ({
   coverReason,
   coverStartDate,
   coverEndDate,
-}: GangAssignment) => {
+}: RosterAssignment) => {
   if (coverStatus === "present") return "";
 
   return [
@@ -33,7 +32,7 @@ const getCoverText = ({
 
 // One line of the roster: the leader or a member, their employee ID, and who covers them while they are away
 const renderRosterRow = (
-  assignment: GangAssignment,
+  assignment: RosterAssignment,
   key: string,
   isLeader: boolean,
   showsCoverDetails: boolean,
@@ -89,13 +88,13 @@ const renderRosterRow = (
 
 // The whole crew of a gang in one list, the leader first
 // CMP
-const GangRoster = ({
+const GangRoster = <Assignment extends RosterAssignment>({
   leader,
   members,
   showsCoverDetails = false,
   leaderAction,
   memberAction,
-}: GangRosterProps) => {
+}: GangRosterProps<Assignment>) => {
   // VARS
 
   // FUNCTIONS

@@ -50,16 +50,33 @@ export type GangUpdateDialogProps = {
   onClose: () => void;
 };
 
-export type GangRosterProps = {
-  leader: GangAssignment;
+// What the roster shows of one person, so a visit's copy of a gang fits too
+export type RosterAssignment = Pick<
+  GangAssignment,
+  "coverStatus" | "coverReason" | "coverStartDate" | "coverEndDate"
+> & {
+  userDetails: RosterUser | null;
+  coverUserDetails: Pick<RosterUser, "fullName"> | null;
+};
+
+export type RosterUser = {
+  _id: string;
+  fullName: string;
+  employeeId: string | null;
+};
+
+export type GangRosterProps<
+  Assignment extends RosterAssignment = GangAssignment,
+> = {
+  leader: Assignment;
   // The other members, never including the leader
-  members: GangAssignment[];
+  members: Assignment[];
   // Also shows why and for how long someone is away
   showsCoverDetails?: boolean;
   // Shown at the end of the leader's row, for example a button
   leaderAction?: ReactNode;
   // Shown at the end of each member's row
-  memberAction?: (member: GangAssignment) => ReactNode;
+  memberAction?: (member: Assignment) => ReactNode;
 };
 
 // What the leader cover form holds
