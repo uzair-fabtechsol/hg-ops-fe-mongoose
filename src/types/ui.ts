@@ -564,6 +564,8 @@ export type FormSearchSelectProps<
   options: FormSearchSelectOption[];
   // Shown beside the dropdown, for example a button
   action?: ReactNode;
+  // Listed above the options while nothing is searched, for example "No gang"
+  pinnedOption?: FormSearchSelectOption;
 } & (
     | {
         isMultiple?: false;

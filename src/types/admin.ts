@@ -1,3 +1,4 @@
+import type { Van, VanStatus } from "@/response-types/vanResponseType";
 import type {
   Material,
   MaterialStatus,
@@ -725,4 +726,28 @@ export type MaterialDialogProps = {
 
 export type MaterialActionsMenuProps = {
   material: Material;
+};
+
+// DIVIDER Vans
+
+export type VanValues = {
+  registrationNumber: string;
+  name: string;
+  // Empty when the van has no gang
+  gangId: string;
+  // Empty when the van has no description
+  description: string;
+  status: VanStatus;
+};
+
+export type VanStatusFilter = VanStatus | AllFilter;
+
+export type VanDialogProps = {
+  onClose: () => void;
+  // The van to edit. Without it, the form creates one.
+  van?: Van;
+};
+
+export type VanActionsMenuProps = {
+  van: Van;
 };

@@ -49,4 +49,5 @@ export const AREA_FILTER_ITEMS: AppFilterItem<AuditLogArea | typeof ALL>[] = [
   { itemLabel: "Material categories", itemValue: "materialCategories" },
   { itemLabel: "Suppliers", itemValue: "suppliers" },
   { itemLabel: "Materials", itemValue: "materials" },
+  { itemLabel: "Vans", itemValue: "vans" },
 ];

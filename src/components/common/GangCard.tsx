@@ -107,7 +107,7 @@ const GangCard = ({ gang, gangDetailsBasePath }: GangCardProps) => {
         icon={Trash2}
         title="Delete this gang?"
         description="This cannot be undone."
-        message={`Gang ${gangCode} will be permanently deleted. A gang with job visits or cover history cannot be deleted, so make it inactive instead.`}
+        message={`Gang ${gangCode} will be permanently deleted. A gang with job assignments, job visits, cover history or a van cannot be deleted.`}
         confirmLabel="Delete gang"
         onConfirm={handleDelete}
         isPending={isDeleting}

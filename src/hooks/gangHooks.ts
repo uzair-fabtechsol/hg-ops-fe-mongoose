@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { VAN_KEYS } from "@/hooks/useVanHook";
 import type { GetGangsQueryParams } from "@/response-types/gangResponseType";
 import {
   createGang,
@@ -112,6 +113,8 @@ export const useUpdateGang = () => {
     mutationFn: updateGang,
     onSuccess: (response) => {
       handleApiSuccess(response);
+      // A gang's code is shown on its van
+      queryClient.invalidateQueries({ queryKey: VAN_KEYS.all });
       // NOTE: returned, so the mutation stays pending until the new value is in
       return queryClient.invalidateQueries({ queryKey: GANG_KEYS.all });
     },

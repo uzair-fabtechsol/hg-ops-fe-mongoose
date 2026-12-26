@@ -21,6 +21,7 @@ const FormSearchSelect = <Values extends FieldValues, Output>({
   error,
   options,
   initialOptions,
+  pinnedOption,
   isMultiple,
   onChange,
   action,
@@ -60,6 +61,7 @@ const FormSearchSelect = <Values extends FieldValues, Output>({
                 id={id}
                 items={items}
                 initialItems={initialOptions?.map(toItem)}
+                pinnedItem={pinnedOption && toItem(pinnedOption)}
                 isInvalid={!!error}
                 disabled={field.disabled}
                 triggerRef={field.ref}
