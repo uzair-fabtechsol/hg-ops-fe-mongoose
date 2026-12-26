@@ -21,25 +21,18 @@ import {
 import {
   MATERIAL_STATUS_FILTER_ITEMS,
   MATERIAL_UNIT_FILTER_ITEMS,
-  MATERIAL_UNIT_OPTIONS,
   MATERIALS_PER_PAGE,
 } from "@/constants/materials";
 import { ALL_FILTER } from "@/constants/user";
 import { useGetMaterialCategories } from "@/hooks/useMaterialCategoryHook";
 import { useGetMaterials } from "@/hooks/useMaterialHook";
-import type {
-  Material,
-  MaterialUnit,
-} from "@/response-types/materialResponseType";
+import type { Material } from "@/response-types/materialResponseType";
 import type { MaterialStatusFilter, MaterialUnitFilter } from "@/types/admin";
 import type { AppTableColumn } from "@/types/ui";
+import { getUnitLabel } from "@/utils/material";
 
 import MaterialActionsMenu from "./MaterialActionsMenu";
 import MaterialDialog from "./MaterialDialog";
-
-// HELPER FUNCTIONS
-const getUnitLabel = (unit: MaterialUnit) =>
-  MATERIAL_UNIT_OPTIONS.find(({ value }) => value === unit)?.label ?? unit;
 
 // CMP
 const MaterialsTab = () => {

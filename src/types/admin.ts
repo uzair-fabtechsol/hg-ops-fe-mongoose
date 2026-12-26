@@ -1,4 +1,6 @@
+import type { StockMovementType } from "@/response-types/stockMovementResponseType";
 import type { Van, VanStatus } from "@/response-types/vanResponseType";
+import type { VanStock } from "@/response-types/vanStockResponseType";
 import type {
   Material,
   MaterialStatus,
@@ -750,4 +752,37 @@ export type VanDialogProps = {
 
 export type VanActionsMenuProps = {
   van: Van;
+};
+
+// DIVIDER Van stock
+
+// Restock adds to the count, correct replaces it
+export type VanStockMode = "restock" | "correct";
+
+export type VanStockValues = {
+  vanId: string;
+  materialId: string;
+  // As typed, turned into a number when sent
+  quantity: string;
+  // Empty when a restock has no note
+  note: string;
+};
+
+export type VanStockDialogProps = {
+  mode: VanStockMode;
+  onClose: () => void;
+  // The row the form starts from. Without it, the van and material are chosen in the form.
+  vanStock?: VanStock;
+};
+
+export type VanStockActionsMenuProps = {
+  vanStock: VanStock;
+};
+
+export type StockMovementTypeFilter = StockMovementType | AllFilter;
+
+export type StockFilterProps = {
+  // The chosen id, or every one
+  value: string;
+  onChange: (value: string) => void;
 };

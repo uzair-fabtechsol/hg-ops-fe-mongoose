@@ -99,7 +99,7 @@ const VanActionsMenu = ({ van }: VanActionsMenuProps) => {
         icon={Trash2}
         title="Delete this van?"
         description="This cannot be undone."
-        message={`${name} will be permanently deleted.`}
+        message={`${name} will be permanently deleted. A van with stock history cannot be deleted, so make it inactive instead.`}
         confirmLabel="Delete van"
         onConfirm={handleDelete}
         isPending={isDeleting}

@@ -61,7 +61,8 @@ export type AuditLogArea =
   | "materialCategories"
   | "suppliers"
   | "materials"
-  | "vans";
+  | "vans"
+  | "vanStocks";
 
 export type UserRole =
   | "administrator"

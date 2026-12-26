@@ -103,7 +103,7 @@ const MaterialActionsMenu = ({ material }: MaterialActionsMenuProps) => {
         icon={Trash2}
         title="Delete this material?"
         description="This cannot be undone."
-        message={`${title} will be permanently deleted.`}
+        message={`${title} will be permanently deleted. A material with van stock history cannot be deleted, so make it inactive instead.`}
         confirmLabel="Delete material"
         onConfirm={handleDelete}
         isPending={isDeleting}

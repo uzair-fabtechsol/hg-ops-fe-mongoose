@@ -292,6 +292,7 @@ Where: `validation.ts`.
 | Material categories           | `Title is required`, `Title cannot be empty`, `Description cannot be empty`, `Invalid material category ID format`, `At least one field must be provided for update`                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Materials                     | `Title is required`, `Title cannot be empty`, `Description cannot be empty`, `Invalid material category ID format`, `At least one field must be provided for update`, `Invalid material ID format`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Vans                          | `Registration number is required`, `Name is required`, `Name cannot be empty`, `Description cannot be empty`, `Invalid gang ID format`, `At least one field must be provided for update`, `Invalid van ID format`                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Van stock                     | `Quantity must be greater than 0`, `Quantity cannot be negative`, `Quantity is too large`, `Quantity can have at most 3 decimal places`, `Note cannot be empty`, `A note is required for a correction`, `Invalid van ID format`, `Invalid material ID format`                                                                                                                                                                                                                                                                                                                                                                            |
 | Suppliers                     | `Name is required`, `Name cannot be empty`, `Contact name cannot be empty`, `Phone cannot be empty`, `Please provide a valid email address`, `Full address cannot be empty`, `VAT number cannot be empty`, `At least one material category is required`, `Duplicate material category IDs are not allowed`, `Invalid material category ID format`, `Payment term must be a whole number of days`, `Payment term cannot be negative`, `Payment term is too long`, `Description cannot be empty`, `At least one field must be provided for update`, `Invalid supplier ID format`                                                           |
 | Variation rules               | `Title is required`, `Description is required`, `Title cannot be empty`, `Description cannot be empty`, `At least one field must be provided for update`, `Invalid variation rule ID format`                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Roofing risk assessments      | `Hazard title is required`, `Hazard title cannot be empty`, `Question text is required`, `Question text cannot be empty`, `Help text cannot be empty`, `At least one field must be provided for update`, `Invalid roofing risk assessment ID format`                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -532,22 +533,35 @@ Update and delete:
 
 ### Vans
 
-| Status | Message                                                               | Where                   |
-| ------ | --------------------------------------------------------------------- | ----------------------- |
-| `404`  | `Van not found`                                                       | Details, update, delete |
-| `404`  | `Gang not found`                                                      | Create, update          |
-| `400`  | `A van with this registration number already exists`                  | Create, update          |
-| `400`  | `A van with this name already exists`                                 | Create, update          |
-| `400`  | `A van can only be assigned to a roofing gang`                        | Create, update          |
-| `400`  | `This gang already has the van <name>. Remove it from that van first` | Create, update          |
+| Status | Message                                                                                     | Where                   |
+| ------ | ------------------------------------------------------------------------------------------- | ----------------------- |
+| `404`  | `Van not found`                                                                             | Details, update, delete |
+| `404`  | `Gang not found`                                                                            | Create, update          |
+| `400`  | `A van with this registration number already exists`                                        | Create, update          |
+| `400`  | `A van with this name already exists`                                                       | Create, update          |
+| `400`  | `A van can only be assigned to a roofing gang`                                              | Create, update          |
+| `400`  | `This gang already has the van <name>. Remove it from that van first`                       | Create, update          |
+| `400`  | `The van <name> cannot be deleted because it has stock history. Set it to inactive instead` | Delete                  |
+
+### Van stock
+
+| Status | Message                                                          | Where            |
+| ------ | ---------------------------------------------------------------- | ---------------- |
+| `404`  | `Van not found`                                                  | Restock, correct |
+| `404`  | `Material not found`                                             | Restock, correct |
+| `409`  | `The van stock was changed by another request. Please try again` | Restock, correct |
+
+A restock or correction saves the count and its stock movement in one transaction, so either both are saved or neither.
 
 ### Materials
 
-| Status | Message                                                      | Where                   |
-| ------ | ------------------------------------------------------------ | ----------------------- |
-| `404`  | `Material not found`                                         | Details, update, delete |
-| `404`  | `Material category not found`                                | Create, update          |
-| `400`  | `A material with this title already exists in this category` | Create, update          |
+| Status | Message                                                                                  | Where                   |
+| ------ | ---------------------------------------------------------------------------------------- | ----------------------- |
+| `404`  | `Material not found`                                                                     | Details, update, delete |
+| `404`  | `Material category not found`                                                            | Create, update          |
+| `400`  | `A material with this title already exists in this category`                             | Create, update          |
+| `400`  | `<title> cannot be deleted because it has van stock history. Set it to inactive instead` | Delete                  |
+| `400`  | `The unit of <title> cannot be changed because van stock has been recorded for it`       | Update                  |
 
 ### Suppliers
 

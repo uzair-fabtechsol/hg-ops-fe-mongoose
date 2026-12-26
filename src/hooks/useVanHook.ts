@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { STOCK_MOVEMENT_KEYS } from "@/hooks/useStockMovementHook";
+import { VAN_STOCK_KEYS } from "@/hooks/useVanStockHook";
 import type { GetVansQueryParams } from "@/response-types/vanResponseType";
 import {
   createVan,
@@ -74,6 +76,9 @@ export const useUpdateVan = () => {
     onSuccess: (response) => {
       handleApiSuccess(response);
       queryClient.invalidateQueries({ queryKey: VAN_KEYS.all });
+      // Stock rows and movements show these details
+      queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: STOCK_MOVEMENT_KEYS.all });
     },
     onError: (error) => {
       handleApiError(error);

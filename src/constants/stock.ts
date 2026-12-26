@@ -1,0 +1,67 @@
+// IMPORTS
+import { z } from "zod";
+
+import { ALL_FILTER } from "@/constants/user";
+import type { StockMovementType } from "@/response-types/stockMovementResponseType";
+import type { StockMovementTypeFilter } from "@/types/admin";
+import type { AppFilterItem } from "@/types/ui";
+
+// CONSTANTS
+export const VAN_STOCKS_PER_PAGE = 10;
+export const STOCK_MOVEMENTS_PER_PAGE = 10;
+
+// The van and material dropdowns list their records page by page
+export const STOCK_OPTIONS_PER_PAGE = 10;
+
+export const ALL_VANS_ITEM: AppFilterItem = {
+  itemLabel: "All vans",
+  itemValue: ALL_FILTER,
+};
+
+export const ALL_MATERIALS_ITEM: AppFilterItem = {
+  itemLabel: "All materials",
+  itemValue: ALL_FILTER,
+};
+
+export const STOCK_MOVEMENT_TYPE_LABELS: Record<StockMovementType, string> = {
+  restock: "Restock",
+  correction: "Correction",
+  used: "Used",
+};
+
+export const STOCK_MOVEMENT_TYPE_FILTER_ITEMS: AppFilterItem<StockMovementTypeFilter>[] =
+  [
+    { itemLabel: "All types", itemValue: ALL_FILTER },
+    { itemLabel: "Restock", itemValue: "restock" },
+    { itemLabel: "Correction", itemValue: "correction" },
+    { itemLabel: "Used", itemValue: "used" },
+  ];
+
+// Up to 3 decimal places, not below zero
+const QUANTITY_SCHEMA = z
+  .string()
+  .trim()
+  .min(1, "Enter the quantity")
+  .regex(
+    /^(\d+(\.\d{0,3})?|\.\d{1,3})$/,
+    "Enter a number, 0 or more, with at most 3 decimal places",
+  );
+
+const STOCK_SCHEMA = z.object({
+  vanId: z.string().min(1, "Choose the van"),
+  materialId: z.string().min(1, "Choose the material"),
+});
+
+export const RESTOCK_SCHEMA = STOCK_SCHEMA.extend({
+  quantity: QUANTITY_SCHEMA.refine(
+    (quantity) => Number(quantity) > 0,
+    "The quantity must be above 0",
+  ),
+  // Optional: left empty, the restock has no note
+  note: z.string().trim(),
+});
+
+export const CORRECT_STOCK_SCHEMA = STOCK_SCHEMA.extend({
+  quantity: QUANTITY_SCHEMA,
+  note: z.string().trim().min(1, "Say why the count was wrong"),
+});
