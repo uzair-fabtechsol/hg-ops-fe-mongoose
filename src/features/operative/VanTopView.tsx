@@ -24,7 +24,7 @@ const VanTopView = ({
 
   // JSX
   return (
-    <div className="mx-auto w-full max-w-lg">
+    <div className="mx-auto w-full max-w-xl">
       {/* DIVIDER Cab */}
       <svg aria-hidden="true" viewBox="0 0 400 230" className="block w-full">
         {/* Front wheels */}
