@@ -24,12 +24,18 @@ import type {
   UpdateMaterialRequestBody,
 } from "@/response-types/materialResponseType";
 import type { MaterialDialogProps, MaterialValues } from "@/types/admin";
+import { penceToPounds } from "@/utils/format";
 
 // HELPER FUNCTIONS
 const getFormValues = (material: Material): MaterialValues => ({
   categoryId: material.categoryDetails._id,
   title: material.title,
   unit: material.unit,
+  // A material saved before prices existed has none
+  price:
+    material.priceInPence === null
+      ? ""
+      : penceToPounds(material.priceInPence).toFixed(2),
   description: material.description ?? "",
   status: material.status,
 });
@@ -48,6 +54,10 @@ const getUpdateBody = (
   }
   if (values.title !== material.title) update.title = values.title;
   if (values.unit !== material.unit) update.unit = values.unit;
+  // NOTE: compared in pence, as the server keeps the price
+  if (Math.round(Number(values.price) * 100) !== material.priceInPence) {
+    update.price = Number(values.price);
+  }
   if (description !== material.description) update.description = description;
   if (values.status !== material.status) update.status = values.status;
 
@@ -110,7 +120,11 @@ const MaterialDialog = ({ onClose, material }: MaterialDialogProps) => {
   const handleValidSubmit = (values: MaterialValues) => {
     if (!material) {
       createMaterial(
-        { ...values, description: values.description || null },
+        {
+          ...values,
+          price: Number(values.price),
+          description: values.description || null,
+        },
         { onSuccess: onClose },
       );
       return;
@@ -184,6 +198,15 @@ const MaterialDialog = ({ onClose, material }: MaterialDialogProps) => {
         label="Unit"
         options={MATERIAL_UNIT_OPTIONS}
         error={errors.unit?.message}
+      />
+
+      <FormInputField
+        control={control}
+        name="price"
+        label="Price of one unit (£)"
+        inputMode="decimal"
+        placeholder="e.g. 5.99"
+        error={errors.price?.message}
       />
 
       <FormTextareaField

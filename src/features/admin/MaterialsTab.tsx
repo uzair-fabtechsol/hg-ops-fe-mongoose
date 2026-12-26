@@ -29,6 +29,7 @@ import { useGetMaterials } from "@/hooks/useMaterialHook";
 import type { Material } from "@/response-types/materialResponseType";
 import type { MaterialStatusFilter, MaterialUnitFilter } from "@/types/admin";
 import type { AppTableColumn } from "@/types/ui";
+import { formatExactMoney, penceToPounds } from "@/utils/format";
 import { getUnitLabel } from "@/utils/material";
 
 import MaterialActionsMenu from "./MaterialActionsMenu";
@@ -88,6 +89,14 @@ const MaterialsTab = () => {
       render: ({ unit }) => (
         <Badge variant="secondary">{getUnitLabel(unit)}</Badge>
       ),
+    },
+    {
+      key: "priceInPence",
+      label: "Price per unit",
+      render: ({ priceInPence }) =>
+        priceInPence === null
+          ? "—"
+          : formatExactMoney(penceToPounds(priceInPence)),
     },
     { key: "description", label: "Description" },
     {

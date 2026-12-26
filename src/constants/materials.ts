@@ -52,6 +52,7 @@ export const MATERIAL_FORM_DEFAULT_VALUES: MaterialValues = {
   categoryId: "",
   title: "",
   unit: "each",
+  price: "",
   description: "",
   status: "active",
 };
@@ -60,6 +61,16 @@ export const MATERIAL_SCHEMA = z.object({
   categoryId: z.string().min(1, "Choose the category"),
   title: z.string().trim().min(1, "Enter the title"),
   unit: z.enum(MATERIAL_UNIT_OPTIONS.map(({ value }) => value)),
+  // The price of one unit, in pounds
+  price: z
+    .string()
+    .trim()
+    .min(1, "Enter the price")
+    .regex(
+      /^(\d+(\.\d{0,2})?|\.\d{1,2})$/,
+      "Enter a price with at most 2 decimal places",
+    )
+    .refine((price) => Number(price) > 0, "The price must be above 0"),
   // Optional: left empty, the material has no description
   description: z.string().trim(),
   status: z.enum(["active", "inactive"]),

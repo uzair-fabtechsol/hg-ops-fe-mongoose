@@ -711,6 +711,8 @@ export type MaterialValues = {
   categoryId: string;
   title: string;
   unit: MaterialUnit;
+  // Pounds as typed, turned into a number when sent
+  price: string;
   // Empty when the material has no description
   description: string;
   status: MaterialStatus;

@@ -60,6 +60,8 @@ export interface Material {
   title: string;
   description: string | null;
   unit: MaterialUnit;
+  // The price of one unit in whole pence. null until a price is given
+  priceInPence: number | null;
   status: MaterialStatus;
   // ISO 8601 date-time strings
   createdAt: string;
@@ -75,6 +77,8 @@ export interface CreateMaterialRequestBody {
   title: string;
   description?: string | null;
   unit: MaterialUnit;
+  // The price of one unit in pounds, e.g. 5.99
+  price: number;
   // Default "active"
   status?: MaterialStatus;
 }
