@@ -12,6 +12,7 @@ import AppLoader from "@/components/common/AppLoader";
 import AppPagination from "@/components/common/AppPagination";
 import AppSearchBar from "@/components/common/AppSearchBar";
 import CardGrid from "@/components/common/CardGrid";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormError from "@/components/common/FormError";
 import FormInputField from "@/components/common/FormInputField";
 import PageFlexCol from "@/components/common/PageFlexCol";
@@ -27,6 +28,7 @@ import {
   useRecordMaterialUsage,
   VAN_STOCK_KEYS,
 } from "@/hooks/useVanStockHook";
+import type { UseVanStockRequestBody } from "@/response-types/vanStockResponseType";
 import type {
   JobMaterialsTabProps,
   MaterialsUsedValues,
@@ -36,6 +38,8 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import { formatDate, formatQuantity } from "@/utils/format";
 import { getUnitLabel } from "@/utils/material";
 import { loadMaterialsDraft, saveMaterialsDraft } from "@/utils/materialsDraft";
+
+import JobMaterialsUsed from "./JobMaterialsUsed";
 
 // HELPER FUNCTIONS
 // Only a count that needs attention has a badge
@@ -79,6 +83,10 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   const { mutate: recordUsage } = useRecordMaterialUsage();
   // NOTE: also true for a save started before this tab was opened again
   const isSaving = useIsMutating({ mutationKey: VAN_STOCK_KEYS.use }) > 0;
+  // The amounts waiting for the leader to confirm them
+  const [toRecord, setToRecord] = useState<
+    UseVanStockRequestBody["materials"] | null
+  >(null);
   // What was typed for this visit and not yet submitted
   const [draft] = useState(() => loadMaterialsDraft(visitId));
 
@@ -158,9 +166,18 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
       return;
     }
 
-    if (!van) return;
+    setToRecord(materials);
+  };
 
-    recordUsage({ vanId: van._id, jobVisitId: visitId, materials });
+  const handleCloseConfirm = () => setToRecord(null);
+
+  const handleConfirm = () => {
+    if (!van || !toRecord) return;
+
+    recordUsage(
+      { vanId: van._id, jobVisitId: visitId, materials: toRecord },
+      { onSettled: handleCloseConfirm },
+    );
   };
 
   // A wrong amount can be on a card that is not on the screen
@@ -171,6 +188,10 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   };
 
   // JSX
+  if (visit?.materialsUsed?.length) {
+    return <JobMaterialsUsed materialsUsed={visit.materialsUsed} />;
+  }
+
   if (error && !response) {
     return (
       <AppAlert
@@ -199,6 +220,18 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
         <AppSearchBar
           placeholder="Search materials"
           onChange={handleSearchChange}
+        />
+
+        <ConfirmDialog
+          open={toRecord !== null}
+          onClose={handleCloseConfirm}
+          variant="warning"
+          title="Record the material used?"
+          description="This can be done only once for this visit."
+          message={`${toRecord?.length ?? 0} material(s) will be taken from the van. Check every amount first, as you cannot add to it or change it later.`}
+          confirmLabel="Record"
+          onConfirm={handleConfirm}
+          isPending={isSaving}
         />
 
         {isLoadingStocks ? (

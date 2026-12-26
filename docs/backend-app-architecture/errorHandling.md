@@ -554,6 +554,8 @@ Update and delete:
 | `409`  | `The van stock was changed by another request. Please try again`                                                                      | Restock, correct        |
 | `403`  | `Only the leader of this visit's gang can record the material used`                                                                   | Record usage            |
 | `400`  | `Material can only be recorded while the visit is ongoing`                                                                            | Record usage            |
+| `400`  | `The material used has already been recorded for this visit`                                                                          | Record usage            |
+| `409`  | `The job visit was changed by another request. Please try again`                                                                      | Record usage            |
 | `400`  | `This van is not assigned to the gang of this visit`                                                                                  | Record usage            |
 | `404`  | `Van not found`                                                                                                                       | Record usage            |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                    | Record usage            |

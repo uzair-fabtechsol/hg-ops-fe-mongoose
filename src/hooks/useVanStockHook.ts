@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { JOB_VISIT_KEYS } from "@/hooks/useJobVisitHook";
 import { STOCK_MOVEMENT_KEYS } from "@/hooks/useStockMovementHook";
 import type { GetVanStocksQueryParams } from "@/response-types/vanStockResponseType";
 import {
@@ -91,11 +92,17 @@ export const useRecordMaterialUsage = () => {
       clearMaterialsDraft(jobVisitId);
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
       queryClient.invalidateQueries({ queryKey: STOCK_MOVEMENT_KEYS.all });
+      // Still saving until the visit shows what was recorded
+      return queryClient.invalidateQueries({
+        queryKey: JOB_VISIT_KEYS.details,
+      });
     },
     onError: (error) => {
       handleApiError(error);
       // NOTE: a 409 means the count on screen is out of date
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
+      // It may already be recorded, for example by the person covering the leader
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.details });
     },
   });
 };

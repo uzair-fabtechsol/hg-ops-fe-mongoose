@@ -146,6 +146,8 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 | `400`  | `Validation failed`, message `Invalid job visit ID format`                         | `:id` is not an id   |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id |
 
+**Material used.** A single visit has `materialsUsed`, the material the gang leader recorded through the [Van Stock APIs](./vanStockApiIntegrationGuide.md): a copy of each material (`materialId`, `title`, `unit`) with `amountUsed`, `vanId`, `recordedByUserDetails` and `recordedAt`. It is `[]` until recorded, and the list API leaves it out. `priceInPence`, the price of one unit at that time, is sent to a `roofingPlanner` by this API only; other responses never have it.
+
 ## 6. Update
 
 `PATCH /api/v1/job-visits/:id` changes a **planned** visit whose timer has not started. Send at least one field; only the sent fields change.

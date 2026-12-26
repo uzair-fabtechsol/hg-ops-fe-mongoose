@@ -6,6 +6,7 @@ import type {
   JobVisitSorLine,
   JobVisitGangSnapshot,
   JobVisitLeaderNote,
+  JobVisitMaterialUsed,
   JobVisitMethodStatement,
   JobVisitResponseData,
   JobVisitRiskAssessment,
@@ -360,6 +361,10 @@ export type VanCrateProps = {
 
 export type JobMaterialsTabProps = {
   visitId: string;
+};
+
+export type JobMaterialsUsedProps = {
+  materialsUsed: JobVisitMaterialUsed[];
 };
 
 export type MaterialsDraft = {

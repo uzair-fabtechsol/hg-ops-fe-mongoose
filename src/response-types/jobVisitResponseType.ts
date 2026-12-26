@@ -140,6 +140,22 @@ export interface JobVisitSorLine {
 
 // A person named on a visit's time sheet. The id of the user is userDetails._id
 // or byUserDetails._id: userId and byUserId are not sent. No secrets or pay
+export interface JobVisitMaterialUsed {
+  materialId: string;
+  // Copied from the material when it was recorded
+  title: string;
+  unit: "each" | "metre" | "kg" | "roll" | "pack" | "box";
+  // The price of one unit in whole pence. Sent to a roofing planner by the
+  // single visit API only; operatives never get it
+  priceInPence?: number | null;
+  amountUsed: number;
+  vanId: string;
+  recordedByUserId: string;
+  recordedByUserDetails: JobVisitUser | null;
+  // ISO 8601 date-time string
+  recordedAt: string;
+}
+
 export interface JobVisitUser {
   _id: string;
   fullName: string;
@@ -243,6 +259,9 @@ export interface JobVisitResponseData {
   riskAssessments: JobVisitRiskAssessment[];
   // The notes of the gang leader, oldest first (APIs 21 and 22). Empty until one is added
   leaderNotes: JobVisitLeaderNote[];
+  // The material used, recorded once through POST /api/v1/van-stocks/use.
+  // Not sent by the visit list
+  materialsUsed?: JobVisitMaterialUsed[];
   // Photographs taken before the work, each a complete presigned URL valid for 5
   // minutes (use it in <img src>, do not store it, read the visit again when it
   // expires). Empty until the gang leader adds one
