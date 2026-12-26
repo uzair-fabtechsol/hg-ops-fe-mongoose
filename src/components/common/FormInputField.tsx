@@ -1,6 +1,11 @@
 // IMPORTS
 import { useId } from "react";
-import { type FieldValues, Controller } from "react-hook-form";
+import {
+  type FieldValues,
+  type Path,
+  type PathValue,
+  Controller,
+} from "react-hook-form";
 
 import FormFieldLayout from "@/components/common/FormFieldLayout";
 import { Input } from "@/components/ui/input";
@@ -17,6 +22,7 @@ const FormInputField = <Values extends FieldValues, Output>({
   hint,
   disabled,
   fieldClassName,
+  defaultValue,
   onChange,
   onBlur,
   ...inputProps
@@ -31,6 +37,8 @@ const FormInputField = <Values extends FieldValues, Output>({
     <Controller
       control={control}
       name={name}
+      // NOTE: undefined leaves the form's own default value in place
+      defaultValue={defaultValue as PathValue<Values, Path<Values>>}
       render={({ field }) => (
         <FormFieldLayout
           htmlFor={id}

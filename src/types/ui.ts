@@ -489,6 +489,8 @@ export type FormInputFieldProps<Values extends FieldValues, Output> = Omit<
 > &
   // A field of the form that holds a string
   FormFieldProps<Values, Output> & {
+    // For a field the form has no default for, such as one made from the server's rows
+    defaultValue?: string;
     // Runs after the value changes, for example to clear a message
     onChange?: (value: string) => void;
     // Runs when the input loses focus, for example to save an edited cell

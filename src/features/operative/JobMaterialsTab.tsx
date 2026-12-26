@@ -169,7 +169,9 @@ const JobMaterialsTab = () => {
                           name={`used.${materialDetails._id}`}
                           label={`How much you used (${getUnitLabel(materialDetails.unit)})`}
                           inputMode="decimal"
-                          placeholder="0"
+                          defaultValue="0"
+                          // Typing replaces the amount instead of adding to it
+                          onFocus={(event) => event.target.select()}
                           error={errors.used?.[materialDetails._id]?.message}
                         />
                       )}
