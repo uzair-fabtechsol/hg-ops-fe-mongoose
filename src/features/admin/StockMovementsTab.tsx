@@ -69,13 +69,15 @@ const StockMovementsTab = () => {
     {
       key: "type",
       label: "Type",
-      render: ({ type, jobDetails }) => (
+      render: ({ type, jobDetails, jobVisitDetails }) => (
         <div className="flex items-center gap-2">
           <StatusBadge
             label={STOCK_MOVEMENT_TYPE_LABELS[type]}
             tone={type === "restock" ? "success" : "neutral"}
           />
-          {jobDetails?.code}
+          {[jobDetails?.code, jobVisitDetails?.code]
+            .filter(Boolean)
+            .join(" · ")}
         </div>
       ),
     },

@@ -73,7 +73,7 @@ TypeScript types for every request and response are in [`src/response-types/audi
 | `suppliers`                   | `Supplier created`, `Supplier updated`, `Supplier deleted`                                                                                 |
 | `materials`                   | `Material created`, `Material updated`, `Material deleted`                                                                                 |
 | `vans`                        | `Van created`, `Van updated`, `Van deleted`                                                                                                |
-| `vanStocks`                   | `Van restocked`, `Van stock corrected`                                                                                                     |
+| `vanStocks`                   | `Van restocked`, `Van stock corrected`, `Material used on a visit`                                                                         |
 
 More areas are added as new modules are built. A value is never renamed or removed once logs use it.
 

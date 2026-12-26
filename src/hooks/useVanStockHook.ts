@@ -11,6 +11,7 @@ import type { GetVanStocksQueryParams } from "@/response-types/vanStockResponseT
 import {
   correctVanStock,
   getVanStocks,
+  recordMaterialUsage,
   restockVan,
 } from "@/services/vanStockService";
 import { handleApiError } from "@/utils/apiError";
@@ -23,6 +24,7 @@ export const VAN_STOCK_KEYS = {
   list: ["vanStocks", "list"],
   restock: ["vanStocks", "restock"],
   correct: ["vanStocks", "correct"],
+  use: ["vanStocks", "use"],
 } as const;
 
 // NOTE: errors are shown by the query cache in src/lib/queryClient.ts, so a query has no error handling of its own
@@ -62,6 +64,26 @@ export const useCorrectVanStock = () => {
   return useMutation({
     mutationKey: VAN_STOCK_KEYS.correct,
     mutationFn: correctVanStock,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: STOCK_MOVEMENT_KEYS.all });
+    },
+    onError: (error) => {
+      handleApiError(error);
+      // NOTE: a 409 means the count on screen is out of date
+      queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
+    },
+  });
+};
+
+// FUNCTION
+export const useRecordMaterialUsage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: VAN_STOCK_KEYS.use,
+    mutationFn: recordMaterialUsage,
     onSuccess: (response) => {
       handleApiSuccess(response);
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });

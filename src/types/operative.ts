@@ -358,6 +358,10 @@ export type VanCrateProps = {
   vanStock: VanStock;
 };
 
+export type JobMaterialsTabProps = {
+  visitId: string;
+};
+
 export type MaterialsUsedValues = {
   // The amount as typed, by material ID
   used: Record<string, string | undefined>;

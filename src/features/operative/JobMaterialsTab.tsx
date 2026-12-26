@@ -17,10 +17,18 @@ import PageFlexCol from "@/components/common/PageFlexCol";
 import StatCard from "@/components/common/StatCard";
 import {
   JOB_VAN_STOCKS_PER_PAGE,
+  MATERIALS_USED_MAX,
   getMaterialsUsedSchema,
 } from "@/constants/stock";
-import { useGetVanStocks } from "@/hooks/useVanStockHook";
-import type { MaterialsUsedValues } from "@/types/operative";
+import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
+import {
+  useGetVanStocks,
+  useRecordMaterialUsage,
+} from "@/hooks/useVanStockHook";
+import type {
+  JobMaterialsTabProps,
+  MaterialsUsedValues,
+} from "@/types/operative";
 import type { StatusBadgeItem } from "@/types/ui";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { formatDate, formatQuantity } from "@/utils/format";
@@ -34,9 +42,9 @@ const getStockBadges = (quantity: number): StatusBadgeItem[] | undefined => {
 };
 
 // The material in the van of the gang the leader leads, one card for each, with the amount the leader used
-// NOTE: the amounts are only logged, as there is no API to save them yet
+// NOTE: what is submitted is taken from the van
 // CMP
-const JobMaterialsTab = () => {
+const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   // VARS
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -58,8 +66,14 @@ const JobMaterialsTab = () => {
   // NOTE: a count corrected or removed elsewhere can leave the last page empty, so go back to the new last one
   const lastPage = Math.max(pagination?.totalPages ?? page, 1);
   if (!isLoadingPage && page > lastPage) setPage(lastPage);
-  // The van is known only from its stock rows
-  const van = vanStocks[0]?.vanDetails;
+  // NOTE: the van is known only from its stock rows, so it is kept for when a search leaves none
+  const rowVan = vanStocks[0]?.vanDetails;
+  const [van, setVan] = useState(rowVan);
+  if (rowVan && rowVan._id !== van?._id) setVan(rowVan);
+  // The server records material only while the visit is ongoing
+  const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
+  const canRecord = visit?.status === "ongoing";
+  const { mutate: recordUsage, isPending: isSaving } = useRecordMaterialUsage();
 
   // The count of every material seen so far, as an amount can be on a card that is no longer on the screen
   const [inVan, setInVan] = useState<Record<string, number>>({});
@@ -76,6 +90,7 @@ const JobMaterialsTab = () => {
   const {
     control,
     handleSubmit,
+    reset,
     setError,
     formState: { errors },
   } = useForm<MaterialsUsedValues>({
@@ -92,7 +107,6 @@ const JobMaterialsTab = () => {
     setPage(1);
   };
 
-  // TODO: save the amounts through the API once the backend is available
   const handleValidSubmit = ({ used }: MaterialsUsedValues) => {
     const materials = Object.entries(used)
       .map(([materialId, amount]) => ({
@@ -106,7 +120,28 @@ const JobMaterialsTab = () => {
       return;
     }
 
-    console.log(materials);
+    if (materials.length > MATERIALS_USED_MAX) {
+      setError("root", {
+        message: `Submit at most ${MATERIALS_USED_MAX} materials at once`,
+      });
+      return;
+    }
+
+    if (!van) return;
+
+    recordUsage(
+      { vanId: van._id, jobVisitId: visitId, materials },
+      {
+        // Back to zero, so the same amounts are not sent again
+        onSuccess: () => {
+          reset({
+            used: Object.fromEntries(
+              Object.keys(inVan).map((materialId) => [materialId, "0"]),
+            ),
+          });
+        },
+      },
+    );
   };
 
   // A wrong amount can be on a card that is not on the screen
@@ -133,6 +168,13 @@ const JobMaterialsTab = () => {
           <p className="text-muted-foreground">
             In {van.name} ({van.registrationNumber})
           </p>
+        )}
+
+        {visit && !canRecord && (
+          <AppAlert
+            variant="info"
+            title="Material can only be recorded while the visit is ongoing"
+          />
         )}
 
         <AppSearchBar
@@ -183,6 +225,7 @@ const JobMaterialsTab = () => {
                           label={`How much you used (${getUnitLabel(materialDetails.unit)})`}
                           inputMode="decimal"
                           defaultValue="0"
+                          disabled={!canRecord || isSaving}
                           // Typing replaces the amount instead of adding to it
                           onFocus={(event) => event.target.select()}
                           error={errors.used?.[materialDetails._id]?.message}
@@ -197,6 +240,8 @@ const JobMaterialsTab = () => {
 
               <AppButton
                 type="submit"
+                loading={isSaving}
+                disabled={!canRecord}
                 leftIcon={<AppIcon icon={Send} inheritColor />}
                 className="self-end"
               >

@@ -125,3 +125,29 @@ export type RestockVanResponse =
 export type CorrectVanStockResponse =
   | SuccessApiResponse<VanStockResponseData, "Van stock corrected successfully">
   | ApiErrorResponse;
+
+// ============================================================================
+// API 4: POST /api/v1/van-stocks/use (Record material used on a visit)
+// ============================================================================
+
+export interface UseVanStockRequestBody {
+  // The van of the visit's gang
+  vanId: string;
+  // An ongoing visit
+  jobVisitId: string;
+  // 1 to 100 materials, each listed once
+  materials: { materialId: string; amountUsed: number }[];
+  note?: string | null;
+}
+
+// Only the stock of the materials in the request
+export interface UseVanStockResponseData {
+  vanStocks: VanStock[];
+}
+
+export type UseVanStockResponse =
+  | SuccessApiResponse<
+      UseVanStockResponseData,
+      "Material usage recorded successfully"
+    >
+  | ApiErrorResponse;

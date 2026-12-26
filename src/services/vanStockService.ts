@@ -7,6 +7,8 @@ import type {
   GetVanStocksResponse,
   RestockVanRequestBody,
   RestockVanResponse,
+  UseVanStockRequestBody,
+  UseVanStockResponse,
 } from "@/response-types/vanStockResponseType";
 
 // TYPES
@@ -40,6 +42,17 @@ export const restockVan = async (body: RestockVanRequestBody) => {
 export const correctVanStock = async (body: CorrectVanStockRequestBody) => {
   const response = await axiosClient.post<Success<CorrectVanStockResponse>>(
     "/van-stocks/correct",
+    body,
+  );
+
+  return response.data;
+};
+
+// NOTE: POST /van-stocks/use. The amounts are taken from the van, so sending it twice takes them twice.
+// FUNCTION
+export const recordMaterialUsage = async (body: UseVanStockRequestBody) => {
+  const response = await axiosClient.post<Success<UseVanStockResponse>>(
+    "/van-stocks/use",
     body,
   );
 

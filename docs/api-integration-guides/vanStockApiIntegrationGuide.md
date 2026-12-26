@@ -5,12 +5,12 @@ How much of each material every van holds. Base path: `/api/v1/van-stocks`. Type
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- Signed in, with the `accessToken` cookie (send credentials). Restock and correct are for administrators only. The list is for administrators and for a `roofingOperative` who leads a gang today. Every other role gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- Signed in, with the `accessToken` cookie (send credentials). Restock and correct are for administrators only. Recording usage is for a `roofingOperative` who leads the visit's gang today. The list is for administrators and for a `roofingOperative` who leads a gang today. Every other role gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - A gang leader is the regular leader, or the person covering the leader while the cover lasts, of an active roofing gang. They see only their gang's van: leave `vanId` out to get it. A leader whose gang has no van gets an empty list.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`.
 - There is one record per material per van. It appears on the first restock or correction.
 - Quantities are in the material's `unit`, with at most 3 decimal places.
-- A count is changed only by restocking or correcting it. There is no delete; correct the count to `0` instead.
+- A count is changed only by restocking, correcting or recording usage. There is no delete; correct the count to `0` instead.
 - Requests send `vanId` and `materialId`; responses return `vanDetails` and `materialDetails`.
 
 ## 2. Endpoints
@@ -20,6 +20,7 @@ How much of each material every van holds. Base path: `/api/v1/van-stocks`. Type
 | `GET`  | `/api/v1/van-stocks`         | `200 Van stock retrieved successfully`, `data.vanStocks`, `data.pagination` |
 | `POST` | `/api/v1/van-stocks/restock` | `200 Van restocked successfully`, `data.vanStock`                           |
 | `POST` | `/api/v1/van-stocks/correct` | `200 Van stock corrected successfully`, `data.vanStock`                     |
+| `POST` | `/api/v1/van-stocks/use`     | `200 Material usage recorded successfully`, `data.vanStocks`                |
 
 ## 3. Restock and Correct
 
@@ -29,6 +30,25 @@ How much of each material every van holds. Base path: `/api/v1/van-stocks`. Type
 | `materialId` | Required                       | Required                               |
 | `quantity`   | Required, above 0: **added**   | Required, 0 or more: **the new count** |
 | `note`       | Optional, not empty, or `null` | Required: why the count was wrong      |
+
+## Record Usage
+
+The gang leader sends what was used on a visit. Each amount is taken from the van.
+
+```json
+{
+  "vanId": "6755e5a6e4b0a1b2c3d4e940",
+  "jobVisitId": "6755e5a6e4b0a1b2c3d4e960",
+  "materials": [{ "materialId": "6755e5a6e4b0a1b2c3d4e950", "amountUsed": 10 }]
+}
+```
+
+- The visit must be `ongoing` and the van must be the one of the visit's gang.
+- 1 to 100 materials, each listed once; `amountUsed` above 0. `note` is optional.
+- All materials are saved together, or none are.
+- Using more than the van holds is allowed: the count goes negative.
+- Sending the same request twice takes the material out twice, so disable the button while saving.
+- `data.vanStocks` holds only the materials sent.
 
 ## 4. List
 
@@ -54,11 +74,19 @@ Restock request:
 
 ## 6. Errors
 
-| Status | Message                                                          | When                                                                                                                                                                                                                                                                                                                   |
-| ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `Validation failed`                                              | `Quantity must be greater than 0`, `Quantity cannot be negative`, `Quantity is too large`, `Quantity can have at most 3 decimal places`, `Note cannot be empty`, `A note is required for a correction`, `Invalid van ID format`, `Invalid material ID format`, and Zod's own message for a missing or wrong `quantity` |
-| `403`  | `Only the leader of a gang can view its van stock`               | List, roofing operative                                                                                                                                                                                                                                                                                                |
-| `403`  | `You can only view the stock of your own gang's van`             | List, roofing operative                                                                                                                                                                                                                                                                                                |
-| `404`  | `Van not found`                                                  | Restock, correct                                                                                                                                                                                                                                                                                                       |
-| `404`  | `Material not found`                                             | Restock, correct                                                                                                                                                                                                                                                                                                       |
-| `409`  | `The van stock was changed by another request. Please try again` | Restock, correct                                                                                                                                                                                                                                                                                                       |
+| Status | Message                                                                                                                               | When                                                                                                                                                                                                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `Validation failed`                                                                                                                   | `Quantity must be greater than 0`, `Quantity cannot be negative`, `Quantity is too large`, `Quantity can have at most 3 decimal places`, `Note cannot be empty`, `A note is required for a correction`, `Invalid van ID format`, `Invalid material ID format`, and Zod's own message for a missing or wrong `quantity` |
+| `403`  | `Only the leader of a gang can view its van stock`                                                                                    | List, roofing operative                                                                                                                                                                                                                                                                                                |
+| `403`  | `You can only view the stock of your own gang's van`                                                                                  | List, roofing operative                                                                                                                                                                                                                                                                                                |
+| `404`  | `Van not found`                                                                                                                       | Restock, correct                                                                                                                                                                                                                                                                                                       |
+| `404`  | `Material not found`                                                                                                                  | Restock, correct                                                                                                                                                                                                                                                                                                       |
+| `409`  | `The van stock was changed by another request. Please try again`                                                                      | Restock, correct                                                                                                                                                                                                                                                                                                       |
+| `403`  | `Only the leader of this visit's gang can record the material used`                                                                   | Record usage                                                                                                                                                                                                                                                                                                           |
+| `400`  | `Material can only be recorded while the visit is ongoing`                                                                            | Record usage                                                                                                                                                                                                                                                                                                           |
+| `400`  | `This van is not assigned to the gang of this visit`                                                                                  | Record usage                                                                                                                                                                                                                                                                                                           |
+| `404`  | `Van not found`                                                                                                                       | Record usage                                                                                                                                                                                                                                                                                                           |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                    | Record usage                                                                                                                                                                                                                                                                                                           |
+| `404`  | `One or more of the selected materials were not found. Refresh the material list and select them again`, with `data: { materialIds }` | Record usage                                                                                                                                                                                                                                                                                                           |
+| `409`  | `The van stock was changed by another request. Please try again`                                                                      | Record usage                                                                                                                                                                                                                                                                                                           |
+| `400`  | `Validation failed`                                                                                                                   | Record usage: `Invalid job visit ID format`, `At least one material is required`, `Too many materials in one request`, `Each material can be listed only once`                                                                                                                                                         |

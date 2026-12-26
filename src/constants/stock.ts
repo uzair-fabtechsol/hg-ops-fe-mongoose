@@ -73,6 +73,9 @@ export const CORRECT_STOCK_SCHEMA = STOCK_SCHEMA.extend({
   note: z.string().trim().min(1, "Say why the count was wrong"),
 });
 
+// The most materials the server records in one request
+export const MATERIALS_USED_MAX = 100;
+
 // What a leader types on the material cards. A card left empty was not used.
 const MATERIALS_USED_SHAPE = z.object({
   // One amount for each material, by material ID

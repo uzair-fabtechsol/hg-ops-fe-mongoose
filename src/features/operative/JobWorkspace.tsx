@@ -57,7 +57,9 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
       {view === "leaderNotes" && <JobLeaderNotesTab visitId={visitId} />}
       {view === "beforePhotos" && <JobBeforePhotosTab visitId={visitId} />}
       {view === "afterPhotos" && <JobAfterPhotosTab visitId={visitId} />}
-      {view === "materials" && isLeader && <JobMaterialsTab />}
+      {view === "materials" && isLeader && (
+        <JobMaterialsTab visitId={visitId} />
+      )}
       {view === "sor" && showsSor && <JobSorTab visitId={visitId} />}
       {view === "rams" && <JobRamsTab visitId={visitId} />}
       {view === "clock" && <Clock visitId={visitId} />}

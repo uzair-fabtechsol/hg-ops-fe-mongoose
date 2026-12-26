@@ -61,6 +61,13 @@ export interface StockMovement {
   quantityAfter: number;
   // Set for usage only
   jobDetails: { _id: string; code: string; title: string } | null;
+  // Set for usage only
+  jobVisitDetails: {
+    _id: string;
+    code: string;
+    title: string;
+    visitDate: string;
+  } | null;
   note: string | null;
   // The user who made the change
   createdByDetails: { _id: string; fullName: string; role: string } | null;
