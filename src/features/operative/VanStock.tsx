@@ -1,5 +1,4 @@
 // IMPORTS
-import { isAxiosError } from "axios";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -9,15 +8,9 @@ import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
 import { VAN_CRATES_PER_PAGE } from "@/constants/stock";
 import { useGetVanStocks } from "@/hooks/useVanStockHook";
+import { getApiErrorMessage } from "@/utils/apiError";
 
 import VanTopView from "./VanTopView";
-
-// HELPER FUNCTIONS
-// The server says why, for example that only the leader of a gang can view its van stock
-const getErrorMessage = (error: unknown) =>
-  isAxiosError<{ message?: string }>(error)
-    ? error.response?.data?.message
-    : undefined;
 
 // The stock of the van of the gang the operative leads. It is read only.
 // CMP
@@ -68,7 +61,9 @@ const VanStock = () => {
       {error && !response ? (
         <AppAlert
           variant="warning"
-          title={getErrorMessage(error) ?? "The van stock could not be loaded"}
+          title={
+            getApiErrorMessage(error) ?? "The van stock could not be loaded"
+          }
         />
       ) : (
         <div className="flex flex-col gap-4">

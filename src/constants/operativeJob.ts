@@ -13,35 +13,6 @@ import type {
 } from "@/types/operative";
 import type { StatusTone } from "@/types/ui";
 
-export const URGENCY_OPTIONS = [
-  { value: "Today", label: "Today" },
-  { value: "Tomorrow", label: "Tomorrow" },
-  { value: "This week", label: "This week" },
-];
-
-export const DELIVER_OPTIONS = [
-  { value: "the site", label: "The site" },
-  { value: "the van", label: "The van" },
-  { value: "HQ for collection", label: "Collect from HQ" },
-];
-
-export const MATERIAL_SUGGESTIONS = [
-  "Natural slate 500x250",
-  "Roofing batten 38x25 (3.6 m)",
-  "Lead code 4 (m)",
-  "Slate nails 40 mm (kg)",
-  "Ridge tiles",
-  "Breathable felt (roll)",
-];
-
-export const MATERIAL_REQUEST_SCHEMA = z.object({
-  item: z.string().trim().min(1, "Say what you need"),
-  quantity: z.string().refine((value) => Number(value) > 0, "Say how many"),
-  urgency: z.string(),
-  deliverTo: z.string(),
-  note: z.string(),
-});
-
 // NOTE: the API takes a quantity from 0 to 1000000
 export const QUANTITY_SCHEMA = z.object({
   quantity: z

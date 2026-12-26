@@ -8,6 +8,8 @@ import type { AppFilterItem } from "@/types/ui";
 
 // CONSTANTS
 export const VAN_STOCKS_PER_PAGE = 10;
+// The cards of one page of the materials of a job
+export const JOB_VAN_STOCKS_PER_PAGE = 12;
 export const STOCK_MOVEMENTS_PER_PAGE = 10;
 // The crates of one page of the operative van view
 export const VAN_CRATES_PER_PAGE = 12;

@@ -94,10 +94,3 @@ export type PhotoKindOption = {
   value: string;
   label: string;
 };
-
-export type MaterialsUsedValues = {
-  // One quantity per item on the van, in the order of the items
-  quantities: number[];
-  // A material that is not on the van
-  other: string;
-};

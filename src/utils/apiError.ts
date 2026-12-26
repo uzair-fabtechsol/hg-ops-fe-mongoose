@@ -131,3 +131,13 @@ export const handleApiError = (error: unknown) => {
     ...getToastText(error),
   });
 };
+
+// The server's own message, for a screen that shows why something could not be loaded
+// FUNCTION
+export const getApiErrorMessage = (error: unknown) => {
+  if (!isAxiosError(error)) return undefined;
+
+  const body: unknown = error.response?.data;
+
+  return isErrorBody(body) ? body.message : undefined;
+};

@@ -12,17 +12,6 @@ import type {
 } from "@/types/admin";
 import type { AppFilterItem } from "@/types/ui";
 
-export const MATERIALS_USED_SCHEMA = z
-  .object({
-    quantities: z.array(z.number()),
-    other: z.string().trim(),
-  })
-  .refine(
-    ({ quantities, other }) =>
-      other !== "" || quantities.some((quantity) => quantity > 0),
-    { path: ["other"], message: "Choose a quantity first" },
-  );
-
 // DIVIDER Material catalogue
 
 export const MATERIALS_PER_PAGE = 10;

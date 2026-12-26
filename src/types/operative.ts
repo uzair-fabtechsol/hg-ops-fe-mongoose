@@ -25,8 +25,6 @@ export type OperativeJob = {
   value: string;
 };
 
-export type VanItem = { name: string; onVan: number };
-
 export type PhotoKind = "before" | "after";
 
 export type JobPhoto = {
@@ -34,23 +32,6 @@ export type JobPhoto = {
   url: string;
   kind: string;
   label: string;
-};
-
-export type UsedMaterial = {
-  id: string;
-  item: string;
-  quantity: number;
-  time: string;
-};
-
-export type MaterialRequest = {
-  id: string;
-  item: string;
-  quantity: number;
-  urgency: string;
-  deliverTo: string;
-  note: string;
-  time: string;
 };
 
 export type LeaderNoteValues = {
@@ -135,14 +116,6 @@ export type VisitSummaryDialogProps = {
   isPending: boolean;
 };
 
-export type MaterialRequestValues = {
-  item: string;
-  quantity: string;
-  urgency: string;
-  deliverTo: string;
-  note: string;
-};
-
 export type QuantityValues = { quantity: string };
 
 export type JobSorTabProps = { visitId: string };
@@ -209,7 +182,6 @@ export type OperativeJobVisitDetailProps = {
 };
 
 export type JobWorkspaceProps = {
-  job: OperativeJob;
   // The job read from the API, shown above the visit
   jobId: string;
   // The visit read from the API, shown above the tabs
