@@ -3,8 +3,8 @@ import AppLoader from "@/components/common/AppLoader";
 import { VAN_CRATES_PER_PAGE } from "@/constants/stock";
 import { cn } from "@/lib/utils";
 import type { VanTopViewProps } from "@/types/operative";
-import { formatDate, formatQuantity } from "@/utils/format";
-import { getUnitLabel } from "@/utils/material";
+
+import VanCrate from "./VanCrate";
 
 // The van seen from above, front at the top, with each material as a crate in the cargo bay
 // NOTE: the cab is 80% as wide as its drawing, so the body below it is padded by 10% on each side
@@ -147,37 +147,9 @@ const VanTopView = ({
                     isLoadingPage && "opacity-50",
                   )}
                 >
-                  {vanStocks.map(
-                    ({ _id, materialDetails, quantity, updatedAt }) => (
-                      <li
-                        key={_id}
-                        className={cn(
-                          "flex min-h-28 flex-col justify-between gap-2 rounded-lg border-2 border-primary/30 bg-primary/10 p-3",
-                          // The count can be below zero, which needs attention
-                          quantity < 0 && "border-destructive",
-                        )}
-                      >
-                        <span className="line-clamp-3 font-medium wrap-break-word">
-                          {materialDetails?.title ?? "—"}
-                        </span>
-                        <span>
-                          <b
-                            className={cn(
-                              "text-2xl text-primary-light",
-                              quantity < 0 && "text-destructive",
-                            )}
-                          >
-                            {formatQuantity(quantity)}
-                          </b>{" "}
-                          {materialDetails &&
-                            getUnitLabel(materialDetails.unit)}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          Changed {formatDate(updatedAt)}
-                        </span>
-                      </li>
-                    ),
-                  )}
+                  {vanStocks.map((vanStock) => (
+                    <VanCrate key={vanStock._id} vanStock={vanStock} />
+                  ))}
 
                   {Array.from({ length: freeSlots }, (_, index) => (
                     <li

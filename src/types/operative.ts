@@ -381,3 +381,7 @@ export type VanTopViewProps = {
   isLoading: boolean;
   isLoadingPage: boolean;
 };
+
+export type VanCrateProps = {
+  vanStock: VanStock;
+};
