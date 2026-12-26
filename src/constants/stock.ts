@@ -12,7 +12,7 @@ export const STOCK_MOVEMENTS_PER_PAGE = 10;
 // The crates of one page of the operative van view
 export const VAN_CRATES_PER_PAGE = 12;
 // How long the pointer rests on a crate before its details show
-export const VAN_CRATE_HOVER_DELAY_MS = 2000;
+export const VAN_CRATE_HOVER_DELAY_MS = 1000;
 
 // The van and material dropdowns list their records page by page
 export const STOCK_OPTIONS_PER_PAGE = 10;
