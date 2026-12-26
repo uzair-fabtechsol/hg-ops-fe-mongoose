@@ -1,16 +1,26 @@
 // IMPORTS
-import { Package } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Package, Send } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 
 import AppAlert from "@/components/common/AppAlert";
+import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import AppPagination from "@/components/common/AppPagination";
 import AppSearchBar from "@/components/common/AppSearchBar";
 import CardGrid from "@/components/common/CardGrid";
+import FormError from "@/components/common/FormError";
+import FormInputField from "@/components/common/FormInputField";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import StatCard from "@/components/common/StatCard";
-import { JOB_VAN_STOCKS_PER_PAGE } from "@/constants/stock";
+import {
+  JOB_VAN_STOCKS_PER_PAGE,
+  MATERIALS_USED_SCHEMA,
+} from "@/constants/stock";
 import { useGetVanStocks } from "@/hooks/useVanStockHook";
+import type { MaterialsUsedValues } from "@/types/operative";
 import type { StatusBadgeItem } from "@/types/ui";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { formatDate, formatQuantity } from "@/utils/format";
@@ -23,7 +33,8 @@ const getStockBadges = (quantity: number): StatusBadgeItem[] | undefined => {
   if (quantity === 0) return [{ label: "None left", tone: "warning" }];
 };
 
-// The material in the van of the gang the leader leads, one card for each. It is read only.
+// The material in the van of the gang the leader leads, one card for each, with the amount the leader used
+// NOTE: the amounts are only logged, as there is no API to save them yet
 // CMP
 const JobMaterialsTab = () => {
   // VARS
@@ -50,11 +61,46 @@ const JobMaterialsTab = () => {
   // The van is known only from its stock rows
   const van = vanStocks[0]?.vanDetails;
 
+  // NOTE: the form keeps the amounts of cards that another page or search has taken off the screen
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<MaterialsUsedValues>({
+    resolver: zodResolver(MATERIALS_USED_SCHEMA),
+    defaultValues: { used: {} },
+  });
+
   // FUNCTIONS
   // A new search starts again from the first page
   const handleSearchChange = (value: string) => {
     setSearch(value);
     setPage(1);
+  };
+
+  // TODO: save the amounts through the API once the backend is available
+  const handleValidSubmit = ({ used }: MaterialsUsedValues) => {
+    const materials = Object.entries(used)
+      .map(([materialId, amount]) => ({
+        materialId,
+        amountUsed: Number(amount),
+      }))
+      .filter(({ amountUsed }) => amountUsed > 0);
+
+    if (materials.length === 0) {
+      setError("root", { message: "Enter how much you used first" });
+      return;
+    }
+
+    console.log(materials);
+  };
+
+  // A wrong amount can be on a card that is not on the screen
+  const handleInvalidSubmit = () => {
+    setError("root", {
+      message: "Check the amounts entered, including on other pages",
+    });
   };
 
   // JSX
@@ -91,27 +137,57 @@ const JobMaterialsTab = () => {
               </p>
             )}
 
-            <CardGrid columns={3} className={isLoadingPage ? "opacity-50" : ""}>
-              {vanStocks.map(
-                ({ _id, materialDetails, quantity, updatedAt }) => (
-                  <StatCard
-                    key={_id}
-                    label={materialDetails?.title ?? "—"}
-                    value={formatQuantity(quantity)}
-                    icon={Package}
-                    description={
-                      materialDetails
-                        ? `Unit: ${getUnitLabel(materialDetails.unit)}`
-                        : ""
-                    }
-                    badges={getStockBadges(quantity)}
-                    details={[
-                      { label: "Last changed", value: formatDate(updatedAt) },
-                    ]}
-                  />
-                ),
-              )}
-            </CardGrid>
+            <form
+              onSubmit={handleSubmit(handleValidSubmit, handleInvalidSubmit)}
+              noValidate
+              className="flex flex-col gap-4"
+            >
+              <CardGrid
+                columns={3}
+                className={isLoadingPage ? "opacity-50" : ""}
+              >
+                {vanStocks.map(
+                  ({ _id, materialDetails, quantity, updatedAt }) => (
+                    <StatCard
+                      key={_id}
+                      label={materialDetails?.title ?? "—"}
+                      value={formatQuantity(quantity)}
+                      icon={Package}
+                      description={
+                        materialDetails
+                          ? `Unit: ${getUnitLabel(materialDetails.unit)}`
+                          : ""
+                      }
+                      badges={getStockBadges(quantity)}
+                      details={[
+                        { label: "Last changed", value: formatDate(updatedAt) },
+                      ]}
+                    >
+                      {materialDetails && (
+                        <FormInputField
+                          control={control}
+                          name={`used.${materialDetails._id}`}
+                          label={`How much you used (${getUnitLabel(materialDetails.unit)})`}
+                          inputMode="decimal"
+                          placeholder="0"
+                          error={errors.used?.[materialDetails._id]?.message}
+                        />
+                      )}
+                    </StatCard>
+                  ),
+                )}
+              </CardGrid>
+
+              <FormError message={errors.root?.message} />
+
+              <AppButton
+                type="submit"
+                leftIcon={<AppIcon icon={Send} inheritColor />}
+                className="self-end"
+              >
+                Submit
+              </AppButton>
+            </form>
 
             <AppPagination
               page={pagination?.page ?? page}

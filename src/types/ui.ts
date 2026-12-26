@@ -97,6 +97,8 @@ export type TeamCardItem = {
 };
 
 export type StatCardItem = {
+  // Shown at the bottom of the card, for example an input
+  children?: ReactNode;
   label: string;
   value: string | number;
   icon: LucideIcon;

@@ -23,6 +23,7 @@ const StatCard = ({
   badges,
   details,
   link,
+  children,
 }: StatCardItem) => {
   // VARS
 
@@ -66,6 +67,8 @@ const StatCard = ({
             {link.label}
           </a>
         )}
+
+        {children}
       </CardContent>
     </Card>
   );

@@ -71,3 +71,19 @@ export const CORRECT_STOCK_SCHEMA = STOCK_SCHEMA.extend({
   quantity: QUANTITY_SCHEMA,
   note: z.string().trim().min(1, "Say why the count was wrong"),
 });
+
+// What a leader types on the material cards. A card left empty was not used.
+export const MATERIALS_USED_SCHEMA = z.object({
+  // One amount for each material, by material ID
+  used: z.record(
+    z.string(),
+    z
+      .string()
+      .trim()
+      .regex(
+        /^(|\d+(\.\d{0,3})?|\.\d{1,3})$/,
+        "Enter a number with at most 3 decimal places",
+      )
+      .optional(),
+  ),
+});
