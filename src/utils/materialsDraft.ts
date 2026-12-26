@@ -23,7 +23,14 @@ export const loadMaterialsDraft = (visitId: string): MaterialsDraft => {
 
 // FUNCTION
 export const clearMaterialsDraft = (visitId: string) => {
-  localStorage.removeItem(getDraftKey(visitId));
+  try {
+    localStorage.removeItem(getDraftKey(visitId));
+  } catch (error) {
+    console.warn(
+      "The typed amounts could not be removed from this device",
+      error,
+    );
+  }
 };
 
 // Keeps only the amounts above zero, each with the count the van held, so the limit still applies to a card that is not loaded
@@ -41,13 +48,17 @@ export const saveMaterialsDraft = (
     return;
   }
 
-  localStorage.setItem(
-    getDraftKey(visitId),
-    JSON.stringify({
-      used: Object.fromEntries(entries),
-      inVan: Object.fromEntries(
-        entries.map(([materialId]) => [materialId, inVan[materialId]]),
-      ),
-    }),
-  );
+  try {
+    localStorage.setItem(
+      getDraftKey(visitId),
+      JSON.stringify({
+        used: Object.fromEntries(entries),
+        inVan: Object.fromEntries(
+          entries.map(([materialId]) => [materialId, inVan[materialId]]),
+        ),
+      }),
+    );
+  } catch (error) {
+    console.warn("The typed amounts could not be saved on this device", error);
+  }
 };
