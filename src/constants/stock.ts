@@ -9,6 +9,8 @@ import type { AppFilterItem } from "@/types/ui";
 // CONSTANTS
 export const VAN_STOCKS_PER_PAGE = 10;
 export const STOCK_MOVEMENTS_PER_PAGE = 10;
+// The crates of one page of the operative van view
+export const VAN_CRATES_PER_PAGE = 12;
 
 // The van and material dropdowns list their records page by page
 export const STOCK_OPTIONS_PER_PAGE = 10;

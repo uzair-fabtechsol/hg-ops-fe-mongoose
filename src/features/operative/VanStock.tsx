@@ -1,21 +1,16 @@
 // IMPORTS
 import { isAxiosError } from "axios";
-import { Truck } from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
-import AppLoader from "@/components/common/AppLoader";
+import AppPagination from "@/components/common/AppPagination";
 import AppSearchBar from "@/components/common/AppSearchBar";
-import AppTable from "@/components/common/AppTable";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
-import SectionCard from "@/components/common/SectionCard";
-import { VAN_STOCKS_PER_PAGE } from "@/constants/stock";
+import { VAN_CRATES_PER_PAGE } from "@/constants/stock";
 import { useGetVanStocks } from "@/hooks/useVanStockHook";
-import type { VanStock as VanStockRecord } from "@/response-types/vanStockResponseType";
-import type { AppTableColumn } from "@/types/ui";
-import { formatDate, formatQuantity } from "@/utils/format";
-import { getUnitLabel } from "@/utils/material";
+
+import VanTopView from "./VanTopView";
 
 // HELPER FUNCTIONS
 // The server says why, for example that only the leader of a gang can view its van stock
@@ -39,7 +34,7 @@ const VanStock = () => {
     isPlaceholderData: isLoadingPage,
   } = useGetVanStocks({
     page,
-    limit: VAN_STOCKS_PER_PAGE,
+    limit: VAN_CRATES_PER_PAGE,
     search: search || undefined,
     sortBy: "updatedAt",
   });
@@ -50,31 +45,6 @@ const VanStock = () => {
   if (!isLoadingPage && page > lastPage) setPage(lastPage);
   // The van is known only from its stock rows
   const van = vanStocks[0]?.vanDetails;
-
-  const columns: AppTableColumn<VanStockRecord>[] = [
-    {
-      key: "materialDetails",
-      label: "Item",
-      render: ({ materialDetails }) => materialDetails?.title ?? "—",
-    },
-    {
-      key: "quantity",
-      label: "In van",
-      align: "right",
-      // The count can be below zero, which needs attention
-      render: ({ quantity, materialDetails }) => (
-        <b className={quantity < 0 ? "text-destructive" : undefined}>
-          {formatQuantity(quantity)}{" "}
-          {materialDetails && getUnitLabel(materialDetails.unit)}
-        </b>
-      ),
-    },
-    {
-      key: "updatedAt",
-      label: "Last changed",
-      render: ({ updatedAt }) => formatDate(updatedAt),
-    },
-  ];
 
   // FUNCTIONS
   // A new search starts again from the first page
@@ -107,23 +77,22 @@ const VanStock = () => {
             onChange={handleSearchChange}
           />
 
-          <SectionCard title="Stock in your van" icon={Truck}>
-            {isLoadingStocks ? (
-              <AppLoader />
-            ) : (
-              <AppTable
-                columns={columns}
-                data={vanStocks}
-                serverPagination={{
-                  page: pagination?.page ?? page,
-                  pageSize: VAN_STOCKS_PER_PAGE,
-                  totalCount: pagination?.totalDocuments ?? 0,
-                  onPageChange: setPage,
-                  isLoading: isLoadingPage,
-                }}
-              />
-            )}
-          </SectionCard>
+          <VanTopView
+            vanStocks={vanStocks}
+            registrationNumber={van?.registrationNumber}
+            emptyText={
+              search ? "No items match your search" : "No stock to show"
+            }
+            isLoading={isLoadingStocks}
+            isLoadingPage={isLoadingPage}
+          />
+
+          <AppPagination
+            page={pagination?.page ?? page}
+            pageCount={pagination?.totalPages ?? 1}
+            onPageChange={setPage}
+            isDisabled={isLoadingPage}
+          />
 
           <p className="text-muted-foreground">
             Quantities only, no stock values.

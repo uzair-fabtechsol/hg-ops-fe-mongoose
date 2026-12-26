@@ -1,3 +1,4 @@
+import type { VanStock } from "@/response-types/vanStockResponseType";
 import type { z } from "zod";
 import type { COMPLETE_VISIT_SCHEMA } from "@/constants/operativeJob";
 import type { GangAssignment } from "@/response-types/gangResponseType";
@@ -368,4 +369,15 @@ export type CompleteVisitValues = z.infer<typeof COMPLETE_VISIT_SCHEMA>;
 export type CompleteVisitDialogProps = {
   visitId: string;
   onClose: () => void;
+};
+
+export type VanTopViewProps = {
+  // The rows of the current page
+  vanStocks: VanStock[];
+  // Unknown while the van has no rows
+  registrationNumber?: string;
+  // Shown in the cargo bay when there are no rows
+  emptyText: string;
+  isLoading: boolean;
+  isLoadingPage: boolean;
 };
