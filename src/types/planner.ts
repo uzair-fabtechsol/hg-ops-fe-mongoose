@@ -567,6 +567,8 @@ export type VisitPhotoGridProps = {
 
 export type VisitMaterialsUsedProps = {
   materialsUsed: JobVisitMaterialUsed[];
+  // The cost the server saved for all of it, in whole pence
+  totalInPence?: number;
 };
 
 export type VisitRiskAssessmentsProps = {

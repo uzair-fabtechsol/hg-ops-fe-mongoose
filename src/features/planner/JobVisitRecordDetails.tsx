@@ -164,7 +164,12 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
     },
     {
       title: "Material used",
-      content: <VisitMaterialsUsed materialsUsed={visit.materialsUsed ?? []} />,
+      content: (
+        <VisitMaterialsUsed
+          materialsUsed={visit.materialsUsed ?? []}
+          totalInPence={visit.totalMaterialCostInPence}
+        />
+      ),
     },
     { title: "SOR lines", content: <VisitSorLines visitId={visitId} /> },
     {

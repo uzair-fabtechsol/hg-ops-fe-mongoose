@@ -49,6 +49,7 @@ The gang leader sends what was used on a visit. Each amount is taken from the va
 - Using more than the van holds is allowed: the count goes negative.
 - Material can be recorded **once per visit**, so send everything in one request. A second request returns `400`. There is no edit; an administrator can correct the van count, which does not change the visit.
 - Each material is also copied onto the visit as `materialsUsed` (see the [Job Visit guide](./jobVisitApiIntegrationGuide.md)).
+- The server also saves the cost of the material on the visit (`totalMaterialCostInPence`). Nothing extra is sent, and this response has no prices.
 - `data.vanStocks` holds only the materials sent.
 
 ## 4. List

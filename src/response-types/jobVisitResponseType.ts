@@ -262,6 +262,9 @@ export interface JobVisitResponseData {
   // The material used, recorded once through POST /api/v1/van-stocks/use.
   // Not sent by the visit list
   materialsUsed?: JobVisitMaterialUsed[];
+  // What that material cost, in whole pence. Sent to a roofingPlanner by the
+  // single visit API only
+  totalMaterialCostInPence?: number;
   // Photographs taken before the work, each a complete presigned URL valid for 5
   // minutes (use it in <img src>, do not store it, read the visit again when it
   // expires). Empty until the gang leader adds one

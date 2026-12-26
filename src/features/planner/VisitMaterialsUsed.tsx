@@ -23,14 +23,12 @@ const showPence = (pence: number | null | undefined) =>
 
 // The material recorded on the visit, with what it cost at that time
 // CMP
-const VisitMaterialsUsed = ({ materialsUsed }: VisitMaterialsUsedProps) => {
+const VisitMaterialsUsed = ({
+  materialsUsed,
+  totalInPence,
+}: VisitMaterialsUsedProps) => {
   // VARS
-  const costs = materialsUsed.map(getCostInPence);
-  const totalInPence = costs.reduce<number>(
-    (total, cost) => total + (cost ?? 0),
-    0,
-  );
-  const hasUnpriced = costs.includes(null);
+  const hasUnpriced = materialsUsed.map(getCostInPence).includes(null);
 
   const columns: AppTableColumn<JobVisitMaterialUsed>[] = [
     { key: "title", label: "Material" },
