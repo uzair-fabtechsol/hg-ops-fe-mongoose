@@ -1,7 +1,8 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useIsMutating } from "@tanstack/react-query";
 import { Package, Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -24,6 +25,7 @@ import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
 import {
   useGetVanStocks,
   useRecordMaterialUsage,
+  VAN_STOCK_KEYS,
 } from "@/hooks/useVanStockHook";
 import type {
   JobMaterialsTabProps,
@@ -33,6 +35,7 @@ import type { StatusBadgeItem } from "@/types/ui";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { formatDate, formatQuantity } from "@/utils/format";
 import { getUnitLabel } from "@/utils/material";
+import { loadMaterialsDraft, saveMaterialsDraft } from "@/utils/materialsDraft";
 
 // HELPER FUNCTIONS
 // Only a count that needs attention has a badge
@@ -73,10 +76,14 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   // The server records material only while the visit is ongoing
   const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
   const canRecord = visit?.status === "ongoing";
-  const { mutate: recordUsage, isPending: isSaving } = useRecordMaterialUsage();
+  const { mutate: recordUsage } = useRecordMaterialUsage();
+  // NOTE: also true for a save started before this tab was opened again
+  const isSaving = useIsMutating({ mutationKey: VAN_STOCK_KEYS.use }) > 0;
+  // What was typed for this visit and not yet submitted
+  const [draft] = useState(() => loadMaterialsDraft(visitId));
 
   // The count of every material seen so far, as an amount can be on a card that is no longer on the screen
-  const [inVan, setInVan] = useState<Record<string, number>>({});
+  const [inVan, setInVan] = useState<Record<string, number>>(draft.inVan);
   const changedCounts = vanStocks.flatMap(({ materialDetails, quantity }) =>
     materialDetails && inVan[materialDetails._id] !== quantity
       ? [[materialDetails._id, quantity] as const]
@@ -92,13 +99,37 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
     handleSubmit,
     reset,
     setError,
+    subscribe,
     formState: { errors },
   } = useForm<MaterialsUsedValues>({
     resolver: zodResolver(getMaterialsUsedSchema(inVan)),
     // An amount that is too high is shown while it is typed
     mode: "onChange",
-    defaultValues: { used: {} },
+    defaultValues: { used: draft.used },
   });
+
+  // Every change to an amount is saved on this device
+  useEffect(
+    () =>
+      subscribe({
+        formState: { values: true },
+        callback: ({ values }) =>
+          saveMaterialsDraft(visitId, { used: values.used, inVan }),
+      }),
+    [subscribe, visitId, inVan],
+  );
+
+  // When a save ends, the fields show what is still unsent: nothing after a success, the same amounts after a failure
+  const wasSaving = useRef(isSaving);
+  useEffect(() => {
+    if (wasSaving.current && !isSaving) {
+      const zeros = Object.fromEntries(
+        Object.keys(inVan).map((materialId) => [materialId, "0"]),
+      );
+      reset({ used: { ...zeros, ...loadMaterialsDraft(visitId).used } });
+    }
+    wasSaving.current = isSaving;
+  }, [isSaving, inVan, visitId, reset]);
 
   // FUNCTIONS
   // A new search starts again from the first page
@@ -129,19 +160,7 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
 
     if (!van) return;
 
-    recordUsage(
-      { vanId: van._id, jobVisitId: visitId, materials },
-      {
-        // Back to zero, so the same amounts are not sent again
-        onSuccess: () => {
-          reset({
-            used: Object.fromEntries(
-              Object.keys(inVan).map((materialId) => [materialId, "0"]),
-            ),
-          });
-        },
-      },
-    );
+    recordUsage({ vanId: van._id, jobVisitId: visitId, materials });
   };
 
   // A wrong amount can be on a card that is not on the screen
@@ -235,6 +254,10 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
                   ),
                 )}
               </CardGrid>
+
+              <p className="text-muted-foreground">
+                What you type is kept on this device until you submit it.
+              </p>
 
               <FormError message={errors.root?.message} />
 

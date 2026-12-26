@@ -16,6 +16,7 @@ import {
 } from "@/services/vanStockService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
+import { clearMaterialsDraft } from "@/utils/materialsDraft";
 
 // CONSTANTS
 // Every van stock key lives here, so any other code reuses it from this object
@@ -84,8 +85,10 @@ export const useRecordMaterialUsage = () => {
   return useMutation({
     mutationKey: VAN_STOCK_KEYS.use,
     mutationFn: recordMaterialUsage,
-    onSuccess: (response) => {
+    onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
+      // NOTE: cleared here, as this runs even if the screen was left while saving, so it is not sent twice
+      clearMaterialsDraft(jobVisitId);
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
       queryClient.invalidateQueries({ queryKey: STOCK_MOVEMENT_KEYS.all });
     },
