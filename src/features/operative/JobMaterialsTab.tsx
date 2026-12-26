@@ -17,7 +17,7 @@ import PageFlexCol from "@/components/common/PageFlexCol";
 import StatCard from "@/components/common/StatCard";
 import {
   JOB_VAN_STOCKS_PER_PAGE,
-  MATERIALS_USED_SCHEMA,
+  getMaterialsUsedSchema,
 } from "@/constants/stock";
 import { useGetVanStocks } from "@/hooks/useVanStockHook";
 import type { MaterialsUsedValues } from "@/types/operative";
@@ -61,6 +61,17 @@ const JobMaterialsTab = () => {
   // The van is known only from its stock rows
   const van = vanStocks[0]?.vanDetails;
 
+  // The count of every material seen so far, as an amount can be on a card that is no longer on the screen
+  const [inVan, setInVan] = useState<Record<string, number>>({});
+  const changedCounts = vanStocks.flatMap(({ materialDetails, quantity }) =>
+    materialDetails && inVan[materialDetails._id] !== quantity
+      ? [[materialDetails._id, quantity] as const]
+      : [],
+  );
+  if (changedCounts.length > 0) {
+    setInVan({ ...inVan, ...Object.fromEntries(changedCounts) });
+  }
+
   // NOTE: the form keeps the amounts of cards that another page or search has taken off the screen
   const {
     control,
@@ -68,7 +79,9 @@ const JobMaterialsTab = () => {
     setError,
     formState: { errors },
   } = useForm<MaterialsUsedValues>({
-    resolver: zodResolver(MATERIALS_USED_SCHEMA),
+    resolver: zodResolver(getMaterialsUsedSchema(inVan)),
+    // An amount that is too high is shown while it is typed
+    mode: "onChange",
     defaultValues: { used: {} },
   });
 

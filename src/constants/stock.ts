@@ -5,6 +5,7 @@ import { ALL_FILTER } from "@/constants/user";
 import type { StockMovementType } from "@/response-types/stockMovementResponseType";
 import type { StockMovementTypeFilter } from "@/types/admin";
 import type { AppFilterItem } from "@/types/ui";
+import { formatQuantity } from "@/utils/format";
 
 // CONSTANTS
 export const VAN_STOCKS_PER_PAGE = 10;
@@ -73,7 +74,7 @@ export const CORRECT_STOCK_SCHEMA = STOCK_SCHEMA.extend({
 });
 
 // What a leader types on the material cards. A card left empty was not used.
-export const MATERIALS_USED_SCHEMA = z.object({
+const MATERIALS_USED_SHAPE = z.object({
   // One amount for each material, by material ID
   used: z.record(
     z.string(),
@@ -87,3 +88,23 @@ export const MATERIALS_USED_SCHEMA = z.object({
       .optional(),
   ),
 });
+
+// No amount can be above what the van holds. The counts are by material ID.
+export const getMaterialsUsedSchema = (inVan: Record<string, number>) =>
+  MATERIALS_USED_SHAPE.superRefine(({ used }, context) => {
+    Object.entries(used).forEach(([materialId, amount]) => {
+      // A count below zero leaves nothing to use
+      const available = Math.max(inVan[materialId] ?? 0, 0);
+
+      if (Number(amount) > available) {
+        context.addIssue({
+          code: "custom",
+          path: ["used", materialId],
+          message:
+            available === 0
+              ? "There is none left in the van"
+              : `Only ${formatQuantity(available)} in the van`,
+        });
+      }
+    });
+  });
