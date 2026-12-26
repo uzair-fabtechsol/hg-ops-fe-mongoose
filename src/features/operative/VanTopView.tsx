@@ -6,16 +6,8 @@ import type { VanTopViewProps } from "@/types/operative";
 import { formatDate, formatQuantity } from "@/utils/format";
 import { getUnitLabel } from "@/utils/material";
 
-// CONSTANTS
-// Two wheels on each side. The van points up on a narrow screen and left on a wide one.
-const WHEEL_CLASSES = [
-  "top-14 left-0 md:top-0 md:left-14",
-  "top-14 right-0 md:top-auto md:right-auto md:bottom-0 md:left-14",
-  "bottom-12 left-0 md:top-0 md:right-14 md:bottom-auto md:left-auto",
-  "right-0 bottom-12 md:right-14 md:bottom-0",
-];
-
-// The van seen from above, with each material as a crate in the cargo bay
+// The van seen from above, front at the top, with each material as a crate in the cargo bay
+// NOTE: the cab is 80% as wide as its drawing, so the body below it is padded by 10% on each side
 // CMP
 const VanTopView = ({
   vanStocks,
@@ -32,108 +24,195 @@ const VanTopView = ({
 
   // JSX
   return (
-    <div className="relative px-2.5 py-0 md:px-0 md:py-2.5">
-      {WHEEL_CLASSES.map((position) => (
-        <div
-          key={position}
-          aria-hidden="true"
-          className={cn(
-            "absolute h-16 w-5 rounded-md bg-foreground/35 md:h-5 md:w-20",
-            position,
-          )}
+    <div className="mx-auto w-full max-w-lg">
+      {/* DIVIDER Cab */}
+      <svg aria-hidden="true" viewBox="0 0 400 230" className="block w-full">
+        {/* Front wheels */}
+        <rect
+          x="24"
+          y="78"
+          width="30"
+          height="72"
+          rx="10"
+          className="fill-foreground/40"
         />
-      ))}
+        <rect
+          x="346"
+          y="78"
+          width="30"
+          height="72"
+          rx="10"
+          className="fill-foreground/40"
+        />
+        {/* Mirrors */}
+        <path
+          d="M44 166 12 158Q4 156 4 164v22q0 7 8 7l32-9Z"
+          className="fill-primary-dark"
+        />
+        <path
+          d="m356 166 32-8q8-2 8 6v22q0 7-8 7l-32-9Z"
+          className="fill-primary-dark"
+        />
+        {/* Body with its narrower, rounded nose */}
+        <path
+          d="M40 230V118C40 92 46 74 54 58 66 28 88 14 126 9q74-12 148 0c38 5 60 19 72 49 8 16 14 34 14 60v112Z"
+          className="fill-primary"
+        />
+        {/* Front bumper and grille */}
+        <path
+          d="M92 22q108-24 216 0"
+          fill="none"
+          strokeWidth="7"
+          strokeLinecap="round"
+          className="stroke-primary-dark"
+        />
+        <path
+          d="M160 26h80M166 36h68"
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          className="stroke-primary-dark"
+        />
+        {/* Headlights */}
+        <path
+          d="M62 56q8-24 34-33l8 14q-22 8-30 27Z"
+          className="fill-primary-foreground"
+        />
+        <path
+          d="M338 56q-8-24-34-33l-8 14q22 8 30 27Z"
+          className="fill-primary-foreground"
+        />
+        {/* Bonnet creases */}
+        <path
+          d="M112 44 88 104M288 44l24 60"
+          fill="none"
+          strokeWidth="3"
+          strokeLinecap="round"
+          className="stroke-primary-dark"
+        />
+        {/* Windscreen and wipers */}
+        <path
+          d="M66 112q134-34 268 0l-14 54q-120-20-240 0Z"
+          strokeWidth="5"
+          className="fill-background stroke-primary-dark"
+        />
+        <path
+          d="m116 148 62-30m34 26 62-28"
+          fill="none"
+          strokeWidth="3"
+          strokeLinecap="round"
+          className="stroke-muted-foreground"
+        />
+        {/* Side windows */}
+        <path d="m47 122 12 46v50H47Z" className="fill-background" />
+        <path d="m353 122-12 46v50h12Z" className="fill-background" />
+        {/* Cab roof */}
+        <rect
+          x="72"
+          y="176"
+          width="256"
+          height="44"
+          rx="14"
+          className="fill-primary-light/35"
+        />
+      </svg>
 
-      <div className="relative flex flex-col gap-2 rounded-t-[4rem] rounded-b-2xl border-4 border-border bg-card p-3 md:flex-row md:rounded-l-[5rem] md:rounded-r-2xl">
-        {/* DIVIDER Cab */}
-        <div className="flex shrink-0 flex-col items-center gap-3 px-4 pt-3 md:w-40 md:flex-row md:px-0 md:py-3 md:pl-5">
-          {/* Windscreen */}
-          <div
-            aria-hidden="true"
-            className="h-10 w-full rounded-t-[2.5rem] border-2 border-info/40 bg-info-soft md:h-full md:min-h-40 md:w-10 md:rounded-l-[2.5rem] md:rounded-r-none"
-          />
-          <div className="flex flex-1 items-center justify-between gap-6 self-stretch md:flex-col md:justify-center">
-            <div
-              aria-hidden="true"
-              className="size-12 rounded-xl border-2 border-border bg-muted"
-            />
-            {registrationNumber && (
-              <span className="rounded-md border-2 border-border bg-background px-2 py-1 text-center text-xs font-bold tracking-wider">
-                {registrationNumber}
-              </span>
+      {/* DIVIDER Cargo box */}
+      <div className="relative px-[10%]">
+        {/* Rear wheels */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-8 left-[6%] h-20 w-[7.5%] rounded-lg bg-foreground/40"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute right-[6%] bottom-8 h-20 w-[7.5%] rounded-lg bg-foreground/40"
+        />
+
+        <div className="relative border-t-4 border-primary-dark bg-primary px-3 py-3">
+          <div className="rounded-lg bg-background p-3">
+            {isLoading ? (
+              <AppLoader />
+            ) : (
+              <>
+                {vanStocks.length === 0 && (
+                  <p className="mb-3 text-center text-muted-foreground">
+                    {emptyText}
+                  </p>
+                )}
+
+                <ul
+                  className={cn(
+                    "grid grid-cols-2 gap-3 sm:grid-cols-3",
+                    isLoadingPage && "opacity-50",
+                  )}
+                >
+                  {vanStocks.map(
+                    ({ _id, materialDetails, quantity, updatedAt }) => (
+                      <li
+                        key={_id}
+                        className={cn(
+                          "flex min-h-28 flex-col justify-between gap-2 rounded-lg border-2 border-primary/30 bg-primary/10 p-3",
+                          // The count can be below zero, which needs attention
+                          quantity < 0 && "border-destructive",
+                        )}
+                      >
+                        <span className="line-clamp-3 font-medium wrap-break-word">
+                          {materialDetails?.title ?? "—"}
+                        </span>
+                        <span>
+                          <b
+                            className={cn(
+                              "text-2xl text-primary-light",
+                              quantity < 0 && "text-destructive",
+                            )}
+                          >
+                            {formatQuantity(quantity)}
+                          </b>{" "}
+                          {materialDetails &&
+                            getUnitLabel(materialDetails.unit)}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          Changed {formatDate(updatedAt)}
+                        </span>
+                      </li>
+                    ),
+                  )}
+
+                  {Array.from({ length: freeSlots }, (_, index) => (
+                    <li
+                      key={index}
+                      aria-hidden="true"
+                      className="min-h-28 rounded-lg border-2 border-dashed border-primary/25"
+                    />
+                  ))}
+                </ul>
+              </>
             )}
-            <div
-              aria-hidden="true"
-              className="size-12 rounded-xl border-2 border-border bg-muted"
-            />
           </div>
         </div>
 
-        {/* DIVIDER Cargo bay */}
-        <div className="min-w-0 flex-1 rounded-xl border-2 border-dashed border-border bg-background p-3">
-          {isLoading ? (
-            <AppLoader />
-          ) : (
-            <>
-              {vanStocks.length === 0 && (
-                <p className="mb-3 text-center text-muted-foreground">
-                  {emptyText}
-                </p>
-              )}
-
-              <ul
-                className={cn(
-                  "grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4",
-                  isLoadingPage && "opacity-50",
-                )}
-              >
-                {vanStocks.map(
-                  ({ _id, materialDetails, quantity, updatedAt }) => (
-                    <li
-                      key={_id}
-                      className={cn(
-                        "flex min-h-28 flex-col justify-between gap-2 rounded-lg border-2 border-border bg-muted p-3",
-                        // The count can be below zero, which needs attention
-                        quantity < 0 && "border-destructive",
-                      )}
-                    >
-                      <span className="line-clamp-2 font-medium wrap-break-word">
-                        {materialDetails?.title ?? "—"}
-                      </span>
-                      <span>
-                        <b
-                          className={cn(
-                            "text-2xl",
-                            quantity < 0 && "text-destructive",
-                          )}
-                        >
-                          {formatQuantity(quantity)}
-                        </b>{" "}
-                        {materialDetails && getUnitLabel(materialDetails.unit)}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        Changed {formatDate(updatedAt)}
-                      </span>
-                    </li>
-                  ),
-                )}
-
-                {Array.from({ length: freeSlots }, (_, index) => (
-                  <li
-                    key={index}
-                    aria-hidden="true"
-                    className="min-h-28 rounded-lg border-2 border-dashed border-border/60"
-                  />
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-
-        {/* DIVIDER Rear doors */}
-        <div aria-hidden="true" className="flex gap-1 md:w-3 md:flex-col">
-          <div className="h-3 flex-1 rounded-sm bg-muted md:h-auto md:w-3" />
-          <div className="h-3 flex-1 rounded-sm bg-muted md:h-auto md:w-3" />
+        {/* DIVIDER Rear doors, lights and number plate */}
+        <div className="relative rounded-b-2xl bg-primary px-3 pb-2">
+          <div aria-hidden="true" className="flex gap-1">
+            <div className="h-4 flex-1 rounded-sm bg-primary-dark" />
+            <div className="h-4 flex-1 rounded-sm bg-primary-dark" />
+          </div>
+          <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
+            <span
+              aria-hidden="true"
+              className="h-3 w-10 rounded-full bg-primary-foreground/80"
+            />
+            {registrationNumber && (
+              <span className="rounded-sm bg-primary-foreground px-3 py-0.5 text-xs font-bold tracking-wider text-primary-dark">
+                {registrationNumber}
+              </span>
+            )}
+            <span
+              aria-hidden="true"
+              className="h-3 w-10 rounded-full bg-primary-foreground/80"
+            />
+          </div>
         </div>
       </div>
     </div>
