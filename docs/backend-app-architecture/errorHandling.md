@@ -545,11 +545,13 @@ Update and delete:
 
 ### Van stock
 
-| Status | Message                                                          | Where            |
-| ------ | ---------------------------------------------------------------- | ---------------- |
-| `404`  | `Van not found`                                                  | Restock, correct |
-| `404`  | `Material not found`                                             | Restock, correct |
-| `409`  | `The van stock was changed by another request. Please try again` | Restock, correct |
+| Status | Message                                                          | Where                   |
+| ------ | ---------------------------------------------------------------- | ----------------------- |
+| `403`  | `Only the leader of a gang can view its van stock`               | List, roofing operative |
+| `403`  | `You can only view the stock of your own gang's van`             | List, roofing operative |
+| `404`  | `Van not found`                                                  | Restock, correct        |
+| `404`  | `Material not found`                                             | Restock, correct        |
+| `409`  | `The van stock was changed by another request. Please try again` | Restock, correct        |
 
 A restock or correction saves the count and its stock movement in one transaction, so either both are saved or neither.
 

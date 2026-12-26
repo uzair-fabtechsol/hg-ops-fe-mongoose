@@ -158,14 +158,6 @@ export type SorQuantityDialogProps = {
   onClose: () => void;
 };
 
-export type VanStockLine = {
-  item: string;
-  inVan: number;
-  // How full the van is for this item, from 0 to 100
-  level: number;
-  tone: "default" | "warning" | "danger";
-};
-
 export type DeviceSetting = {
   id: string;
   title: string;
