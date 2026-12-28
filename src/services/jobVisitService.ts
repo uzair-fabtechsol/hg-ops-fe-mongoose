@@ -59,6 +59,8 @@ import type {
   ChangeJobVisitStatusResponse,
   CompleteJobVisitRequestBody,
   CompleteJobVisitResponse,
+  SubmitJobVisitBrandedPdfRequestBody,
+  SubmitJobVisitBrandedPdfResponse,
   RescheduleJobVisitRequestBody,
   RescheduleJobVisitResponse,
   GetJobVisitSorLinesQueryParams,
@@ -808,6 +810,31 @@ export const completeJobVisit = async ({
     `/job-visits/${jobVisitId}/complete`,
     body,
   );
+
+  return response.data;
+};
+
+// NOTE: the branded PDF goes straight to S3 with PUT, like a photo, and only as application/pdf
+// FUNCTION
+export const uploadJobVisitBrandedPdfToS3 = async (
+  uploadUrl: string,
+  file: Blob,
+) => {
+  await axios.put(uploadUrl, file, {
+    headers: { "Content-Type": "application/pdf" },
+    timeout: PHOTO_UPLOAD_TIMEOUT_MS,
+  });
+};
+
+// NOTE: POST /job-visits/:id/branded-pdf. Sent once, after S3 has the file
+// FUNCTION
+export const submitJobVisitBrandedPdf = async ({
+  jobVisitId,
+  ...body
+}: SubmitJobVisitBrandedPdfRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<SubmitJobVisitBrandedPdfResponse>
+  >(`/job-visits/${jobVisitId}/branded-pdf`, body);
 
   return response.data;
 };

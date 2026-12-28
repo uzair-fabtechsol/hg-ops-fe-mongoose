@@ -281,6 +281,12 @@ export interface JobVisitResponseData {
   afterPhotos: string[];
   // The summary the gang leader wrote (APIs 36 to 39). null until written
   summary: string | null;
+  // The branded PDF of the completed visit, saved through API 48: a complete
+  // presigned URL valid for 5 minutes (do not store it, read the visit again
+  // when it expires). null until saved
+  brandedPdf: string | null;
+  // true once the branded PDF is saved
+  isPdfGenerated: boolean;
   visitTimeSheet: JobVisitTimeSheet[];
   // null if the job or gang no longer exists
   jobDetails: JobVisitJob | null;
@@ -1010,9 +1016,23 @@ export interface CompleteJobVisitRequestBody {
   description: string;
 }
 
+// Where to upload the branded PDF of the completed visit. PUT the file to
+// uploadUrl with the header Content-Type: application/pdf within
+// expiresInSeconds. The URL is given only once, in this response
+export interface JobVisitBrandedPdfUploadUrl {
+  key: string;
+  uploadUrl: string;
+  expiresInSeconds: number;
+}
+
+export interface CompleteJobVisitResponseData {
+  jobVisit: JobVisitResponseData;
+  pdfUploadUrl: JobVisitBrandedPdfUploadUrl;
+}
+
 export type CompleteJobVisitResponse =
   | SuccessApiResponse<
-      { jobVisit: JobVisitResponseData },
+      CompleteJobVisitResponseData,
       "Job visit completed successfully"
     >
   | ApiErrorResponse;
@@ -1060,3 +1080,28 @@ export type RescheduleJobVisitResponse =
 export interface SubmitJobVisitFieldArrivalResponseData {
   jobVisit: JobVisitResponseData;
 }
+
+export type SubmitJobVisitFieldArrivalResponse =
+  | SuccessApiResponse<
+      SubmitJobVisitFieldArrivalResponseData,
+      "Arrival at the field submitted successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 48: POST /api/v1/job-visits/:id/branded-pdf (Save the branded PDF)
+// ============================================================================
+
+// Only the leader of the visit's gang, on a completed visit, once. Send it
+// after S3 answered the PUT of the PDF with 200
+export interface SubmitJobVisitBrandedPdfRequestBody {
+  // data.pdfUploadUrl.key of the complete response (API 44)
+  key: string;
+}
+
+export type SubmitJobVisitBrandedPdfResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Branded PDF saved successfully"
+    >
+  | ApiErrorResponse;

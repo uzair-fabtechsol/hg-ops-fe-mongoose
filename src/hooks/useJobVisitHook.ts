@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { REPORT_SOR_PAGE_SIZE } from "@/constants/operativeJob";
 import { JOB_KEYS } from "@/hooks/useJobHook";
 import type {
   GetJobVisitResponse,
@@ -13,6 +14,7 @@ import type {
   ListJobVisitsQuery,
   GetJobVisitSorLinesQueryParams,
   GetJobVisitAvailableSorLinesQueryParams,
+  JobVisitSorLine,
 } from "@/response-types/jobVisitResponseType";
 import {
   answerJobVisitRiskAssessment,
@@ -58,7 +60,10 @@ import {
   rescheduleJobVisit,
   addJobVisitSorLines,
   updateJobVisitSorLine,
+  submitJobVisitBrandedPdf,
+  uploadJobVisitBrandedPdfToS3,
 } from "@/services/jobVisitService";
+import { getJobDetails } from "@/services/jobService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
 
@@ -74,6 +79,8 @@ export const JOB_VISIT_KEYS = {
   updateSorLine: ["jobVisits", "updateSorLine"],
   addSorLines: ["jobVisits", "addSorLines"],
   complete: ["jobVisits", "complete"],
+  uploadBrandedPdf: ["jobVisits", "uploadBrandedPdf"],
+  submitBrandedPdf: ["jobVisits", "submitBrandedPdf"],
   changeStatus: ["jobVisits", "changeStatus"],
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
@@ -849,5 +856,71 @@ export const useRescheduleJobVisit = () => {
     // NOTE: read again after a failure too, as the visit may have been changed elsewhere
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// HELPER FUNCTIONS
+// Every SOR line of the visit, page by page. null for a job without a contract
+const getAllSorLines = async (jobVisitId: string) => {
+  const sorLines: JobVisitSorLine[] = [];
+
+  for (let page = 1; ; page += 1) {
+    const { data } = await getJobVisitSorLines(jobVisitId, {
+      page,
+      limit: REPORT_SOR_PAGE_SIZE,
+    });
+
+    if (!data.sorLines) return null;
+
+    sorLines.push(...data.sorLines);
+
+    if (!data.pagination?.hasNextPage) return sorLines;
+  }
+};
+
+// Reads the completed visit, makes its branded PDF and uploads it
+// NOTE: the visit is read here, so its photo links are fresh. No success toast, because saving the key is the last step
+// FUNCTION
+export const useUploadJobVisitBrandedPdf = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadBrandedPdf,
+    mutationFn: async ({
+      jobVisitId,
+      uploadUrl,
+    }: {
+      jobVisitId: string;
+      uploadUrl: string;
+    }) => {
+      const { jobVisit: visit } = (await getJobVisitDetails(jobVisitId)).data;
+      const [job, sorLines, { createVisitReportPdf }] = await Promise.all([
+        visit.jobDetails
+          ? getJobDetails(visit.jobDetails._id).then(({ data }) => data.job)
+          : null,
+        getAllSorLines(jobVisitId),
+        import("@/utils/visitReport"),
+      ]);
+      const file = await createVisitReportPdf({ visit, job, sorLines });
+
+      await uploadJobVisitBrandedPdfToS3(uploadUrl, file);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// FUNCTION
+export const useSubmitJobVisitBrandedPdf = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.submitBrandedPdf,
+    mutationFn: submitJobVisitBrandedPdf,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      return queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
   });
 };

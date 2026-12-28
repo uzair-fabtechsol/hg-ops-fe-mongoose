@@ -27,6 +27,9 @@ export const QUANTITY_SCHEMA = z.object({
 });
 
 export const JOB_SOR_LINES_PER_PAGE = 10;
+// The most SOR lines one request returns, used to read them all for the visit report
+export const REPORT_SOR_PAGE_SIZE = 100;
+
 // The most SOR lines the server adds to a visit at once
 export const JOB_SOR_LINES_MAX_ADD = 100;
 

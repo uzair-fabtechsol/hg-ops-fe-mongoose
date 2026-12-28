@@ -58,7 +58,8 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `GET`    | `/api/v1/job-visits/:id/sor-lines/available`                                  | `200 Available SOR lines retrieved successfully`, `data.sorLines`, `data.pagination`         |
 | `POST`   | `/api/v1/job-visits/:id/sor-lines`                                            | `201 SOR lines added to the job visit successfully`, `data.sorLines`                         |
 | `POST`   | `/api/v1/job-visits/:id/arrived-at-field`                                     | `200 Arrival at the field submitted successfully`, `data.jobVisit`                           |
-| `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`                                      |
+| `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`, `data.pdfUploadUrl`                 |
+| `POST`   | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF saved successfully`, `data.jobVisit`                                        |
 | `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
 | `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
 
@@ -1035,7 +1036,44 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
-The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit`.
+The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit` and `data.pdfUploadUrl`.
+
+### Upload the Branded PDF
+
+`data.pdfUploadUrl` is where to upload the branded PDF of this visit:
+
+```json
+{
+  "key": "job-visits/6650f1a2b3c4d5e6f7a8b9c0/branded-pdf.pdf",
+  "uploadUrl": "https://<bucket>.s3.<region>.amazonaws.com/job-visits/...",
+  "expiresInSeconds": 300
+}
+```
+
+`PUT` the file to `uploadUrl` with the header `Content-Type: application/pdf`; S3 refuses any other type. The URL works for 5 minutes and is given only in this response: a completed visit cannot be completed again. After S3 answers the `PUT` with `200`, save the key with the API below.
+
+### Save the Branded PDF
+
+`POST /api/v1/job-visits/:id/branded-pdf`, only for the roofing operative who leads the visit's gang today, on a `completed` visit, once.
+
+```json
+{ "key": "job-visits/6650f1a2b3c4d5e6f7a8b9c0/branded-pdf.pdf" }
+```
+
+`key` is `data.pdfUploadUrl.key` of the complete response. The API does not check that the file is in S3, so send it only after a successful upload. Success is `200 Branded PDF saved successfully` with `data.jobVisit`.
+
+Every visit response then has `isPdfGenerated: true` and `brandedPdf`, a presigned read URL valid for 5 minutes. Before that they are `false` and `null`.
+
+| Status | Message                                                                                | When                                      |
+| ------ | -------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `400`  | `Key is required`                                                                      | No `key`                                  |
+| `403`  | `Only the leader of this gang can save the branded PDF of its visits`                  | Not the leader of the visit's gang        |
+| `400`  | `The branded PDF can only be saved on a completed visit`                               | The visit is not `completed`              |
+| `400`  | `The key must be the one of this visit's branded PDF. Upload the PDF and send its key` | Another key                               |
+| `400`  | `The branded PDF is already saved for this visit`                                      | Saved before                              |
+| `409`  | `The job visit was changed by another request. Please try again`                       | Changed at the same moment: read it again |
+
+A missing visit or gang returns the usual `404` messages.
 
 | Status | Message                                                                            | When                                      |
 | ------ | ---------------------------------------------------------------------------------- | ----------------------------------------- |
