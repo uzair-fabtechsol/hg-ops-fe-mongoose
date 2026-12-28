@@ -372,3 +372,6 @@ export type MaterialsUsedValues = {
   // The amount as typed, by material ID
   used: Record<string, string | undefined>;
 };
+
+// How far the visit must be before a kind of work, in the order the server asks for it
+export type VisitWorkStage = "rams" | "beforePhotos" | "work" | "completion";

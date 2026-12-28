@@ -29,7 +29,6 @@ import {
   canShowAddVisitRams,
   hasArrivedAtField,
   isVisitOpen,
-  canRecordVisitWork,
   getVisitWorkStep,
 } from "@/utils/visitTimer";
 
@@ -78,8 +77,10 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
     Boolean(me) &&
     leaderTodayId === me?.user._id;
 
+  // NOTE: what still has to be done before the server accepts this work
+  const missingStep = getVisitWorkStep(visit, "rams");
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canAdd = visit !== undefined && canRecordVisitWork(visit);
+  const canAdd = missingStep === null;
   const canManage = canShowAdd && canAdd;
 
   // FUNCTIONS
@@ -196,10 +197,8 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
           >
             Add Risk Assessment
           </AppButton>
-          {!canAdd && (
-            <p className="text-muted-foreground">
-              {getVisitWorkStep(visit)} to add.
-            </p>
+          {missingStep && (
+            <p className="text-muted-foreground">{missingStep} first.</p>
           )}
         </div>
       )}

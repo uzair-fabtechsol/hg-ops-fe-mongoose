@@ -20,11 +20,7 @@ import type {
   CustomMethodStatementValues,
   JobMethodStatementsTabProps,
 } from "@/types/operative";
-import {
-  canShowAddVisitRams,
-  canRecordVisitWork,
-  getVisitWorkStep,
-} from "@/utils/visitTimer";
+import { canShowAddVisitRams, getVisitWorkStep } from "@/utils/visitTimer";
 
 import CustomMethodStatementDialog from "./CustomMethodStatementDialog";
 import OperativeMethodStatementCard from "./OperativeMethodStatementCard";
@@ -50,8 +46,10 @@ const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
   const methodStatements = data?.data.jobVisit.methodStatements ?? [];
 
   const visit = data?.data.jobVisit;
+  // NOTE: what still has to be done before the server accepts this work
+  const missingStep = getVisitWorkStep(visit, "rams");
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canAdd = visit !== undefined && canRecordVisitWork(visit);
+  const canAdd = missingStep === null;
   const canManage = canShowAdd && canAdd;
 
   // FUNCTIONS
@@ -120,10 +118,8 @@ const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
           >
             Add Method Statement
           </AppButton>
-          {!canAdd && (
-            <p className="text-muted-foreground">
-              {getVisitWorkStep(visit)} to add.
-            </p>
+          {missingStep && (
+            <p className="text-muted-foreground">{missingStep} first.</p>
           )}
         </div>
       )}

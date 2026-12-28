@@ -20,11 +20,7 @@ import type { JobVisitSorLine } from "@/response-types/jobVisitResponseType";
 import type { JobSorTabProps } from "@/types/operative";
 import type { AppTableColumn } from "@/types/ui";
 import { getSorUnitLabel } from "@/utils/sorLine";
-import {
-  canShowAddVisitRams,
-  canRecordVisitWork,
-  getVisitWorkStep,
-} from "@/utils/visitTimer";
+import { canShowAddVisitRams, getVisitWorkStep } from "@/utils/visitTimer";
 
 import SorListDialog from "./SorListDialog";
 import SorQuantityDialog from "./SorQuantityDialog";
@@ -48,10 +44,11 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
   const sorLines = data?.data.sorLines;
   const pagination = data?.data.pagination;
 
+  // NOTE: what still has to be done before the server accepts this work
+  const missingStep = getVisitWorkStep(visit, "work");
   // NOTE: the server records a quantity only from the leader, on a planned visit whose timer is started and not stopped
   const isLeader = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canRecord =
-    isLeader && visit !== undefined && canRecordVisitWork(visit);
+  const canRecord = isLeader && missingStep === null;
 
   const columns: AppTableColumn<JobVisitSorLine>[] = [
     { key: "code", label: "Code" },
@@ -143,10 +140,8 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
             onChange={handleSearchChange}
           />
 
-          {isLeader && !canRecord && (
-            <p className="text-muted-foreground">
-              {getVisitWorkStep(visit)} to record quantities.
-            </p>
+          {isLeader && missingStep && (
+            <p className="text-muted-foreground">{missingStep} first.</p>
           )}
 
           <AppTable

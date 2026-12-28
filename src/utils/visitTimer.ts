@@ -2,9 +2,10 @@
 import type {
   JobVisitGangAssignment,
   JobVisitGangSnapshot,
+  JobVisitResponseData,
   JobVisitTimeSheet,
 } from "@/response-types/jobVisitResponseType";
-import type { VisitTimerStatus } from "@/types/operative";
+import type { VisitTimerStatus, VisitWorkStage } from "@/types/operative";
 
 // FUNCTION
 // The state of a person's timer, from the last event the server recorded
@@ -100,17 +101,33 @@ export const hasArrivedAtField = (
 ) => Boolean(visit?.arrivedAtFieldAt);
 
 // FUNCTION
-// Whether the leader can record work now: the timer is started and not stopped, and the gang has arrived
-export const canRecordVisitWork = (visit: {
-  visitTimeSheet: JobVisitTimeSheet[];
-  arrivedAtFieldAt: string | null;
-}) => isVisitTimerActive(visit) && hasArrivedAtField(visit);
+// The first step still missing before a stage, null when nothing is missing
+// NOTE: the server asks for the arrival, then every safety answer, then a before photo, and completes a visit only with an after photo and a summary
+export const getVisitMissingStep = (
+  visit: JobVisitResponseData,
+  stage: VisitWorkStage,
+) => {
+  if (!hasArrivedAtField(visit)) return "Submit the arrival at the field";
+  if (stage === "rams") return null;
+
+  if (visit.riskAssessments.some(({ answer }) => !answer))
+    return "Answer every safety question";
+  if (stage === "beforePhotos") return null;
+
+  if (visit.beforePhotos.length === 0) return "Add a before photo";
+  if (stage === "work") return null;
+
+  if (visit.afterPhotos.length === 0) return "Add an after photo";
+
+  return visit.summary === null ? "Write the summary" : null;
+};
 
 // FUNCTION
-// What the leader has to do before work can be recorded
+// The same, for work that also needs the timer started and not stopped. A visit still loading counts as not started
 export const getVisitWorkStep = (
-  visit: { visitTimeSheet: JobVisitTimeSheet[] } | undefined,
+  visit: JobVisitResponseData | undefined,
+  stage: VisitWorkStage,
 ) =>
   visit && isVisitTimerActive(visit)
-    ? "Submit the arrival at the field"
+    ? getVisitMissingStep(visit, stage)
     : "Start the timer";

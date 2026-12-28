@@ -21,11 +21,7 @@ import type {
   BeforePhotosValues,
   JobBeforePhotosTabProps,
 } from "@/types/operative";
-import {
-  canShowAddVisitRams,
-  canRecordVisitWork,
-  getVisitWorkStep,
-} from "@/utils/visitTimer";
+import { canShowAddVisitRams, getVisitWorkStep } from "@/utils/visitTimer";
 
 import BeforePhotosDialog from "./BeforePhotosDialog";
 
@@ -54,13 +50,13 @@ const JobBeforePhotosTab = ({ visitId }: JobBeforePhotosTabProps) => {
   const beforePhotos = data?.data.beforePhotos ?? [];
   const remaining = BEFORE_PHOTOS_MAX - beforePhotos.length;
 
+  // NOTE: what still has to be done before the server accepts this work
+  const missingStep = getVisitWorkStep(visit, "beforePhotos");
   // NOTE: the server accepts photos only from the leader, on a planned visit whose timer is started and not stopped
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canAdd =
-    visit !== undefined && canRecordVisitWork(visit) && remaining > 0;
+  const canAdd = missingStep === null && remaining > 0;
 
-  const canManage =
-    canShowAdd && visit !== undefined && canRecordVisitWork(visit);
+  const canManage = canShowAdd && missingStep === null;
 
   // FUNCTIONS
   const handleSubmit = ({ photos }: BeforePhotosValues) => {
@@ -123,11 +119,8 @@ const JobBeforePhotosTab = ({ visitId }: JobBeforePhotosTabProps) => {
               This visit has the most photos it can have.
             </p>
           ) : (
-            visit !== undefined &&
-            !canRecordVisitWork(visit) && (
-              <p className="text-muted-foreground">
-                {getVisitWorkStep(visit)} to add.
-              </p>
+            missingStep && (
+              <p className="text-muted-foreground">{missingStep} first.</p>
             )
           )}
         </div>

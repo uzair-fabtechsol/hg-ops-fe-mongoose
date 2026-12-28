@@ -254,7 +254,10 @@ export interface JobVisitResponseData {
   // true once every risk assessment question of the visit has an answer. false on a new visit
   ramsCompleted: boolean;
   // When the gang arrived at the field, set by API 47. null until then: no work
-  // (RAMS, notes, photos, summary, SOR, material, completion) can be recorded
+  // (RAMS, notes, photos, summary, SOR, material, completion) can be recorded.
+  // After arrival, every riskAssessments answer must be given before notes,
+  // photos, summary, SOR and material. After the answers, at least one before
+  // photo must be added before after photos, notes, summary, SOR and material
   arrivedAtFieldAt: string | null;
   // The active steps of the visit's type when it was created, in step order
   methodStatements: JobVisitMethodStatement[];

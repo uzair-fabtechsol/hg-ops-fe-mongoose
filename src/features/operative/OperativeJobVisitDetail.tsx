@@ -19,7 +19,7 @@ import {
   formatUtcDate,
 } from "@/utils/format";
 import { getOutcomeLabel } from "@/utils/jobVisitDetails";
-import { hasArrivedAtField } from "@/utils/visitTimer";
+import { getVisitMissingStep } from "@/utils/visitTimer";
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
 
@@ -31,11 +31,11 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const visit = data?.data.jobVisit;
   const me = useGetMe().data?.data;
   const [isCompleting, setIsCompleting] = useState(false);
-  // NOTE: the server completes a visit only for the leader, while it is ongoing and after the arrival at the field
-  const canComplete =
-    Boolean(me?.isGangLeader) &&
-    visit?.status === "ongoing" &&
-    hasArrivedAtField(visit);
+  // NOTE: the server completes a visit only for the leader, while it is ongoing and every required step is done
+  const canShowComplete =
+    Boolean(me?.isGangLeader) && visit?.status === "ongoing";
+  const missingStep =
+    visit && canShowComplete ? getVisitMissingStep(visit, "completion") : null;
   const fields = visit && [
     { label: "Title", value: visit.title },
     { label: "Visit code", value: visit.code },
@@ -80,8 +80,9 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
               {visit.isOutOfRange && (
                 <StatusBadge label="Out of range" tone="danger" />
               )}
-              {canComplete && (
+              {canShowComplete && (
                 <AppButton
+                  disabled={missingStep !== null}
                   leftIcon={<AppIcon icon={CircleCheck} inheritColor />}
                   onClick={() => setIsCompleting(true)}
                 >
@@ -93,6 +94,11 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
         }
       >
         {isPending && <AppLoader />}
+        {missingStep && (
+          <p className="mb-4 text-muted-foreground">
+            {missingStep} before completing the visit.
+          </p>
+        )}
         {fields && (
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
             {fields.map(({ label, value }) => (

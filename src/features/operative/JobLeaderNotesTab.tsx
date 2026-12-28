@@ -21,11 +21,7 @@ import type {
   JobLeaderNotesTabProps,
   LeaderNoteValues,
 } from "@/types/operative";
-import {
-  canShowAddVisitRams,
-  canRecordVisitWork,
-  getVisitWorkStep,
-} from "@/utils/visitTimer";
+import { canShowAddVisitRams, getVisitWorkStep } from "@/utils/visitTimer";
 
 import LeaderNoteCard from "./LeaderNoteCard";
 import LeaderNoteDialog from "./LeaderNoteDialog";
@@ -50,9 +46,11 @@ const JobLeaderNotesTab = ({ visitId }: JobLeaderNotesTabProps) => {
     useUploadJobVisitLeaderNoteImages();
   const leaderNotes = visit?.leaderNotes ?? [];
 
+  // NOTE: what still has to be done before the server accepts this work
+  const missingStep = getVisitWorkStep(visit, "work");
   // NOTE: the server accepts a note change only from the leader, on a planned visit whose timer is started and not stopped
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canAdd = visit !== undefined && canRecordVisitWork(visit);
+  const canAdd = missingStep === null;
   const canManage = canShowAdd && canAdd;
 
   // FUNCTIONS
@@ -140,10 +138,8 @@ const JobLeaderNotesTab = ({ visitId }: JobLeaderNotesTabProps) => {
           >
             Add Leader Note
           </AppButton>
-          {!canAdd && (
-            <p className="text-muted-foreground">
-              {getVisitWorkStep(visit)} to add.
-            </p>
+          {missingStep && (
+            <p className="text-muted-foreground">{missingStep} first.</p>
           )}
         </div>
       )}

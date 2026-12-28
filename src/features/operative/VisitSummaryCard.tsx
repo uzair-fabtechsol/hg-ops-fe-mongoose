@@ -17,7 +17,7 @@ import type {
   VisitSummaryCardProps,
   VisitSummaryValues,
 } from "@/types/operative";
-import { canShowAddVisitRams, canRecordVisitWork } from "@/utils/visitTimer";
+import { canShowAddVisitRams, getVisitWorkStep } from "@/utils/visitTimer";
 
 import VisitSummaryDialog from "./VisitSummaryDialog";
 
@@ -36,10 +36,11 @@ const VisitSummaryCard = ({ visitId }: VisitSummaryCardProps) => {
   const { mutate: deleteSummary, isPending: isDeleting } =
     useDeleteJobVisitSummary();
   const summary = visit?.summary ?? null;
+  // NOTE: what still has to be done before the server accepts this work
+  const missingStep = getVisitWorkStep(visit, "work");
   const isLeader = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
   // NOTE: the server changes the summary only while the timer is started and not stopped
-  const canManage =
-    isLeader && visit !== undefined && canRecordVisitWork(visit);
+  const canManage = isLeader && missingStep === null;
 
   // FUNCTIONS
   const handleSubmit = ({ summary: text }: VisitSummaryValues) => {
@@ -94,9 +95,12 @@ const VisitSummaryCard = ({ visitId }: VisitSummaryCardProps) => {
           )
         }
       >
+        {isLeader && missingStep && (
+          <p className="text-muted-foreground">{missingStep} first.</p>
+        )}
         {summary === null ? (
           <p className="text-muted-foreground">
-            No summary yet. It is needed before the timers can be stopped.
+            No summary yet. It is needed before the visit can be completed.
           </p>
         ) : (
           <p className="whitespace-pre-wrap">{summary}</p>
@@ -115,7 +119,7 @@ const VisitSummaryCard = ({ visitId }: VisitSummaryCardProps) => {
         open={isDeleteOpen}
         title="Delete visit summary"
         description="The summary is removed from this visit."
-        message="The visit cannot be stopped until a new summary is added."
+        message="The visit cannot be completed until a new summary is added."
         confirmLabel="Delete"
         variant="danger"
         icon={Trash2}
