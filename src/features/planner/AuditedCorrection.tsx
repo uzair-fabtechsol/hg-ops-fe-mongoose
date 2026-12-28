@@ -22,6 +22,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { TIMESHEETS } from "@/dummy-data/planner/timesheets";
+import { getCurrentTime } from "@/utils/date";
 import type { TimesheetCorrection } from "@/types/planner";
 import type { TimelineItem } from "@/types/ui";
 import { getSheetDays } from "@/utils/timesheet";
@@ -120,12 +121,7 @@ const AuditedCorrection = ({
         from: entry.paid,
         to: hours,
         reason: reason.trim(),
-        time: new Date().toLocaleString("en-GB", {
-          day: "numeric",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
+        time: `${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${getCurrentTime()}`,
       },
       ...current,
     ]);

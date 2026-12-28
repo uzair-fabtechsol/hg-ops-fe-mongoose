@@ -2,6 +2,7 @@
 import { ScrollText } from "lucide-react";
 
 import AppDialog from "@/components/common/AppDialog";
+import { formatTimeOfDay } from "@/utils/date";
 import type { AuditLogDetailDialogProps } from "@/types/auditLog";
 
 // CMP
@@ -15,14 +16,14 @@ const AuditLogDetailDialog = ({
     ? `${auditLog.actorUserDetails.fullName} (${auditLog.actorUserDetails.role})`
     : "System";
 
-  const when = new Date(auditLog.createdAt).toLocaleString("en-GB", {
+  const createdAt = new Date(auditLog.createdAt);
+  const day = createdAt.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
     timeZone: "UTC",
   });
+  const when = `${day}, ${formatTimeOfDay(createdAt, { timeZone: "UTC" })}`;
 
   // FUNCTIONS
 

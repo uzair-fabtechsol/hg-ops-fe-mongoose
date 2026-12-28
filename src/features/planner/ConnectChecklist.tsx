@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { formatDateTime } from "@/utils/format";
 import type { JobDetailData } from "@/types/planner";
 import type { TimelineItem } from "@/types/ui";
 
@@ -43,13 +44,7 @@ const ConnectChecklist = ({ job }: ConnectChecklistProps) => {
 
   // TODO: save the audit entry through the API and use the signed-in planner
   const handleConfirm = () => {
-    const when = new Date().toLocaleString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const when = formatDateTime(new Date().toISOString());
 
     setAuditEntry({
       title: `${when} · Connect updated manually`,

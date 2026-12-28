@@ -1,5 +1,6 @@
 // IMPORTS
 import { Badge } from "@/components/ui/badge";
+import { formatTimeOfDay } from "@/utils/date";
 import type { AuditLog } from "@/response-types/auditLogResponseType";
 import type { AppTableColumn } from "@/types/ui";
 
@@ -10,14 +11,13 @@ export const AUDIT_LOG_COLUMNS: AppTableColumn<AuditLog>[] = [
     label: "When",
     render: ({ createdAt }) => (
       <span className="whitespace-nowrap text-muted-foreground">
-        {new Date(createdAt).toLocaleString("en-GB", {
+        {new Date(createdAt).toLocaleDateString("en-GB", {
           day: "numeric",
           month: "short",
           year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
           timeZone: "UTC",
         })}
+        , {formatTimeOfDay(new Date(createdAt), { timeZone: "UTC" })}
       </span>
     ),
   },

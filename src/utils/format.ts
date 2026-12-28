@@ -1,3 +1,4 @@
+import { formatTimeOfDay } from "@/utils/date";
 const MONEY_FORMAT = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "GBP",
@@ -28,17 +29,9 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
 export const formatDate = (isoDate: string) =>
   DATE_FORMAT.format(new Date(isoDate));
 
-const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-// Shows an API date and time with the time, for example "30 Nov 2026, 14:05"
+// Shows an API date and time with the time, for example "30 Nov 2026, 14:05 | 2:05 pm"
 export const formatDateTime = (isoDate: string) =>
-  DATE_TIME_FORMAT.format(new Date(isoDate));
+  `${formatDate(isoDate)}, ${formatTimeOfDay(new Date(isoDate))}`;
 
 const QUANTITY_FORMAT = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 3,

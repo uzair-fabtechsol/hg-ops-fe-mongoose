@@ -5,16 +5,19 @@ import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import SectionCard from "@/components/common/SectionCard";
 import { EMPTY_VALUE } from "@/constants/ui";
+import { formatTimeOfDay } from "@/utils/date";
 import type { LeaderNoteCardProps } from "@/types/operative";
 
 // HELPER FUNCTIONS
-const formatNoteTime = (value: string) =>
-  new Date(value).toLocaleString("en-GB", {
+const formatNoteTime = (value: string) => {
+  const date = new Date(value);
+  const day = date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
   });
+
+  return `${day}, ${formatTimeOfDay(date)}`;
+};
 
 // One leader note of the visit: its title, description, images and who wrote it
 // CMP

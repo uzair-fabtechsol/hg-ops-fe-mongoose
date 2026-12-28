@@ -119,12 +119,32 @@ export const formatShortDate = (value: string) =>
     timeZone: "UTC",
   });
 
-// The current time as hours and minutes, for example "08:14"
-export const getCurrentTime = () =>
-  new Date().toLocaleTimeString("en-GB", {
-    hour: "2-digit",
+// A time of day in both formats, for example "14:05 | 2:05 pm". Every time of day on screen uses it.
+export const formatTimeOfDay = (
+  date: Date,
+  { withSeconds = false, timeZone = undefined as string | undefined } = {},
+) => {
+  const options: Intl.DateTimeFormatOptions = {
     minute: "2-digit",
+    second: withSeconds ? "2-digit" : undefined,
+    timeZone,
+  };
+  const hours24 = date.toLocaleTimeString("en-GB", {
+    ...options,
+    hour: "2-digit",
+    hourCycle: "h23",
   });
+  const hours12 = date.toLocaleTimeString("en-GB", {
+    ...options,
+    hour: "numeric",
+    hourCycle: "h12",
+  });
+
+  return `${hours24} | ${hours12}`;
+};
+
+// The current time, for example "08:14 | 8:14 am"
+export const getCurrentTime = () => formatTimeOfDay(new Date());
 
 // A length of time as hours and minutes, for example "2h 05m"
 export const formatDuration = (milliseconds: number) => {
@@ -135,11 +155,7 @@ export const formatDuration = (milliseconds: number) => {
 
 // A time of the day as hours and minutes, or hours, minutes and seconds
 export const formatClockTime = (date: Date, withSeconds = false) =>
-  date.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: withSeconds ? "2-digit" : undefined,
-  });
+  formatTimeOfDay(date, { withSeconds });
 
 // A length of time as hours, minutes and seconds, for example "01:05:09"
 export const formatVisitClock = (milliseconds: number) => {
