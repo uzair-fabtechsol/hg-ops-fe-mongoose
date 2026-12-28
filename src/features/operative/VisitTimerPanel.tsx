@@ -1,5 +1,5 @@
 // IMPORTS
-import { Pause, Play } from "lucide-react";
+import { MapPin, Pause, Play } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
@@ -9,10 +9,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { VISIT_TIMER_STATUS_BADGES } from "@/constants/operativeJob";
 import type { VisitTimerPanelProps } from "@/types/operative";
 import { formatVisitClock, getUtcToday } from "@/utils/date";
-import { formatUtcDate } from "@/utils/format";
+import { formatDateTime, formatUtcDate } from "@/utils/format";
 import {
   getTimerStatus,
   getWorkedMilliseconds,
+  hasArrivedAtField,
   isVisitOpen,
 } from "@/utils/visitTimer";
 
@@ -107,7 +108,30 @@ const VisitTimerPanel = ({
                 >
                   Resume everyone
                 </AppButton>
+                {visit.status === "ongoing" && !hasArrivedAtField(visit) && (
+                  <AppButton
+                    fullWidth
+                    leftIcon={<AppIcon icon={MapPin} inheritColor />}
+                    disabled={isTimerPending}
+                    onClick={actions.onArrive}
+                  >
+                    Arrived at field
+                  </AppButton>
+                )}
               </div>
+            )}
+
+            {visit.arrivedAtFieldAt && (
+              <p className="font-semibold">
+                Arrived at field: {formatDateTime(visit.arrivedAtFieldAt)}
+              </p>
+            )}
+
+            {visit.status === "ongoing" && !hasArrivedAtField(visit) && (
+              <p className="text-muted-foreground">
+                No work can be recorded until the arrival at the field is
+                submitted.
+              </p>
             )}
 
             {canChangeTimers && isOpen && !isVisitDay && (

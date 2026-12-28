@@ -2,7 +2,12 @@
 import { NO_REFERENCE_LABEL } from "@/constants/job";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
-import { camelToTitleCase, formatDate, formatUtcDate } from "@/utils/format";
+import {
+  camelToTitleCase,
+  formatDate,
+  formatDateTime,
+  formatUtcDate,
+} from "@/utils/format";
 
 // What the job visit details page shows
 
@@ -24,6 +29,12 @@ export const getVisitItems = (visit: JobVisitResponseData) => [
   {
     label: "Date range",
     value: visit.isOutOfRange ? "Out of range" : "In range",
+  },
+  {
+    label: "Arrived at field",
+    value: visit.arrivedAtFieldAt
+      ? formatDateTime(visit.arrivedAtFieldAt)
+      : EMPTY_VALUE,
   },
   { label: "Outcome", value: getOutcomeLabel(visit.outcome) },
   { label: "Notes", value: visit.notes ?? EMPTY_VALUE },

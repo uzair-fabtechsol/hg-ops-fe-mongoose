@@ -1,12 +1,15 @@
 // IMPORTS
 import { useState } from "react";
 
+import AppAlert from "@/components/common/AppAlert";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
 import { JOB_WORKSPACE_TABS } from "@/constants/operativeJob";
 import { useGetMe } from "@/hooks/useAuthHook";
 import { useGetJobDetails } from "@/hooks/useJobHook";
+import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
 import type { JobWorkspaceProps } from "@/types/operative";
+import { hasArrivedAtField } from "@/utils/visitTimer";
 
 import JobMaterialsTab from "./JobMaterialsTab";
 import JobAfterPhotosTab from "./JobAfterPhotosTab";
@@ -26,6 +29,7 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
   const [view, setView] = useState("clock");
   const { data } = useGetJobDetails(jobId);
   const me = useGetMe().data?.data;
+  const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
   // NOTE: the server gives the SOR codes, the visit summary and the van stock to the gang leader only, and a private job has no SOR codes
   const isLeader = Boolean(me?.isGangLeader);
   const showsSor = isLeader && data?.data.job.source === "connect";
@@ -34,6 +38,12 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
       (value !== "sor" || showsSor) &&
       ((value !== "summary" && value !== "materials") || isLeader),
   );
+
+  // NOTE: the Clock tab, where the arrival is submitted, has its own note
+  const showsArrivalAlert =
+    view !== "clock" &&
+    visit?.status === "ongoing" &&
+    !hasArrivedAtField(visit);
 
   // FUNCTIONS
 
@@ -52,6 +62,14 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
           ariaLabel="Job section"
         />
       </div>
+
+      {showsArrivalAlert && (
+        <AppAlert
+          variant="warning"
+          title="Arrival at the field not submitted"
+          description="No work can be recorded until the gang leader submits it on the Clock tab."
+        />
+      )}
 
       {view === "summary" && <VisitSummaryCard visitId={visitId} />}
       {view === "leaderNotes" && <JobLeaderNotesTab visitId={visitId} />}

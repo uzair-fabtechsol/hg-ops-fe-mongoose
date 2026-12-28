@@ -92,3 +92,25 @@ export const isVisitTimerActive = (visit: {
 
     return status === "running" || status === "paused";
   });
+
+// FUNCTION
+// NOTE: the server records no work on a visit until the leader submits the arrival at the field
+export const hasArrivedAtField = (
+  visit: { arrivedAtFieldAt: string | null } | undefined,
+) => Boolean(visit?.arrivedAtFieldAt);
+
+// FUNCTION
+// Whether the leader can record work now: the timer is started and not stopped, and the gang has arrived
+export const canRecordVisitWork = (visit: {
+  visitTimeSheet: JobVisitTimeSheet[];
+  arrivedAtFieldAt: string | null;
+}) => isVisitTimerActive(visit) && hasArrivedAtField(visit);
+
+// FUNCTION
+// What the leader has to do before work can be recorded
+export const getVisitWorkStep = (
+  visit: { visitTimeSheet: JobVisitTimeSheet[] } | undefined,
+) =>
+  visit && isVisitTimerActive(visit)
+    ? "Submit the arrival at the field"
+    : "Start the timer";

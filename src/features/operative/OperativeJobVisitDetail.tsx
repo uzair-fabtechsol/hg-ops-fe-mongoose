@@ -12,8 +12,14 @@ import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetMe } from "@/hooks/useAuthHook";
 import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
 import type { OperativeJobVisitDetailProps } from "@/types/operative";
-import { camelToTitleCase, formatDate, formatUtcDate } from "@/utils/format";
+import {
+  camelToTitleCase,
+  formatDate,
+  formatDateTime,
+  formatUtcDate,
+} from "@/utils/format";
 import { getOutcomeLabel } from "@/utils/jobVisitDetails";
+import { hasArrivedAtField } from "@/utils/visitTimer";
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
 
@@ -25,8 +31,11 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const visit = data?.data.jobVisit;
   const me = useGetMe().data?.data;
   const [isCompleting, setIsCompleting] = useState(false);
-  // NOTE: the server completes a visit only for the leader, and only while it is ongoing
-  const canComplete = Boolean(me?.isGangLeader) && visit?.status === "ongoing";
+  // NOTE: the server completes a visit only for the leader, while it is ongoing and after the arrival at the field
+  const canComplete =
+    Boolean(me?.isGangLeader) &&
+    visit?.status === "ongoing" &&
+    hasArrivedAtField(visit);
   const fields = visit && [
     { label: "Title", value: visit.title },
     { label: "Visit code", value: visit.code },
@@ -40,6 +49,12 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
     {
       label: "Job reference",
       value: visit.jobDetails?.connectReference ?? EMPTY_VALUE,
+    },
+    {
+      label: "Arrived at field",
+      value: visit.arrivedAtFieldAt
+        ? formatDateTime(visit.arrivedAtFieldAt)
+        : EMPTY_VALUE,
     },
     { label: "Notes", value: visit.notes ?? EMPTY_VALUE },
     { label: "Outcome", value: getOutcomeLabel(visit.outcome) },

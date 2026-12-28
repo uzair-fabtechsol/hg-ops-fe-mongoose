@@ -1,7 +1,7 @@
 // IMPORTS
 import { useEffect, useState } from "react";
 
-import { LogOut } from "lucide-react";
+import { LogOut, MapPin } from "lucide-react";
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import PageFlexCol from "@/components/common/PageFlexCol";
@@ -13,6 +13,7 @@ import {
   useResumeJobVisitTimer,
   useStartAllJobVisitTimers,
   useStopJobVisitTimerLeftEarly,
+  useSubmitJobVisitFieldArrival,
   useGetJobVisitDetails,
 } from "@/hooks/useJobVisitHook";
 import type {
@@ -37,6 +38,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   const [pauseTarget, setPauseTarget] = useState<PauseTimerTarget | null>(null);
   // The person the leader marks as left early, waiting for the answer of the confirm dialog
   const [leftEarlyUserId, setLeftEarlyUserId] = useState<string | null>(null);
+  const [isArriving, setIsArriving] = useState(false);
   const me = useGetMe().data?.data;
   const { data: visitResponse, isPending: isLoadingVisit } =
     useGetJobVisitDetails(visitId);
@@ -49,6 +51,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
   const pauseAll = usePauseAllJobVisitTimers();
   const resumeAll = useResumeAllJobVisitTimers();
   const leftEarly = useStopJobVisitTimerLeftEarly();
+  const arrive = useSubmitJobVisitFieldArrival();
   const isTimerPending = [
     pauseOne,
     resumeOne,
@@ -56,6 +59,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     pauseAll,
     resumeAll,
     leftEarly,
+    arrive,
   ].some((mutation) => mutation.isPending);
   const actions: VisitTimerActions = {
     onPause: (userId) => setPauseTarget({ userId }),
@@ -64,6 +68,7 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     onStartAll: () => startAll.mutate(visitId),
     onPauseAll: () => setPauseTarget({ userId: null }),
     onResumeAll: () => resumeAll.mutate(visitId),
+    onArrive: () => setIsArriving(true),
   };
 
   // The timers tick every second
@@ -101,6 +106,9 @@ const Clock = ({ visitId }: OperativeClockProps) => {
       { onSuccess: handleCloseLeftEarly },
     );
   };
+
+  const handleArrive = () =>
+    arrive.mutate(visitId, { onSuccess: () => setIsArriving(false) });
 
   // JSX
   return (
@@ -148,6 +156,19 @@ const Clock = ({ visitId }: OperativeClockProps) => {
         onConfirm={handleLeftEarly}
         onClose={handleCloseLeftEarly}
         isPending={leftEarly.isPending}
+      />
+
+      <ConfirmDialog
+        open={isArriving}
+        title="Arrived at field"
+        description="Submit the arrival of your gang."
+        message="The time is saved now and cannot be changed."
+        confirmLabel="Submit arrival"
+        variant="warning"
+        icon={MapPin}
+        onConfirm={handleArrive}
+        onClose={() => setIsArriving(false)}
+        isPending={arrive.isPending}
       />
     </PageFlexCol>
   );

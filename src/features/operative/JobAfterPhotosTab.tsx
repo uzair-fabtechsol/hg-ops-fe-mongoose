@@ -21,7 +21,11 @@ import type {
   AfterPhotosValues,
   JobAfterPhotosTabProps,
 } from "@/types/operative";
-import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
+import {
+  canShowAddVisitRams,
+  canRecordVisitWork,
+  getVisitWorkStep,
+} from "@/utils/visitTimer";
 
 import AfterPhotosDialog from "./AfterPhotosDialog";
 
@@ -53,10 +57,10 @@ const JobAfterPhotosTab = ({ visitId }: JobAfterPhotosTabProps) => {
   // NOTE: the server accepts photos only from the leader, on a planned visit whose timer is started and not stopped
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
   const canAdd =
-    visit !== undefined && isVisitTimerActive(visit) && remaining > 0;
+    visit !== undefined && canRecordVisitWork(visit) && remaining > 0;
 
   const canManage =
-    canShowAdd && visit !== undefined && isVisitTimerActive(visit);
+    canShowAdd && visit !== undefined && canRecordVisitWork(visit);
 
   // FUNCTIONS
   const handleSubmit = ({ photos }: AfterPhotosValues) => {
@@ -120,8 +124,10 @@ const JobAfterPhotosTab = ({ visitId }: JobAfterPhotosTabProps) => {
             </p>
           ) : (
             visit !== undefined &&
-            !isVisitTimerActive(visit) && (
-              <p className="text-muted-foreground">Start the timer to add.</p>
+            !canRecordVisitWork(visit) && (
+              <p className="text-muted-foreground">
+                {getVisitWorkStep(visit)} to add.
+              </p>
             )
           )}
         </div>

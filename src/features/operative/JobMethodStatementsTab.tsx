@@ -20,7 +20,11 @@ import type {
   CustomMethodStatementValues,
   JobMethodStatementsTabProps,
 } from "@/types/operative";
-import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
+import {
+  canShowAddVisitRams,
+  canRecordVisitWork,
+  getVisitWorkStep,
+} from "@/utils/visitTimer";
 
 import CustomMethodStatementDialog from "./CustomMethodStatementDialog";
 import OperativeMethodStatementCard from "./OperativeMethodStatementCard";
@@ -47,7 +51,7 @@ const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
 
   const visit = data?.data.jobVisit;
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canAdd = visit !== undefined && isVisitTimerActive(visit);
+  const canAdd = visit !== undefined && canRecordVisitWork(visit);
   const canManage = canShowAdd && canAdd;
 
   // FUNCTIONS
@@ -117,7 +121,9 @@ const JobMethodStatementsTab = ({ visitId }: JobMethodStatementsTabProps) => {
             Add Method Statement
           </AppButton>
           {!canAdd && (
-            <p className="text-muted-foreground">Start the timer to add.</p>
+            <p className="text-muted-foreground">
+              {getVisitWorkStep(visit)} to add.
+            </p>
           )}
         </div>
       )}

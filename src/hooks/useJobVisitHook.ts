@@ -42,6 +42,7 @@ import {
   resumeJobVisitTimer,
   startAllJobVisitTimers,
   stopJobVisitTimerLeftEarly,
+  submitJobVisitFieldArrival,
   updateJobVisit,
   updateJobVisitCustomMethodStatement,
   updateJobVisitCustomRiskAssessment,
@@ -84,6 +85,7 @@ export const JOB_VISIT_KEYS = {
   resumeTimer: ["jobVisits", "resumeTimer"],
   leftEarlyTimer: ["jobVisits", "leftEarlyTimer"],
   startAllTimers: ["jobVisits", "startAllTimers"],
+  arriveAtField: ["jobVisits", "arriveAtField"],
   pauseAllTimers: ["jobVisits", "pauseAllTimers"],
   resumeAllTimers: ["jobVisits", "resumeAllTimers"],
   answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
@@ -264,6 +266,23 @@ export const useStartAllJobVisitTimers = () => {
   return useMutation({
     mutationKey: JOB_VISIT_KEYS.startAllTimers,
     mutationFn: startAllJobVisitTimers,
+    onSuccess: (response, jobVisitId) => {
+      handleApiSuccess(response);
+      saveVisit(jobVisitId, response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};
+
+// FUNCTION
+export const useSubmitJobVisitFieldArrival = () => {
+  const saveVisit = useSaveTimerVisit();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.arriveAtField,
+    mutationFn: submitJobVisitFieldArrival,
     onSuccess: (response, jobVisitId) => {
       handleApiSuccess(response);
       saveVisit(jobVisitId, response);

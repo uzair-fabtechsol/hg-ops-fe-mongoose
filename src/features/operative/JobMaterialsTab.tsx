@@ -37,6 +37,7 @@ import type { StatusBadgeItem } from "@/types/ui";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { formatDate, formatQuantity } from "@/utils/format";
 import { getUnitLabel } from "@/utils/material";
+import { hasArrivedAtField } from "@/utils/visitTimer";
 import { loadMaterialsDraft, saveMaterialsDraft } from "@/utils/materialsDraft";
 
 import JobMaterialsUsed from "./JobMaterialsUsed";
@@ -77,9 +78,10 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   const rowVan = vanStocks[0]?.vanDetails;
   const [van, setVan] = useState(rowVan);
   if (rowVan && rowVan._id !== van?._id) setVan(rowVan);
-  // The server records material only while the visit is ongoing
+  // The server records material only on an ongoing visit, after the arrival at the field
   const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
-  const canRecord = visit?.status === "ongoing";
+  const isOngoing = visit?.status === "ongoing";
+  const canRecord = isOngoing && hasArrivedAtField(visit);
   const { mutate: recordUsage } = useRecordMaterialUsage();
   // NOTE: also true for a save started before this tab was opened again
   const isSaving = useIsMutating({ mutationKey: VAN_STOCK_KEYS.use }) > 0;
@@ -213,7 +215,11 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
         {visit && !canRecord && (
           <AppAlert
             variant="info"
-            title="Material can only be recorded while the visit is ongoing"
+            title={
+              isOngoing
+                ? "Submit the arrival at the field to record material"
+                : "Material can only be recorded while the visit is ongoing"
+            }
           />
         )}
 

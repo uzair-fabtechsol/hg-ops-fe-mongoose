@@ -27,8 +27,10 @@ import type {
 } from "@/types/operative";
 import {
   canShowAddVisitRams,
+  hasArrivedAtField,
   isVisitOpen,
-  isVisitTimerActive,
+  canRecordVisitWork,
+  getVisitWorkStep,
 } from "@/utils/visitTimer";
 
 import CustomRiskAssessmentDialog from "./CustomRiskAssessmentDialog";
@@ -71,10 +73,13 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         ? gangLeader.userDetails?._id
         : undefined;
   const canAnswer =
-    isVisitOpen(visit) && Boolean(me) && leaderTodayId === me?.user._id;
+    isVisitOpen(visit) &&
+    hasArrivedAtField(visit) &&
+    Boolean(me) &&
+    leaderTodayId === me?.user._id;
 
   const canShowAdd = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
-  const canAdd = visit !== undefined && isVisitTimerActive(visit);
+  const canAdd = visit !== undefined && canRecordVisitWork(visit);
   const canManage = canShowAdd && canAdd;
 
   // FUNCTIONS
@@ -192,7 +197,9 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
             Add Risk Assessment
           </AppButton>
           {!canAdd && (
-            <p className="text-muted-foreground">Start the timer to add.</p>
+            <p className="text-muted-foreground">
+              {getVisitWorkStep(visit)} to add.
+            </p>
           )}
         </div>
       )}

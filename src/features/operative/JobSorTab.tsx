@@ -20,7 +20,11 @@ import type { JobVisitSorLine } from "@/response-types/jobVisitResponseType";
 import type { JobSorTabProps } from "@/types/operative";
 import type { AppTableColumn } from "@/types/ui";
 import { getSorUnitLabel } from "@/utils/sorLine";
-import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
+import {
+  canShowAddVisitRams,
+  canRecordVisitWork,
+  getVisitWorkStep,
+} from "@/utils/visitTimer";
 
 import SorListDialog from "./SorListDialog";
 import SorQuantityDialog from "./SorQuantityDialog";
@@ -47,7 +51,7 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
   // NOTE: the server records a quantity only from the leader, on a planned visit whose timer is started and not stopped
   const isLeader = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
   const canRecord =
-    isLeader && visit !== undefined && isVisitTimerActive(visit);
+    isLeader && visit !== undefined && canRecordVisitWork(visit);
 
   const columns: AppTableColumn<JobVisitSorLine>[] = [
     { key: "code", label: "Code" },
@@ -141,7 +145,7 @@ const JobSorTab = ({ visitId }: JobSorTabProps) => {
 
           {isLeader && !canRecord && (
             <p className="text-muted-foreground">
-              Start the timer to record quantities.
+              {getVisitWorkStep(visit)} to record quantities.
             </p>
           )}
 

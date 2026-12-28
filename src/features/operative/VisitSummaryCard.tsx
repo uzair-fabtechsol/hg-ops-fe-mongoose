@@ -17,7 +17,7 @@ import type {
   VisitSummaryCardProps,
   VisitSummaryValues,
 } from "@/types/operative";
-import { canShowAddVisitRams, isVisitTimerActive } from "@/utils/visitTimer";
+import { canShowAddVisitRams, canRecordVisitWork } from "@/utils/visitTimer";
 
 import VisitSummaryDialog from "./VisitSummaryDialog";
 
@@ -39,7 +39,7 @@ const VisitSummaryCard = ({ visitId }: VisitSummaryCardProps) => {
   const isLeader = canShowAddVisitRams(visit, me?.isGangLeader ?? false);
   // NOTE: the server changes the summary only while the timer is started and not stopped
   const canManage =
-    isLeader && visit !== undefined && isVisitTimerActive(visit);
+    isLeader && visit !== undefined && canRecordVisitWork(visit);
 
   // FUNCTIONS
   const handleSubmit = ({ summary: text }: VisitSummaryValues) => {

@@ -219,6 +219,7 @@ export type VisitTimerActions = {
   onStartAll: () => void;
   onPauseAll: () => void;
   onResumeAll: () => void;
+  onArrive: () => void;
 };
 
 export type OperativeGangMembersProps = {

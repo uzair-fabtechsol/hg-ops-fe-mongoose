@@ -65,6 +65,7 @@ import type {
   GetJobVisitSorLinesResponse,
   UpdateJobVisitSorLineRequestBody,
   UpdateJobVisitSorLineResponse,
+  SubmitJobVisitFieldArrivalResponseData,
 } from "@/response-types/jobVisitResponseType";
 
 // TYPES
@@ -190,6 +191,19 @@ export const startAllJobVisitTimers = async (jobVisitId: string) => {
   const response = await axiosClient.post<
     Success<StartAllJobVisitTimersResponse>
   >(`/job-visits/${jobVisitId}/timers/start`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/arrived-at-field. Allowed once, on an ongoing visit. No work can be recorded before it.
+// FUNCTION
+export const submitJobVisitFieldArrival = async (jobVisitId: string) => {
+  const response = await axiosClient.post<
+    SuccessApiResponse<
+      SubmitJobVisitFieldArrivalResponseData,
+      "Arrival at the field submitted successfully"
+    >
+  >(`/job-visits/${jobVisitId}/arrived-at-field`);
 
   return response.data;
 };

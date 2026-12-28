@@ -253,6 +253,9 @@ export interface JobVisitResponseData {
   status: JobVisitStatus;
   // true once every risk assessment question of the visit has an answer. false on a new visit
   ramsCompleted: boolean;
+  // When the gang arrived at the field, set by API 47. null until then: no work
+  // (RAMS, notes, photos, summary, SOR, material, completion) can be recorded
+  arrivedAtFieldAt: string | null;
   // The active steps of the visit's type when it was created, in step order
   methodStatements: JobVisitMethodStatement[];
   // The active checks of the visit's type when it was created, oldest first
@@ -1044,3 +1047,13 @@ export type RescheduleJobVisitResponse =
       "Job visit planned again successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 47: POST /api/v1/job-visits/:id/arrived-at-field (200 Arrival at the field submitted successfully)
+// ============================================================================
+
+// No request body. Only the leader of the visit's gang, on an ongoing visit,
+// once. The server saves its own time
+export interface SubmitJobVisitFieldArrivalResponseData {
+  jobVisit: JobVisitResponseData;
+}
