@@ -30,15 +30,15 @@ export const JOB_SOR_LINES_PER_PAGE = 10;
 // The most SOR lines the server adds to a visit at once
 export const JOB_SOR_LINES_MAX_ADD = 100;
 
-// The tabs of the job workspace
+// The tabs of the job workspace, in the order the steps of a visit are done
 export const JOB_WORKSPACE_TABS = [
   { value: "clock", label: "Clock" },
   { value: "rams", label: "RAMS" },
-  { value: "leaderNotes", label: "Leader notes" },
   { value: "beforePhotos", label: "Before photos" },
   { value: "afterPhotos", label: "After photos" },
-  { value: "sor", label: "SOR" },
   { value: "summary", label: "Summary" },
+  { value: "leaderNotes", label: "Leader notes" },
+  { value: "sor", label: "SOR" },
   { value: "materials", label: "Materials" },
 ];
 
