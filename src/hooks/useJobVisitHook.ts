@@ -36,6 +36,7 @@ import {
   deleteJobVisitCustomRiskAssessment,
   deleteJobVisitLeaderNote,
   getJobVisitBeforePhotos,
+  getJobVisitBrandedPdf,
   getJobVisitDetails,
   getJobVisits,
   pauseAllJobVisitTimers,
@@ -81,6 +82,7 @@ export const JOB_VISIT_KEYS = {
   complete: ["jobVisits", "complete"],
   uploadBrandedPdf: ["jobVisits", "uploadBrandedPdf"],
   submitBrandedPdf: ["jobVisits", "submitBrandedPdf"],
+  viewBrandedPdf: ["jobVisits", "viewBrandedPdf"],
   changeStatus: ["jobVisits", "changeStatus"],
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
@@ -924,3 +926,17 @@ export const useSubmitJobVisitBrandedPdf = () => {
     },
   });
 };
+
+// NOTE: a mutation, not a query: the link expires after 5 minutes, so a new one is asked for on every click
+// FUNCTION
+export const useViewJobVisitBrandedPdf = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.viewBrandedPdf,
+    mutationFn: getJobVisitBrandedPdf,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });

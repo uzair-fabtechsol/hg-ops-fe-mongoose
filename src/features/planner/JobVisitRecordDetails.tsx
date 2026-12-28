@@ -20,6 +20,7 @@ import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
+import VisitReportButton from "@/components/common/VisitReportButton";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { useGetJobDetails } from "@/hooks/useJobHook";
 import {
@@ -233,6 +234,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               label={camelToTitleCase(visit.status)}
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
+            {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
             {canReschedule && (
               <AppButton
                 leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}

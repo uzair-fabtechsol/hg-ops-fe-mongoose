@@ -94,3 +94,7 @@ export type PhotoKindOption = {
   value: string;
   label: string;
 };
+
+export type VisitReportButtonProps = {
+  visitId: string;
+};

@@ -60,6 +60,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/arrived-at-field`                                     | `200 Arrival at the field submitted successfully`, `data.jobVisit`                           |
 | `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`, `data.pdfUploadUrl`                 |
 | `POST`   | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF saved successfully`, `data.jobVisit`                                        |
+| `GET`    | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF retrieved successfully`, `data.pdfUrl`                                      |
 | `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
 | `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
 
@@ -1086,6 +1087,16 @@ A missing visit or gang returns the usual `404` messages.
 | `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again |
 
 A missing visit or gang returns the usual `404` messages.
+
+### View the Branded PDF
+
+`GET /api/v1/job-visits/:id/branded-pdf`, for a roofing planner or roofing operative. Success is `200 Branded PDF retrieved successfully` with `data.pdfUrl`, a presigned read URL valid for 5 minutes. Open it straight away and do not store it.
+
+| Status | Message                                  | When             |
+| ------ | ---------------------------------------- | ---------------- |
+| `404`  | `No branded PDF is saved for this visit` | No PDF saved yet |
+
+A missing visit returns the usual `404` message.
 
 ## 22. Cancel or Postpone a Visit
 

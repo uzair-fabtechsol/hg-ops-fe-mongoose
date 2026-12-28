@@ -1105,3 +1105,19 @@ export type SubmitJobVisitBrandedPdfResponse =
       "Branded PDF saved successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 49: GET /api/v1/job-visits/:id/branded-pdf (View the branded PDF)
+// ============================================================================
+
+export interface GetJobVisitBrandedPdfResponseData {
+  // A presigned URL valid for 5 minutes: open it, do not store it
+  pdfUrl: string;
+}
+
+export type GetJobVisitBrandedPdfResponse =
+  | SuccessApiResponse<
+      GetJobVisitBrandedPdfResponseData,
+      "Branded PDF retrieved successfully"
+    >
+  | ApiErrorResponse;

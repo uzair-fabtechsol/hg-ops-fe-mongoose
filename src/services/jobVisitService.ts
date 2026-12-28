@@ -34,6 +34,7 @@ import type {
   DeleteJobVisitResponse,
   GetJobVisitBeforePhotosResponse,
   GetJobVisitResponse,
+  GetJobVisitBrandedPdfResponse,
   JobVisitTimerResponseData,
   ListJobVisitsQuery,
   ListJobVisitsResponse,
@@ -835,6 +836,16 @@ export const submitJobVisitBrandedPdf = async ({
   const response = await axiosClient.post<
     Success<SubmitJobVisitBrandedPdfResponse>
   >(`/job-visits/${jobVisitId}/branded-pdf`, body);
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/branded-pdf. A link to the saved PDF, valid for 5 minutes
+// FUNCTION
+export const getJobVisitBrandedPdf = async (jobVisitId: string) => {
+  const response = await axiosClient.get<
+    Success<GetJobVisitBrandedPdfResponse>
+  >(`/job-visits/${jobVisitId}/branded-pdf`);
 
   return response.data;
 };

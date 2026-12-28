@@ -7,6 +7,7 @@ import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
+import VisitReportButton from "@/components/common/VisitReportButton";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetMe } from "@/hooks/useAuthHook";
@@ -80,6 +81,7 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
               {visit.isOutOfRange && (
                 <StatusBadge label="Out of range" tone="danger" />
               )}
+              {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
               {canShowComplete && (
                 <AppButton
                   disabled={missingStep !== null}
