@@ -4,6 +4,7 @@ import { ClipboardList } from "lucide-react";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import {
+  VISIT_TIMER_EVENT_CLASSES,
   VISIT_TIMER_EVENT_LABELS,
   VISIT_TIMER_STATUS_BADGES,
 } from "@/constants/operativeJob";
@@ -80,7 +81,9 @@ const VisitTimeSheetCard = ({ visit, now }: VisitTimeSheetCardProps) => {
                     key={`${event.type}-${event.recordedAt}`}
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2"
                   >
-                    <span className="w-20 font-semibold">
+                    <span
+                      className={`w-20 rounded-sm px-2 py-0.5 text-center text-xs font-semibold ${VISIT_TIMER_EVENT_CLASSES[event.type]}`}
+                    >
                       {VISIT_TIMER_EVENT_LABELS[event.type]}
                     </span>
                     <span className="font-mono tabular-nums">

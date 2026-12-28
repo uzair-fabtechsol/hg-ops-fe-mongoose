@@ -146,6 +146,15 @@ export const VISIT_TIMER_EVENT_LABELS: Record<JobVisitTimerEventType, string> =
     end: "Stopped",
   };
 
+// One colour for each kind of event on a time sheet
+export const VISIT_TIMER_EVENT_CLASSES: Record<JobVisitTimerEventType, string> =
+  {
+    start: "bg-success-soft text-success",
+    pause: "bg-warning-soft text-warning",
+    resume: "bg-info-soft text-info",
+    end: "bg-danger-soft text-destructive",
+  };
+
 // A question added to one visit by the leader. The help text is optional
 export const CUSTOM_RISK_ASSESSMENT_SCHEMA = z.object({
   hazardTitle: z.string().trim().min(1, "Hazard title is required"),
