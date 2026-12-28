@@ -470,6 +470,8 @@ export type ConfirmDialogProps = {
   description: string;
   // The full explanation, shown in the content
   message?: string;
+  // Why the confirmed request failed, shown as an alert in the content
+  errorMessage?: string;
   confirmLabel: string;
   // "danger" also turns the confirm button red, for actions that are hard to undo
   variant?: AppDialogVariant;

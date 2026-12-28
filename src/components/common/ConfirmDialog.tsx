@@ -2,6 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
+import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
 import FormInputField from "@/components/common/FormInputField";
@@ -15,6 +16,7 @@ const ConfirmDialog = ({
   title,
   description,
   message,
+  errorMessage,
   confirmLabel,
   variant = "default",
   icon,
@@ -66,6 +68,8 @@ const ConfirmDialog = ({
       }
     >
       {message && <p className="text-muted-foreground">{message}</p>}
+
+      {errorMessage && <AppAlert variant="danger" title={errorMessage} />}
 
       {confirmWord && (
         <FormInputField

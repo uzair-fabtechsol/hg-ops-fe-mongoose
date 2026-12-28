@@ -21,6 +21,7 @@ import type {
   VisitTimerActions,
   OperativeClockProps,
 } from "@/types/operative";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { getWorkingUserIds } from "@/utils/visitTimer";
 
 import OperativeGangMembers from "./OperativeGangMembers";
@@ -86,12 +87,18 @@ const Clock = ({ visitId }: OperativeClockProps) => {
     }
   };
 
+  // Also forgets the last error, so the next person's dialog starts clean
+  const handleCloseLeftEarly = () => {
+    setLeftEarlyUserId(null);
+    leftEarly.reset();
+  };
+
   const handleLeftEarly = () => {
     if (!leftEarlyUserId) return;
 
     leftEarly.mutate(
       { jobVisitId: visitId, userId: leftEarlyUserId },
-      { onSuccess: () => setLeftEarlyUserId(null) },
+      { onSuccess: handleCloseLeftEarly },
     );
   };
 
@@ -134,11 +141,12 @@ const Clock = ({ visitId }: OperativeClockProps) => {
         title="Left early"
         description="Stop the timer of this person."
         message="Their timer stops now and cannot be started again. The other timers are not changed."
+        errorMessage={getApiErrorMessage(leftEarly.error)}
         confirmLabel="Stop timer"
         variant="danger"
         icon={LogOut}
         onConfirm={handleLeftEarly}
-        onClose={() => setLeftEarlyUserId(null)}
+        onClose={handleCloseLeftEarly}
         isPending={leftEarly.isPending}
       />
     </PageFlexCol>

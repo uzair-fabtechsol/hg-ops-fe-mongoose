@@ -690,7 +690,8 @@ export interface UpdateJobVisitLeaderNoteRequestBody {
 // No request body. Only the leader of the visit's gang, on a planned or ongoing visit.
 // Stops the timer of one member who left, running or paused: an end event with
 // reason "Left early" is added and endedAt is set. The bulk start, pause
-// and resume leave a stopped timer as it is
+// and resume leave a stopped timer as it is. Refused with 400 for the person
+// leading the gang today, who completes the visit instead
 export type StopJobVisitTimerLeftEarlyResponse =
   | SuccessApiResponse<
       JobVisitTimerResponseData,
