@@ -34,7 +34,7 @@ const JobVisits = ({ jobId }: JobVisitsProps) => {
     <PageFlexCol backButton>
       <PageHeader
         pageHeading="Job visits"
-        pageDescription="Visits of this job"
+        pageDescription="Press Open visit to see its work"
       />
 
       <OperativeJobInfo jobId={jobId} />
@@ -43,7 +43,7 @@ const JobVisits = ({ jobId }: JobVisitsProps) => {
         {isLoadingVisits ? (
           <AppLoader />
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-5">
             {visits.length === 0 && (
               <p className="text-muted-foreground">
                 This job has no visits yet.

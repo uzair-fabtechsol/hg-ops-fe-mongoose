@@ -1,17 +1,18 @@
 // IMPORTS
-import { Briefcase } from "lucide-react";
+import { Briefcase, MapPin } from "lucide-react";
 
+import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
-import { NO_REFERENCE_LABEL } from "@/constants/job";
 import { JOB_STATUS_TONES } from "@/constants/jobColumns";
+import { OPERATIVE_JOB_STATUS_LABELS } from "@/constants/operativeJob";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetJobDetails } from "@/hooks/useJobHook";
 import type { OperativeJobInfoProps } from "@/types/operative";
-import { camelToTitleCase, formatUtcDate } from "@/utils/format";
+import { formatUtcDate } from "@/utils/format";
 
-// The basic details of a job: address, reference, type, client, priority and due date
+// What the gang needs to know about the job: what, where, for whom and by when
 // CMP
 const OperativeJobInfo = ({ jobId }: OperativeJobInfoProps) => {
   // VARS
@@ -19,17 +20,12 @@ const OperativeJobInfo = ({ jobId }: OperativeJobInfoProps) => {
   const job = data?.data.job;
   const dueDate = job?.clientDueDate ?? job?.plannedDueDate;
   const fields = job && [
-    { label: "Title", value: job.title },
-    { label: "Job code", value: job.code },
-    { label: "Address", value: job.address },
-    { label: "Reference", value: job.connectReference ?? NO_REFERENCE_LABEL },
-    { label: "Job type", value: camelToTitleCase(job.jobType) },
     { label: "Client", value: job.clientDetails?.fullName ?? EMPTY_VALUE },
-    { label: "Priority", value: job.priorityRuleDetails?.title ?? EMPTY_VALUE },
     {
-      label: "Due date",
+      label: "Finish by",
       value: dueDate ? formatUtcDate(dueDate) : EMPTY_VALUE,
     },
+    { label: "Job code", value: job.code },
   ];
 
   // FUNCTIONS
@@ -42,24 +38,31 @@ const OperativeJobInfo = ({ jobId }: OperativeJobInfoProps) => {
       action={
         job && (
           <StatusBadge
-            label={camelToTitleCase(job.status)}
+            label={OPERATIVE_JOB_STATUS_LABELS[job.status]}
             tone={JOB_STATUS_TONES[job.status]}
           />
         )
       }
     >
       {isPending && <AppLoader />}
-      {fields && (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
-          {fields.map(({ label, value }) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {label}
-              </dt>
-              <dd className="font-medium wrap-break-word">{value}</dd>
-            </div>
-          ))}
-        </dl>
+      {job && fields && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-lg font-bold wrap-break-word">{job.title}</h3>
+
+          <p className="flex items-start gap-2 text-base font-medium">
+            <AppIcon icon={MapPin} className="mt-1 shrink-0" />
+            {job.address}
+          </p>
+
+          <dl className="grid grid-cols-1 gap-3 border-t pt-3 sm:grid-cols-3">
+            {fields.map(({ label, value }) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="font-medium wrap-break-word">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
     </SectionCard>
   );

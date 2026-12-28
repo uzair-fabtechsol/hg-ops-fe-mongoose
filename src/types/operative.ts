@@ -11,7 +11,6 @@ import type {
   JobVisitResponseData,
   JobVisitRiskAssessment,
 } from "@/response-types/jobVisitResponseType";
-import type { LucideIcon } from "lucide-react";
 import type { Job } from "@/response-types/jobResponseType";
 export type OperativeJob = {
   ref: string;
@@ -140,26 +139,16 @@ export type DeviceSetting = {
   isOn: boolean;
 };
 
-export type OperativeJobActionsMenuProps = {
-  job: Job;
-};
-
 export type OperativeJobListCardProps = {
   job: Job;
-  // "today" is the formal layout of the jobs to do today
-  variant?: OperativeJobsVariant;
-  // Position in the list, shown on the "today" layout
-  number?: number;
 };
 
-export type OperativeJobsVariant = "default" | "today";
+// Which list the jobs page shows
+export type OperativeJobsView = "today" | "all";
 
 export type OperativeJobsSectionProps = {
-  title: string;
-  icon: LucideIcon;
-  // Shown when the section has no jobs
+  // Shown when the list has no jobs
   emptyText: string;
-  variant?: OperativeJobsVariant;
   jobs: Job[];
   page: number;
   pageCount: number;

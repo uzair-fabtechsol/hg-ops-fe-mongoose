@@ -1,15 +1,16 @@
 // IMPORTS
-import { Eye } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router";
 
-import AppDropDownMenu from "@/components/common/AppDropDownMenu";
+import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import StatusBadge from "@/components/common/StatusBadge";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
-import { EMPTY_VALUE } from "@/constants/ui";
+import { OPERATIVE_VISIT_STATUS_LABELS } from "@/constants/operativeJob";
 import type { OperativeJobVisitCardProps } from "@/types/operative";
-import { camelToTitleCase, formatUtcDate } from "@/utils/format";
+import { formatUtcDate } from "@/utils/format";
 
-// One visit of a job: title, code, number, date, status and notes, with a View action
+// One visit of a job: what it is, when it is, how far it is, and a button that opens it
 // CMP
 const OperativeJobVisitCard = ({
   visit,
@@ -21,9 +22,8 @@ const OperativeJobVisitCard = ({
   const navigate = useNavigate();
   const fields = [
     { label: "Visit date", value: formatUtcDate(visitDate) },
-    { label: "Visit type", value: camelToTitleCase(visit.jobVisitType) },
-    { label: "Gang", value: visit.gangDetails?.gangCode ?? EMPTY_VALUE },
-    { label: "Notes", value: notes ?? EMPTY_VALUE },
+    { label: "Visit number", value: `#${visitNumber}` },
+    { label: "Visit code", value: code },
   ];
 
   // FUNCTIONS
@@ -31,39 +31,41 @@ const OperativeJobVisitCard = ({
 
   // JSX
   return (
-    <div className="flex items-stretch gap-4 rounded-sm border border-l-4 border-l-primary bg-card p-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-lg font-bold">{title}</span>
+    <div className="flex flex-col gap-4 rounded-sm border bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h3 className="min-w-0 text-lg font-bold wrap-break-word">{title}</h3>
+        <div className="flex flex-wrap gap-2">
           <StatusBadge
-            label={camelToTitleCase(status)}
+            label={OPERATIVE_VISIT_STATUS_LABELS[status]}
             tone={JOB_VISIT_STATUS_TONES[status]}
           />
           {isOutOfRange && <StatusBadge label="Out of range" tone="danger" />}
         </div>
-
-        <p className="text-muted-foreground">
-          {code} · Visit #{visitNumber}
-        </p>
-
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 border-t pt-3 lg:grid-cols-3">
-          {fields.map(({ label, value }) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {label}
-              </dt>
-              <dd className="truncate font-medium" title={value}>
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
-      <AppDropDownMenu
-        items={[{ label: "View", icon: Eye, onSelect: handleView }]}
-        label={`Actions for ${title}`}
-      />
+      <dl className="grid grid-cols-1 gap-3 border-t pt-3 sm:grid-cols-3">
+        {fields.map(({ label, value }) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="font-medium wrap-break-word">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {notes && (
+        <p className="wrap-break-word">
+          <span className="text-muted-foreground">Notes: </span>
+          {notes}
+        </p>
+      )}
+
+      <AppButton
+        fullWidth
+        rightIcon={<AppIcon icon={ChevronRight} inheritColor />}
+        onClick={handleView}
+      >
+        Open visit
+      </AppButton>
     </div>
   );
 };
