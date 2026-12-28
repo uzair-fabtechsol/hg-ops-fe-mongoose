@@ -6,11 +6,10 @@ import AppLoader from "@/components/common/AppLoader";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import { JOB_STATUS_TONES } from "@/constants/jobColumns";
-import { OPERATIVE_JOB_STATUS_LABELS } from "@/constants/operativeJob";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetJobDetails } from "@/hooks/useJobHook";
 import type { OperativeJobInfoProps } from "@/types/operative";
-import { formatUtcDate } from "@/utils/format";
+import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 
 // What the gang needs to know about the job: what, where, for whom and by when
 // CMP
@@ -38,7 +37,7 @@ const OperativeJobInfo = ({ jobId }: OperativeJobInfoProps) => {
       action={
         job && (
           <StatusBadge
-            label={OPERATIVE_JOB_STATUS_LABELS[job.status]}
+            label={camelToTitleCase(job.status)}
             tone={JOB_STATUS_TONES[job.status]}
           />
         )

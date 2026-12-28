@@ -6,10 +6,9 @@ import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import StatusBadge from "@/components/common/StatusBadge";
 import { JOB_STATUS_TONES } from "@/constants/jobColumns";
-import { OPERATIVE_JOB_STATUS_LABELS } from "@/constants/operativeJob";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { OperativeJobListCardProps } from "@/types/operative";
-import { formatUtcDate } from "@/utils/format";
+import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 
 // One job of the list, with only what the gang needs to find it: what, where, for whom and by when
 // CMP
@@ -36,7 +35,7 @@ const OperativeJobListCard = ({ job }: OperativeJobListCardProps) => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="min-w-0 text-lg font-bold wrap-break-word">{title}</h3>
         <StatusBadge
-          label={OPERATIVE_JOB_STATUS_LABELS[status]}
+          label={camelToTitleCase(status)}
           tone={JOB_STATUS_TONES[status]}
         />
       </div>

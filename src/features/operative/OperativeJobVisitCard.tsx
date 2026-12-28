@@ -6,9 +6,8 @@ import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import StatusBadge from "@/components/common/StatusBadge";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
-import { OPERATIVE_VISIT_STATUS_LABELS } from "@/constants/operativeJob";
 import type { OperativeJobVisitCardProps } from "@/types/operative";
-import { formatUtcDate } from "@/utils/format";
+import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 
 // One visit of a job: what it is, when it is, how far it is, and a button that opens it
 // CMP
@@ -36,7 +35,7 @@ const OperativeJobVisitCard = ({
         <h3 className="min-w-0 text-lg font-bold wrap-break-word">{title}</h3>
         <div className="flex flex-wrap gap-2">
           <StatusBadge
-            label={OPERATIVE_VISIT_STATUS_LABELS[status]}
+            label={camelToTitleCase(status)}
             tone={JOB_VISIT_STATUS_TONES[status]}
           />
           {isOutOfRange && <StatusBadge label="Out of range" tone="danger" />}

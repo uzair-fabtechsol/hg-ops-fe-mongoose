@@ -1,5 +1,3 @@
-import type { JobStatus } from "@/response-types/jobResponseType";
-import type { JobVisitStatus } from "@/response-types/jobVisitResponseType";
 import type { OperativeJobsView } from "@/types/operative";
 import { z } from "zod";
 
@@ -265,20 +263,3 @@ export const OPERATIVE_JOBS_VIEWS: {
   { value: "today", label: "Today" },
   { value: "all", label: "All jobs" },
 ];
-
-// The job status in plain words for the gang
-export const OPERATIVE_JOB_STATUS_LABELS: Record<JobStatus, string> = {
-  new: "Not started",
-  allocated: "Not started",
-  inProgress: "In progress",
-  completed: "Done",
-};
-
-// The visit status in plain words for the gang
-export const OPERATIVE_VISIT_STATUS_LABELS: Record<JobVisitStatus, string> = {
-  planned: "Not started",
-  ongoing: "In progress",
-  completed: "Done",
-  cancelled: "Cancelled",
-  postponed: "Postponed",
-};
