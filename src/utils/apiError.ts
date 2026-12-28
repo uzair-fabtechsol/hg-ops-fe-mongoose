@@ -15,6 +15,9 @@ const TIMEOUT_CODES = ["ECONNABORTED", "ETIMEDOUT"];
 // Longer than a normal toast, so there is time to read a list of errors
 const ERROR_TOAST_MS = 10_000;
 
+// Database ids in the `data` of an error mean nothing to the user, and the message already says which record
+const HIDDEN_DETAIL_KEYS = ["ongoingJobVisitId", "ongoingJobVisitIds"];
+
 // HELPER FUNCTIONS
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -81,7 +84,9 @@ const getErrorDetails = (data: unknown) => {
 
   // Everything else, such as counts or ids: one "Label: value" per entry, without empty values
   const lines = Object.entries(data)
-    .filter(([, value]) => !isEmpty(value))
+    .filter(
+      ([key, value]) => !HIDDEN_DETAIL_KEYS.includes(key) && !isEmpty(value),
+    )
     .map(([key, value]) =>
       Array.isArray(value)
         ? `${toLabel(key)}:\n${toNumberedList(value)}`

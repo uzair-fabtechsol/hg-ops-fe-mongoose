@@ -1,7 +1,10 @@
 // IMPORTS
-import { Crown, LogOut, Pause, Play } from "lucide-react";
+import { useState } from "react";
+
+import { Crown, Info, LogOut, Pause, Play } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
+import AppDialog from "@/components/common/AppDialog";
 import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -31,6 +34,7 @@ const OperativeGangMembers = ({
   actions,
 }: OperativeGangMembersProps) => {
   // VARS
+  const [isLeaderInfoOpen, setIsLeaderInfoOpen] = useState(false);
   const people: { assignment: JobVisitGangAssignment; isLeader: boolean }[] =
     gang
       ? [
@@ -155,17 +159,30 @@ const OperativeGangMembers = ({
                             Resume
                           </AppButton>
                         )}
-                        {(status === "running" || status === "paused") && (
-                          <AppButton
-                            size="sm"
-                            variant="outline"
-                            leftIcon={<AppIcon icon={LogOut} inheritColor />}
-                            disabled={!canChange}
-                            onClick={() => actions.onLeftEarly(workingUser._id)}
-                          >
-                            Left early
-                          </AppButton>
-                        )}
+                        {/* NOTE: the person leading the gang today, the leader or their cover, cannot leave early */}
+                        {(status === "running" || status === "paused") &&
+                          (isLeader ? (
+                            <AppButton
+                              size="icon-sm"
+                              variant="outline"
+                              aria-label="Why the leader cannot leave early"
+                              onClick={() => setIsLeaderInfoOpen(true)}
+                            >
+                              <AppIcon icon={Info} inheritColor />
+                            </AppButton>
+                          ) : (
+                            <AppButton
+                              size="sm"
+                              variant="outline"
+                              leftIcon={<AppIcon icon={LogOut} inheritColor />}
+                              disabled={!canChange}
+                              onClick={() =>
+                                actions.onLeftEarly(workingUser._id)
+                              }
+                            >
+                              Left early
+                            </AppButton>
+                          ))}
                       </div>
                     )}
                   </div>
@@ -175,6 +192,19 @@ const OperativeGangMembers = ({
           })}
         </div>
       </CardContent>
+
+      <AppDialog
+        open={isLeaderInfoOpen}
+        onClose={() => setIsLeaderInfoOpen(false)}
+        variant="info"
+        title="Leader cannot leave early"
+        description="The visit must be completed first."
+      >
+        <p className="text-muted-foreground">
+          The gang leader is not allowed to leave early. Complete the visit
+          before leaving.
+        </p>
+      </AppDialog>
     </Card>
   );
 };
