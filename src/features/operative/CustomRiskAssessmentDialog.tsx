@@ -55,7 +55,7 @@ const CustomRiskAssessmentDialog = ({
       description="This question belongs to this visit only."
       onSubmit={handleSubmit(onSubmit)}
       footer={
-        <AppButton type="submit" disabled={isPending}>
+        <AppButton type="submit" loading={isPending}>
           {isEdit ? "Save changes" : "Add risk assessment"}
         </AppButton>
       }

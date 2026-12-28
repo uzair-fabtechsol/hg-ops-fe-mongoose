@@ -60,7 +60,9 @@ const RiskAssessmentAnswerDialog = ({
   };
 
   const handleValidSubmit = (values: RiskAssessmentAnswerValues) => {
-    if (values.answer === "no") setNoAnswer(values);
+    // NOTE: saving an answer that is already "no" pauses nothing, so it needs no confirmation
+    if (values.answer === "no" && riskAssessment?.answer !== "no")
+      setNoAnswer(values);
     else onSubmit(values);
   };
 
@@ -82,7 +84,7 @@ const RiskAssessmentAnswerDialog = ({
         description="Answer the question for this visit."
         onSubmit={handleSubmit(handleValidSubmit)}
         footer={
-          <AppButton type="submit" disabled={isPending}>
+          <AppButton type="submit" loading={isPending}>
             Save answer
           </AppButton>
         }
@@ -104,8 +106,6 @@ const RiskAssessmentAnswerDialog = ({
               Answer <strong>Yes</strong> if there is no problem. Answer{" "}
               <strong>No</strong> if there is a problem on site, and explain it
               in the question text. Any <strong>No</strong> counts as a problem.
-              {riskAssessment.isCritical &&
-                " This is a critical question: a No will notify the planners."}
             </>
           }
         />
@@ -148,7 +148,7 @@ const RiskAssessmentAnswerDialog = ({
         variant="warning"
         title="Submit a No answer?"
         description="This reports a problem on site."
-        message={`Every running timer will be paused.${riskAssessment.isCritical ? " This is a critical question, so the planners will be notified." : ""}`}
+        message="Every running timer will be paused."
         confirmLabel="Submit No"
         onConfirm={handleConfirmNo}
       />

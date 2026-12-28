@@ -52,7 +52,7 @@ const BeforePhotosDialog = ({
       description="Photos taken before the work starts."
       onSubmit={handleSubmit(onSubmit)}
       footer={
-        <AppButton type="submit" disabled={isPending}>
+        <AppButton type="submit" loading={isPending}>
           Add photos
         </AppButton>
       }

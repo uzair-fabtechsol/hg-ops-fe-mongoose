@@ -54,7 +54,7 @@ const CustomMethodStatementDialog = ({
       description="This step belongs to this visit only."
       onSubmit={handleSubmit(onSubmit)}
       footer={
-        <AppButton type="submit" disabled={isPending}>
+        <AppButton type="submit" loading={isPending}>
           {isEdit ? "Save changes" : "Add method statement"}
         </AppButton>
       }

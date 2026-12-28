@@ -52,7 +52,7 @@ const AfterPhotosDialog = ({
       description="Photos taken after the work is done."
       onSubmit={handleSubmit(onSubmit)}
       footer={
-        <AppButton type="submit" disabled={isPending}>
+        <AppButton type="submit" loading={isPending}>
           Add photos
         </AppButton>
       }
