@@ -1,4 +1,5 @@
 import type { OperativeJobsView } from "@/types/operative";
+import { CalendarDays, Play, type LucideIcon } from "lucide-react";
 import { z } from "zod";
 
 import type {
@@ -11,6 +12,7 @@ import type {
   VisitSummaryValues,
   LeaderNoteValues,
   VisitTimerStatus,
+  OperativeVisitHighlight,
 } from "@/types/operative";
 import type { StatusTone } from "@/types/ui";
 
@@ -263,3 +265,22 @@ export const OPERATIVE_JOBS_VIEWS: {
   { value: "today", label: "Today" },
   { value: "all", label: "All jobs" },
 ];
+
+// The visits shown above the list: their heading and the colours of their card
+export const OPERATIVE_VISIT_HIGHLIGHTS: Record<
+  OperativeVisitHighlight,
+  { label: string; icon: LucideIcon; cardClass: string; labelClass: string }
+> = {
+  ongoing: {
+    label: "Ongoing now",
+    icon: Play,
+    cardClass: "border-2 border-primary bg-primary/5",
+    labelClass: "text-primary",
+  },
+  today: {
+    label: "Today's visit",
+    icon: CalendarDays,
+    cardClass: "border-2 border-warning bg-warning-soft",
+    labelClass: "text-warning",
+  },
+};

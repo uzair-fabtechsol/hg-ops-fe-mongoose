@@ -161,7 +161,11 @@ export type OperativeJobVisitCardProps = {
   visit: JobVisitResponseData;
   // The job the visit belongs to, used in the address of the visit
   jobId: string;
+  // Set on a visit shown above the list, which looks different from the others
+  highlight?: OperativeVisitHighlight;
 };
+
+export type OperativeVisitHighlight = "ongoing" | "today";
 
 export type JobVisitsProps = {
   jobId: string;

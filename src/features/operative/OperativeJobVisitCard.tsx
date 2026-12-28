@@ -6,6 +6,7 @@ import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import StatusBadge from "@/components/common/StatusBadge";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
+import { OPERATIVE_VISIT_HIGHLIGHTS } from "@/constants/operativeJob";
 import type { OperativeJobVisitCardProps } from "@/types/operative";
 import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 
@@ -14,11 +15,13 @@ import { camelToTitleCase, formatUtcDate } from "@/utils/format";
 const OperativeJobVisitCard = ({
   visit,
   jobId,
+  highlight,
 }: OperativeJobVisitCardProps) => {
   // VARS
   const { _id, code, title, visitNumber, visitDate } = visit;
   const { status, isOutOfRange, notes } = visit;
   const navigate = useNavigate();
+  const highlighted = highlight && OPERATIVE_VISIT_HIGHLIGHTS[highlight];
   const fields = [
     { label: "Visit date", value: formatUtcDate(visitDate) },
     { label: "Visit number", value: `#${visitNumber}` },
@@ -30,7 +33,18 @@ const OperativeJobVisitCard = ({
 
   // JSX
   return (
-    <div className="flex flex-col gap-4 rounded-sm border bg-card p-4">
+    <div
+      className={`flex flex-col gap-4 rounded-sm p-4 ${highlighted?.cardClass ?? "border bg-card"}`}
+    >
+      {highlighted && (
+        <p
+          className={`flex items-center gap-2 text-sm font-bold tracking-wide uppercase ${highlighted.labelClass}`}
+        >
+          <AppIcon icon={highlighted.icon} inheritColor />
+          {highlighted.label}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="min-w-0 text-lg font-bold wrap-break-word">{title}</h3>
         <div className="flex flex-wrap gap-2">
@@ -60,6 +74,7 @@ const OperativeJobVisitCard = ({
 
       <AppButton
         fullWidth
+        variant={highlighted ? "default" : "outline"}
         rightIcon={<AppIcon icon={ChevronRight} inheritColor />}
         onClick={handleView}
       >
