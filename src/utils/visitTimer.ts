@@ -1,4 +1,5 @@
 // IMPORTS
+import { VISIT_BLOCKED_STEP } from "@/constants/operativeJob";
 import type {
   JobVisitGangAssignment,
   JobVisitGangSnapshot,
@@ -101,12 +102,19 @@ export const hasArrivedAtField = (
 ) => Boolean(visit?.arrivedAtFieldAt);
 
 // FUNCTION
+// NOTE: a blocked visit accepts no work, and no timer start or resume, until a planner removes the block
+export const isVisitBlocked = (
+  visit: Pick<JobVisitResponseData, "plannerBlock"> | undefined,
+) => visit?.plannerBlock?.status === "blocked";
+
+// FUNCTION
 // The first step still missing before a stage, null when nothing is missing
 // NOTE: the server asks for the arrival, then every safety answer, then a before photo, and completes a visit only with an after photo and a summary
 export const getVisitMissingStep = (
   visit: JobVisitResponseData,
   stage: VisitWorkStage,
 ) => {
+  if (isVisitBlocked(visit)) return VISIT_BLOCKED_STEP;
   if (!hasArrivedAtField(visit)) return "Submit the arrival at the field";
   if (stage === "rams") return null;
 
@@ -127,7 +135,11 @@ export const getVisitMissingStep = (
 export const getVisitWorkStep = (
   visit: JobVisitResponseData | undefined,
   stage: VisitWorkStage,
-) =>
-  visit && isVisitTimerActive(visit)
+) => {
+  // NOTE: the timers of a blocked visit cannot be started, so the block is named first
+  if (isVisitBlocked(visit)) return VISIT_BLOCKED_STEP;
+
+  return visit && isVisitTimerActive(visit)
     ? getVisitMissingStep(visit, stage)
     : "Start the timer";
+};

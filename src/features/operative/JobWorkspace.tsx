@@ -4,12 +4,15 @@ import { useState } from "react";
 import AppAlert from "@/components/common/AppAlert";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
-import { JOB_WORKSPACE_TABS } from "@/constants/operativeJob";
+import {
+  JOB_WORKSPACE_TABS,
+  VISIT_BLOCKED_STEP,
+} from "@/constants/operativeJob";
 import { useGetMe } from "@/hooks/useAuthHook";
 import { useGetJobDetails } from "@/hooks/useJobHook";
 import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
 import type { JobWorkspaceProps } from "@/types/operative";
-import { hasArrivedAtField } from "@/utils/visitTimer";
+import { hasArrivedAtField, isVisitBlocked } from "@/utils/visitTimer";
 
 import JobMaterialsTab from "./JobMaterialsTab";
 import JobAfterPhotosTab from "./JobAfterPhotosTab";
@@ -53,6 +56,20 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
       <OperativeJobInfo jobId={jobId} />
 
       <OperativeJobVisitDetail visitId={visitId} />
+
+      {isVisitBlocked(visit) && (
+        <AppAlert
+          variant="danger"
+          title="Visit blocked"
+          description={
+            <>
+              {visit?.plannerBlock.reason}
+              <br />
+              {VISIT_BLOCKED_STEP}.
+            </>
+          }
+        />
+      )}
 
       <div className="overflow-x-auto overflow-y-hidden">
         <SegmentedToggle

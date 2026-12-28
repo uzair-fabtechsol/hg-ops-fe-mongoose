@@ -14,6 +14,7 @@ import {
   getTimerStatus,
   getWorkedMilliseconds,
   hasArrivedAtField,
+  isVisitBlocked,
   isVisitOpen,
 } from "@/utils/visitTimer";
 
@@ -41,6 +42,8 @@ const VisitTimerPanel = ({
   );
   const isOpen = isVisitOpen(visit);
   const canChange = canChangeTimers && isOpen && !isTimerPending;
+  // NOTE: a blocked visit can be paused, but not started or resumed
+  const canRun = canChange && !isVisitBlocked(visit);
   const badge = VISIT_TIMER_STATUS_BADGES[ownStatus];
   // NOTE: the server starts timers only on the visit date, compared as UTC days
   const isVisitDay = visit?.visitDate.slice(0, 10) === getUtcToday();
@@ -76,7 +79,7 @@ const VisitTimerPanel = ({
                   fullWidth
                   leftIcon={<AppIcon icon={Play} inheritColor />}
                   disabled={
-                    !canChange ||
+                    !canRun ||
                     !isVisitDay ||
                     !statuses.some((status) => status === "notStarted")
                   }
@@ -101,8 +104,7 @@ const VisitTimerPanel = ({
                   variant="outline"
                   leftIcon={<AppIcon icon={Play} inheritColor />}
                   disabled={
-                    !canChange ||
-                    !statuses.some((status) => status === "paused")
+                    !canRun || !statuses.some((status) => status === "paused")
                   }
                   onClick={actions.onResumeAll}
                 >

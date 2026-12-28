@@ -296,3 +296,9 @@ export const OPERATIVE_VISIT_HIGHLIGHTS: Record<
     labelClass: "text-warning",
   },
 };
+
+// What the gang has to do on a visit blocked by a "No" answer to a critical question
+export const VISIT_BLOCKED_STEP = "Ask the planner to remove the block";
+
+// How often a blocked visit is read again, to see whether the block was removed
+export const BLOCKED_VISIT_REFETCH_MS = 30_000;

@@ -35,6 +35,7 @@ import type {
   GetJobVisitBeforePhotosResponse,
   GetJobVisitResponse,
   GetJobVisitBrandedPdfResponse,
+  UnblockJobVisitResponse,
   JobVisitTimerResponseData,
   ListJobVisitsQuery,
   ListJobVisitsResponse,
@@ -846,6 +847,16 @@ export const getJobVisitBrandedPdf = async (jobVisitId: string) => {
   const response = await axiosClient.get<
     Success<GetJobVisitBrandedPdfResponse>
   >(`/job-visits/${jobVisitId}/branded-pdf`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/unblock. Planner only. The timers stay paused until the gang leader resumes them
+// FUNCTION
+export const unblockJobVisit = async (jobVisitId: string) => {
+  const response = await axiosClient.post<Success<UnblockJobVisitResponse>>(
+    `/job-visits/${jobVisitId}/unblock`,
+  );
 
   return response.data;
 };

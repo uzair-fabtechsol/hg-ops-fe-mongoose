@@ -148,7 +148,11 @@ const RiskAssessmentAnswerDialog = ({
         variant="warning"
         title="Submit a No answer?"
         description="This reports a problem on site."
-        message="Every running timer will be paused."
+        message={
+          riskAssessment.isCritical
+            ? "Every running timer will be paused, and the visit is blocked until the planner removes the block."
+            : "Every running timer will be paused."
+        }
         confirmLabel="Submit No"
         onConfirm={handleConfirmNo}
       />

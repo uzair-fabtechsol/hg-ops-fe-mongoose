@@ -19,6 +19,7 @@ import {
   getTimerStatus,
   getWorkedMilliseconds,
   getWorkingUser,
+  isVisitBlocked,
   isVisitOpen,
 } from "@/utils/visitTimer";
 
@@ -153,7 +154,7 @@ const OperativeGangMembers = ({
                           <AppButton
                             size="sm"
                             leftIcon={<AppIcon icon={Play} inheritColor />}
-                            disabled={!canChange}
+                            disabled={!canChange || isVisitBlocked(visit)}
                             onClick={() => actions.onResume(workingUser._id)}
                           >
                             Resume

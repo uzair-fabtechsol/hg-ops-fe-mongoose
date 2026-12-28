@@ -30,6 +30,7 @@ import {
   hasArrivedAtField,
   isVisitOpen,
   getVisitWorkStep,
+  isVisitBlocked,
 } from "@/utils/visitTimer";
 
 import CustomRiskAssessmentDialog from "./CustomRiskAssessmentDialog";
@@ -74,6 +75,7 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
   const canAnswer =
     isVisitOpen(visit) &&
     hasArrivedAtField(visit) &&
+    !isVisitBlocked(visit) &&
     Boolean(me) &&
     leaderTodayId === me?.user._id;
 

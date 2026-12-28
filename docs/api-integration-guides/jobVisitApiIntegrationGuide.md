@@ -61,6 +61,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`, `data.pdfUploadUrl`                 |
 | `POST`   | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF saved successfully`, `data.jobVisit`                                        |
 | `GET`    | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF retrieved successfully`, `data.pdfUrl`                                      |
+| `POST`   | `/api/v1/job-visits/:id/unblock`                                              | `200 Job visit unblocked successfully`, `data.jobVisit`                                      |
 | `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
 | `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
 
@@ -1180,3 +1181,29 @@ After the arrival, every risk assessment question must be answered (`yes` or `no
 After the safety questions, at least one before photo must be added (section 17) before after photos (section 18), leader notes (section 15), the summary (section 19), SOR quantities and extra lines (section 20) and material used can be recorded. Until then they return `400` with `Add at least one before photo first. After photos, leader notes, SOR quantities, material and the summary can only be recorded after that`. Deleting the last before photo blocks them again.
 
 Reading the visit and its lists, and pausing, resuming and left early, do not need the arrival.
+
+## Planner Block
+
+A "No" answer to a question with `isCritical: true`, first given or changed from "Yes", blocks the visit. Every visit response has `plannerBlock`:
+
+```json
+{
+  "status": "blocked",
+  "reason": "Critical safety question answered no: Is the roof safe to access?"
+}
+```
+
+`status` is `blocked` or `unblocked`; `reason` is `null` while unblocked. The running timers are paused, as for any "No".
+
+While blocked, these return `400 This visit is blocked because a critical safety question was answered no. Contact the planner to remove the block`: starting and resuming timers, answering or changing safety questions and their photo upload URLs, own questions and method steps, leader notes, before and after photos, summary, SOR, material and completing the visit. Reading the visit, pausing, and a member leaving early still work.
+
+### Remove the Block
+
+`POST /api/v1/job-visits/:id/unblock`, only for a roofing planner, with no request body. Success is `200 Job visit unblocked successfully` with `data.jobVisit`. The answer stays "No" and the timers stay paused until the gang leader resumes them.
+
+| Status | Message                                                          | When                       |
+| ------ | ---------------------------------------------------------------- | -------------------------- |
+| `400`  | `This visit is not blocked`                                      | The visit is not blocked   |
+| `409`  | `The job visit was changed by another request. Please try again` | Changed at the same moment |
+
+A missing visit returns the usual `404` message.

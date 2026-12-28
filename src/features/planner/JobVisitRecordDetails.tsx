@@ -3,6 +3,7 @@ import {
   Ban,
   CalendarClock,
   CalendarPlus,
+  LockOpen,
   PencilLine,
   Trash2,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import { useGetJobDetails } from "@/hooks/useJobHook";
 import {
   useDeleteJobVisit,
   useGetJobVisitDetails,
+  useUnblockJobVisit,
 } from "@/hooks/useJobVisitHook";
 import type {
   JobVisitRecordDetailsProps,
@@ -41,6 +43,7 @@ import {
   getVisitItems,
   getVisitJobItems,
 } from "@/utils/jobVisitDetails";
+import { isVisitBlocked } from "@/utils/visitTimer";
 
 import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
@@ -70,6 +73,9 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
     null,
   );
   const { mutate: deleteVisit, isPending: isDeleting } = useDeleteJobVisit();
+  const [isUnblocking, setIsUnblocking] = useState(false);
+  const { mutate: unblockVisit, isPending: isRemovingBlock } =
+    useUnblockJobVisit();
 
   // FUNCTIONS
   // After a failure the dialog stays open, with the reason shown in a toast
@@ -85,6 +91,9 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
     });
   };
 
+  const handleUnblock = () =>
+    unblockVisit(visitId, { onSuccess: () => setIsUnblocking(false) });
+
   // JSX
   if (isPending) return <AppPageLoader />;
 
@@ -98,6 +107,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
 
   // NOTE: the API changes or deletes only a planned visit
   const isPlanned = visit.status === "planned";
+  const isBlocked = isVisitBlocked(visit);
   // NOTE: the API postpones a planned or ongoing visit, and cancels a postponed one too
   const canPostpone = isPlanned || visit.status === "ongoing";
   const canCancel = canPostpone || visit.status === "postponed";
@@ -235,6 +245,14 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
             {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
+            {isBlocked && (
+              <AppButton
+                leftIcon={<AppIcon icon={LockOpen} inheritColor />}
+                onClick={() => setIsUnblocking(true)}
+              >
+                Remove block
+              </AppButton>
+            )}
             {canReschedule && (
               <AppButton
                 leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}
@@ -282,6 +300,14 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
         }
       />
 
+      {isBlocked && (
+        <AppAlert
+          variant="danger"
+          title="Visit blocked"
+          description={visit.plannerBlock.reason}
+        />
+      )}
+
       {sections.map(({ title, content }, index) => (
         <FormSection key={title} number={index + 1} title={title}>
           {content}
@@ -310,6 +336,18 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
           onClose={() => setStatusAction(null)}
         />
       )}
+      <ConfirmDialog
+        open={isUnblocking}
+        onClose={() => setIsUnblocking(false)}
+        variant="warning"
+        icon={LockOpen}
+        title="Remove the block?"
+        description="The gang can work on this visit again."
+        message="The answer stays No and the timers stay paused until the gang leader resumes them."
+        confirmLabel="Remove block"
+        onConfirm={handleUnblock}
+        isPending={isRemovingBlock}
+      />
       {/* NOTE: it stays on screen while the request runs */}
       <ConfirmDialog
         open={isDeleteOpen}

@@ -20,7 +20,7 @@ import {
   formatUtcDate,
 } from "@/utils/format";
 import { getOutcomeLabel } from "@/utils/jobVisitDetails";
-import { getVisitMissingStep } from "@/utils/visitTimer";
+import { getVisitMissingStep, isVisitBlocked } from "@/utils/visitTimer";
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
 
@@ -78,6 +78,9 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
                 label={camelToTitleCase(visit.status)}
                 tone={JOB_VISIT_STATUS_TONES[visit.status]}
               />
+              {isVisitBlocked(visit) && (
+                <StatusBadge label="Blocked" tone="danger" />
+              )}
               {visit.isOutOfRange && (
                 <StatusBadge label="Out of range" tone="danger" />
               )}

@@ -6,7 +6,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { REPORT_SOR_PAGE_SIZE } from "@/constants/operativeJob";
+import {
+  BLOCKED_VISIT_REFETCH_MS,
+  REPORT_SOR_PAGE_SIZE,
+} from "@/constants/operativeJob";
 import { JOB_KEYS } from "@/hooks/useJobHook";
 import type {
   GetJobVisitResponse,
@@ -37,6 +40,7 @@ import {
   deleteJobVisitLeaderNote,
   getJobVisitBeforePhotos,
   getJobVisitBrandedPdf,
+  unblockJobVisit,
   getJobVisitDetails,
   getJobVisits,
   pauseAllJobVisitTimers,
@@ -67,6 +71,7 @@ import {
 import { getJobDetails } from "@/services/jobService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
+import { isVisitBlocked } from "@/utils/visitTimer";
 
 // TYPES
 type GetJobVisitSuccess = Extract<GetJobVisitResponse, { status: "success" }>;
@@ -83,6 +88,7 @@ export const JOB_VISIT_KEYS = {
   uploadBrandedPdf: ["jobVisits", "uploadBrandedPdf"],
   submitBrandedPdf: ["jobVisits", "submitBrandedPdf"],
   viewBrandedPdf: ["jobVisits", "viewBrandedPdf"],
+  unblock: ["jobVisits", "unblock"],
   changeStatus: ["jobVisits", "changeStatus"],
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
@@ -161,6 +167,11 @@ export const useGetJobVisitDetails = (jobVisitId: string) =>
     queryKey: [...JOB_VISIT_KEYS.details, jobVisitId],
     queryFn: () => getJobVisitDetails(jobVisitId),
     enabled: Boolean(jobVisitId),
+    // NOTE: a blocked visit is read again, so the gang sees when the planner removes the block
+    refetchInterval: ({ state }) =>
+      isVisitBlocked(state.data?.data.jobVisit)
+        ? BLOCKED_VISIT_REFETCH_MS
+        : false,
   });
 
 // FUNCTION
@@ -940,3 +951,20 @@ export const useViewJobVisitBrandedPdf = () =>
       handleApiError(error);
     },
   });
+
+// FUNCTION
+export const useUnblockJobVisit = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.unblock,
+    mutationFn: unblockJobVisit,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+      return queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+};

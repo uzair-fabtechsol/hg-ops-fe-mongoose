@@ -48,6 +48,12 @@ export type JobVisitType = "roofing" | "scaffolding";
 export type JobVisitStatus =
   "planned" | "ongoing" | "completed" | "cancelled" | "postponed";
 
+export interface JobVisitPlannerBlock {
+  status: "blocked" | "unblocked";
+  // Why it is blocked, null while unblocked
+  reason: string | null;
+}
+
 export type JobVisitOutcomeType =
   | "completed"
   | "temporaryFix"
@@ -253,6 +259,10 @@ export interface JobVisitResponseData {
   status: JobVisitStatus;
   // true once every risk assessment question of the visit has an answer. false on a new visit
   ramsCompleted: boolean;
+  // blocked after a critical safety question is answered no. While blocked,
+  // timers cannot be started or resumed and no work can be recorded or
+  // completed. The planner removes it (API 50)
+  plannerBlock: JobVisitPlannerBlock;
   // When the gang arrived at the field, set by API 47. null until then: no work
   // (RAMS, notes, photos, summary, SOR, material, completion) can be recorded.
   // After arrival, every riskAssessments answer must be given before notes,
@@ -1119,5 +1129,18 @@ export type GetJobVisitBrandedPdfResponse =
   | SuccessApiResponse<
       GetJobVisitBrandedPdfResponseData,
       "Branded PDF retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 50: POST /api/v1/job-visits/:id/unblock (Remove the block of a visit)
+// ============================================================================
+
+// No request body. Only a roofing planner. The timers stay paused until the
+// gang leader resumes them
+export type UnblockJobVisitResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit unblocked successfully"
     >
   | ApiErrorResponse;
