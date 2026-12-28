@@ -6,8 +6,16 @@ import type { ReportTableProps } from "@/types/visitReport";
 
 // A table of the visit report. The column widths are percentages
 // CMP
-const ReportTable = ({ columns, rows, emptyText }: ReportTableProps) => {
+const ReportTable = ({
+  columns,
+  rows,
+  emptyText,
+  sectionTitle,
+}: ReportTableProps) => {
   // VARS
+  const heading = sectionTitle && (
+    <Text style={REPORT_STYLES.sectionTitle}>{sectionTitle}</Text>
+  );
 
   // FUNCTIONS
   const renderRow = (row: string[], key: number) => (
@@ -21,8 +29,14 @@ const ReportTable = ({ columns, rows, emptyText }: ReportTableProps) => {
   );
 
   // JSX
-  if (rows.length === 0)
-    return <Text style={REPORT_STYLES.muted}>{emptyText}</Text>;
+  if (rows.length === 0) {
+    return (
+      <View wrap={false}>
+        {heading}
+        <Text style={REPORT_STYLES.muted}>{emptyText}</Text>
+      </View>
+    );
+  }
 
   const [firstRow, ...otherRows] = rows;
 
@@ -30,6 +44,7 @@ const ReportTable = ({ columns, rows, emptyText }: ReportTableProps) => {
     <View>
       {/* NOTE: the headings stay on the same page as the first row */}
       <View wrap={false}>
+        {heading}
         <View style={[REPORT_STYLES.row, REPORT_STYLES.headRow]}>
           {columns.map(({ label, width }) => (
             <Text

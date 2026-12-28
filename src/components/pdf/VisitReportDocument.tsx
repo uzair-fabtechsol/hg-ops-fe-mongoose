@@ -4,8 +4,11 @@ import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 import { EMPTY_VALUE } from "@/constants/ui";
 import {
   REPORT_BRAND_NAME,
+  REPORT_CARD_MAX_EVENTS,
   REPORT_KEEP_TOGETHER_ROWS,
   REPORT_LOGO_URL,
+  REPORT_NOTE_MAX_LENGTH,
+  REPORT_PHOTOS_PER_ROW,
   REPORT_STYLES,
 } from "@/constants/visitReport";
 import { VISIT_TIMER_EVENT_LABELS } from "@/constants/operativeJob";
@@ -57,6 +60,16 @@ const getGangRow = (role: string, assignment: JobVisitGangAssignment) => {
     orEmpty([assignment.coverReason, period].filter(Boolean).join(", ")),
   ];
 };
+
+const getPhotoRows = (photos: string[]) =>
+  Array.from(
+    { length: Math.ceil(photos.length / REPORT_PHOTOS_PER_ROW) },
+    (_, row) =>
+      photos.slice(
+        row * REPORT_PHOTOS_PER_ROW,
+        (row + 1) * REPORT_PHOTOS_PER_ROW,
+      ),
+  );
 
 // The branded PDF of a completed visit: everything recorded on it. It holds no prices, as the gang leader never receives them
 // CMP
@@ -138,11 +151,11 @@ const VisitReportDocument = ({
           />
         </ReportSection>
 
-        <ReportSection title="Outcome">
+        <ReportSection title="Outcome" keepTogether>
           <Text>{getOutcomeLabel(visit.outcome)}</Text>
         </ReportSection>
 
-        <ReportSection title="Visit summary">
+        <ReportSection title="Visit summary" keepTogether>
           <Text>{orEmpty(visit.summary)}</Text>
         </ReportSection>
 
@@ -288,9 +301,19 @@ const VisitReportDocument = ({
           )}
         </ReportSection>
 
-        <ReportSection title="Time sheet">
+        <ReportSection
+          title="Time sheet"
+          canSplitFirst={
+            (visit.visitTimeSheet[0]?.events.length ?? 0) >
+            REPORT_CARD_MAX_EVENTS
+          }
+        >
           {visit.visitTimeSheet.map((sheet, index) => (
-            <View key={index} style={REPORT_STYLES.card}>
+            <View
+              key={index}
+              style={REPORT_STYLES.card}
+              wrap={sheet.events.length > REPORT_CARD_MAX_EVENTS}
+            >
               <Text style={REPORT_STYLES.strong}>
                 {sheet.userDetails?.fullName ?? "Unknown user"} ·{" "}
                 {formatVisitClock(getWorkedMilliseconds(sheet, endedAt))} on
@@ -321,7 +344,11 @@ const VisitReportDocument = ({
 
         <ReportSection title="Risk assessments">
           {visit.riskAssessments.map((check) => (
-            <View key={check.riskAssessmentId} style={REPORT_STYLES.card}>
+            <View
+              key={check.riskAssessmentId}
+              style={REPORT_STYLES.card}
+              wrap={false}
+            >
               <Text style={REPORT_STYLES.strong}>
                 {check.hazardTitle}
                 {check.isCritical ? " · Critical" : ""}
@@ -340,13 +367,12 @@ const VisitReportDocument = ({
           ))}
         </ReportSection>
 
-        <ReportSection
-          title="Method statements"
-          keepTogether={
-            visit.methodStatements.length <= REPORT_KEEP_TOGETHER_ROWS
-          }
+        <View
+          style={REPORT_STYLES.section}
+          wrap={!(visit.methodStatements.length <= REPORT_KEEP_TOGETHER_ROWS)}
         >
           <ReportTable
+            sectionTitle="Method statements"
             columns={[
               { label: "Step", width: 8 },
               { label: "Title", width: 32 },
@@ -361,23 +387,35 @@ const VisitReportDocument = ({
             ])}
             emptyText="No method statement steps."
           />
-        </ReportSection>
+        </View>
 
         {photoSections.map(({ title, photos }) => (
           <ReportSection key={title} title={title}>
             {photos.length === 0 && (
               <Text style={REPORT_STYLES.muted}>No photos added.</Text>
             )}
-            <ReportPhotos photos={photos} images={images} />
+            {getPhotoRows(photos).map((row) => (
+              <ReportPhotos key={row[0]} photos={row} images={images} />
+            ))}
           </ReportSection>
         ))}
 
-        <ReportSection title="Leader notes">
+        <ReportSection
+          title="Leader notes"
+          canSplitFirst={
+            (visit.leaderNotes[0]?.description.length ?? 0) >
+            REPORT_NOTE_MAX_LENGTH
+          }
+        >
           {visit.leaderNotes.length === 0 && (
             <Text style={REPORT_STYLES.muted}>No leader notes.</Text>
           )}
           {visit.leaderNotes.map((note) => (
-            <View key={note._id} style={REPORT_STYLES.card}>
+            <View
+              key={note._id}
+              style={REPORT_STYLES.card}
+              wrap={note.description.length > REPORT_NOTE_MAX_LENGTH}
+            >
               <Text style={REPORT_STYLES.strong}>{note.title}</Text>
               <Text>{note.description}</Text>
               <Text style={REPORT_STYLES.muted}>
@@ -389,11 +427,12 @@ const VisitReportDocument = ({
           ))}
         </ReportSection>
 
-        <ReportSection
-          title="SOR lines"
-          keepTogether={(sorLines?.length ?? 0) <= REPORT_KEEP_TOGETHER_ROWS}
+        <View
+          style={REPORT_STYLES.section}
+          wrap={!((sorLines?.length ?? 0) <= REPORT_KEEP_TOGETHER_ROWS)}
         >
           <ReportTable
+            sectionTitle="SOR lines"
             columns={[
               { label: "Code", width: 14 },
               { label: "Description", width: 50 },
@@ -414,15 +453,16 @@ const VisitReportDocument = ({
                 : "SOR does not apply: this job has no contract."
             }
           />
-        </ReportSection>
+        </View>
 
-        <ReportSection
-          title="Materials used"
-          keepTogether={
-            (visit.materialsUsed?.length ?? 0) <= REPORT_KEEP_TOGETHER_ROWS
+        <View
+          style={REPORT_STYLES.section}
+          wrap={
+            !((visit.materialsUsed?.length ?? 0) <= REPORT_KEEP_TOGETHER_ROWS)
           }
         >
           <ReportTable
+            sectionTitle="Materials used"
             columns={[
               { label: "Material", width: 40 },
               { label: "Amount", width: 12 },
@@ -439,7 +479,7 @@ const VisitReportDocument = ({
             ])}
             emptyText="No material recorded."
           />
-        </ReportSection>
+        </View>
 
         <View style={REPORT_STYLES.footer} fixed>
           <Text>

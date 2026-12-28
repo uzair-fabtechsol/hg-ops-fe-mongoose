@@ -15,11 +15,9 @@ const ReportPhotos = ({ photos, images }: ReportPhotosProps) => {
   if (photos.length === 0) return null;
 
   return (
-    <View style={REPORT_STYLES.photos}>
+    <View style={REPORT_STYLES.photos} wrap={false}>
       {photos.map((photo) => (
-        <View key={photo} wrap={false}>
-          <Image src={images[photo]} style={REPORT_STYLES.photo} />
-        </View>
+        <Image key={photo} src={images[photo]} style={REPORT_STYLES.photo} />
       ))}
     </View>
   );

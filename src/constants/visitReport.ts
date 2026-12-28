@@ -9,8 +9,11 @@ export const REPORT_LOGO_URL = "/logo-hg.png";
 // NOTE: two families, as a font file holds only one character set. The second covers accented letters the first does not have
 export const REPORT_FONT_FAMILIES = ["Plus Jakarta Sans", "Plus Jakarta Ext"];
 
-// A table this short is kept on one page with its title
-export const REPORT_KEEP_TOGETHER_ROWS = 12;
+// NOTE: a block is moved to the next page whole, not cut. These are the sizes above which a block can be taller than a page, so it has to be split
+export const REPORT_KEEP_TOGETHER_ROWS = 20;
+export const REPORT_CARD_MAX_EVENTS = 25;
+export const REPORT_NOTE_MAX_LENGTH = 3000;
+export const REPORT_PHOTOS_PER_ROW = 3;
 
 // Photos are made smaller before they go into the PDF
 export const REPORT_PHOTO_MAX_PIXELS = 1200;

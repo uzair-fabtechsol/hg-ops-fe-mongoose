@@ -24,8 +24,10 @@ export type VisitReportDocumentProps = VisitReportData & {
 export type ReportSectionProps = {
   title: string;
   children: React.ReactNode;
-  // For a short section, so its title is never left alone at the end of a page
+  // For a section shorter than a page, so it is never cut
   keepTogether?: boolean;
+  // For a first block that can be taller than a page, so it is not forced onto one
+  canSplitFirst?: boolean;
 };
 
 export type ReportField = { label: string; value: string };
@@ -38,6 +40,8 @@ export type ReportTableProps = {
   columns: ReportColumn[];
   rows: string[][];
   emptyText: string;
+  // The title of a section that holds only this table, so it stays with the first row
+  sectionTitle?: string;
 };
 
 export type ReportPhotosProps = {
