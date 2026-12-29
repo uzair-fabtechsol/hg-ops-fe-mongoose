@@ -1040,7 +1040,29 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
-The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as below.
+The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
+
+| Status | Message                                                                                                             | When                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `403`  | `Only the leader of this gang can complete its visits`                                                              | Not the leader of the visit's gang        |
+| `400`  | `Only an ongoing visit can be completed. Start the timer of a planned visit first`                                  | The visit is not `ongoing`                |
+| `400`  | `This visit is blocked because a critical safety question was answered no. Contact the planner to remove the block` | The visit is blocked                      |
+| `400`  | `Submit the arrival at the field first. Work on a visit can only be recorded after the gang has arrived`            | No arrival submitted                      |
+| `400`  | `The visit cannot be completed until every risk assessment question is answered`                                    | A question has no answer                  |
+| `400`  | `The visit cannot be completed until at least one before photo is added`                                            | No before photo                           |
+| `400`  | `The visit cannot be completed until at least one after photo is added`                                             | No after photo                            |
+| `400`  | `The visit cannot be completed until the summary is added`                                                          | No summary                                |
+| `409`  | `The job visit was changed by another request. Please try again`                                                    | Changed at the same moment: read it again |
+
+A missing visit or gang returns the usual `404` messages.
+
+After a successful complete, call these in order:
+
+1. `POST /api/v1/job-visits/:id/branded-pdf/upload-url` to get the upload URL.
+2. `PUT` the PDF to that URL.
+3. `POST /api/v1/job-visits/:id/branded-pdf` with the `key`.
+
+If one of these fails, start again from step 1. Do not call complete again: the visit is already `completed`.
 
 ### Upload the Branded PDF
 
@@ -1084,18 +1106,6 @@ Every visit response then has `isPdfGenerated: true` and `brandedPdf`, a presign
 | `400`  | `The key must be the one of this visit's branded PDF. Upload the PDF and send its key` | Another key                               |
 | `400`  | `The branded PDF is already saved for this visit`                                      | Saved before                              |
 | `409`  | `The job visit was changed by another request. Please try again`                       | Changed at the same moment: read it again |
-
-A missing visit or gang returns the usual `404` messages.
-
-| Status | Message                                                                            | When                                      |
-| ------ | ---------------------------------------------------------------------------------- | ----------------------------------------- |
-| `403`  | `Only the leader of this gang can complete its visits`                             | Not the leader of the visit's gang        |
-| `400`  | `Only an ongoing visit can be completed. Start the timer of a planned visit first` | The visit is not `ongoing`                |
-| `400`  | `The visit cannot be completed until every risk assessment question is answered`   | A question has no answer                  |
-| `400`  | `The visit cannot be completed until at least one before photo is added`           | No before photo                           |
-| `400`  | `The visit cannot be completed until at least one after photo is added`            | No after photo                            |
-| `400`  | `The visit cannot be completed until the summary is added`                         | No summary                                |
-| `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again |
 
 A missing visit or gang returns the usual `404` messages.
 
