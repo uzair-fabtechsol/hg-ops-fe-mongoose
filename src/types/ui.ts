@@ -84,7 +84,7 @@ export type ColorLegendItem = {
 
 export type TimelineItem = {
   title: string;
-  description: ReactNode;
+  description: string;
   tone?: StatusTone;
 };
 

@@ -92,6 +92,9 @@ export const useRecordMaterialUsage = () => {
       clearMaterialsDraft(jobVisitId);
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
       queryClient.invalidateQueries({ queryKey: STOCK_MOVEMENT_KEYS.all });
+      queryClient.invalidateQueries({
+        queryKey: [...JOB_VISIT_KEYS.histories, jobVisitId],
+      });
       // Still saving until the visit shows what was recorded
       return queryClient.invalidateQueries({
         queryKey: JOB_VISIT_KEYS.details,

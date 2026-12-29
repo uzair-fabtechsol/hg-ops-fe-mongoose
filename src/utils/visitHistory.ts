@@ -5,7 +5,6 @@ import {
   VISIT_HISTORY_ITEM_KEYS,
   VISIT_HISTORY_PHOTO_FIELDS,
 } from "@/constants/visitHistory";
-import type { JobVisitHistoryChange } from "@/response-types/jobVisitResponseType";
 import type { VisitHistoryValueData } from "@/types/shared";
 import {
   camelToTitleCase,
@@ -68,16 +67,7 @@ export const getHistoryValue = (field: string, value: unknown) => {
   return result;
 };
 
-// "Summary", or for a value of an item "Question “Is the roof safe?” · Answer"
+// "Summary", or for a value inside an item "Question · Answer". The item's own name has its own column
 // FUNCTION
-export const getHistoryChangeLabel = ({
-  field,
-  itemLabel,
-}: JobVisitHistoryChange) => {
-  const [list, key] = field.split(".");
-  const name = itemLabel
-    ? `${getFieldLabel(list)} “${itemLabel}”`
-    : getFieldLabel(list);
-
-  return key ? `${name} · ${getFieldLabel(key)}` : name;
-};
+export const getHistoryFieldLabel = (field: string) =>
+  field.split(".").map(getFieldLabel).join(" · ");

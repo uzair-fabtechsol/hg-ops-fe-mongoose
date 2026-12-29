@@ -5,6 +5,14 @@ import type { StatusTone } from "@/types/ui";
 // CONSTANTS
 export const VISIT_HISTORY_PER_PAGE = 10;
 
+// The columns of the changes of one entry, with fixed widths so they line up from entry to entry
+export const VISIT_HISTORY_COLUMNS = [
+  { label: "Field", className: "w-1/5 px-4" },
+  { label: "Item", className: "w-1/5 px-4" },
+  { label: "Before", className: "w-[30%] px-4" },
+  { label: "After", className: "w-[30%] px-4" },
+];
+
 export const VISIT_HISTORY_ACTIONS: Record<
   JobVisitHistoryAction,
   { label: string; tone: StatusTone }

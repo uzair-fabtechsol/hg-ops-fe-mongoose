@@ -1,4 +1,7 @@
-import type { JobVisitTimeCorrection } from "@/response-types/jobVisitResponseType";
+import type {
+  JobVisitHistoryEntry,
+  JobVisitTimeCorrection,
+} from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 
 import type {
@@ -105,6 +108,8 @@ export type VisitTimeCorrectionsProps = {
 };
 
 export type VisitHistoryProps = { visitId: string };
+
+export type VisitHistoryEntryProps = { entry: JobVisitHistoryEntry };
 
 // One old or new value of a history change, ready to show
 export type VisitHistoryValueData = {

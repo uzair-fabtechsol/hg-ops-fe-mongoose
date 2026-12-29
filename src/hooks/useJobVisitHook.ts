@@ -235,6 +235,10 @@ const useSaveTimerVisit = () => {
     );
     // NOTE: starting the timers moves the visit to ongoing, so the lists are old
     queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.list });
+    // NOTE: every change adds an entry to the history of the visit
+    queryClient.invalidateQueries({
+      queryKey: [...JOB_VISIT_KEYS.histories, jobVisitId],
+    });
   };
 };
 
@@ -793,7 +797,11 @@ export const useAddJobVisitSorLines = () => {
     // NOTE: read both lists again after a failure too, as a line may have been added elsewhere
     onSettled: (_response, _error, { jobVisitId }) =>
       Promise.all(
-        [JOB_VISIT_KEYS.sorLines, JOB_VISIT_KEYS.availableSorLines].map((key) =>
+        [
+          JOB_VISIT_KEYS.sorLines,
+          JOB_VISIT_KEYS.availableSorLines,
+          JOB_VISIT_KEYS.histories,
+        ].map((key) =>
           queryClient.invalidateQueries({ queryKey: [...key, jobVisitId] }),
         ),
       ),
@@ -815,9 +823,11 @@ export const useUpdateJobVisitSorLine = () => {
     },
     // NOTE: read again after a failure too, as the line may have been changed elsewhere
     onSettled: (_response, _error, { jobVisitId }) =>
-      queryClient.invalidateQueries({
-        queryKey: [...JOB_VISIT_KEYS.sorLines, jobVisitId],
-      }),
+      Promise.all(
+        [JOB_VISIT_KEYS.sorLines, JOB_VISIT_KEYS.histories].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [...key, jobVisitId] }),
+        ),
+      ),
   });
 };
 
@@ -1069,6 +1079,8 @@ export const useGetJobVisitHistories = (
     queryKey: [...JOB_VISIT_KEYS.histories, jobVisitId, query],
     queryFn: () => getJobVisitHistories(jobVisitId, query),
     enabled: Boolean(jobVisitId),
+    // NOTE: other people change the visit too, so it is read again every time it is shown
+    staleTime: 0,
     // The current entries stay on screen while another page loads
     placeholderData: keepPreviousData,
   });
