@@ -12,6 +12,7 @@ import FormSelectField from "@/components/common/FormSelectField";
 import FormTextareaField from "@/components/common/FormTextareaField";
 import {
   COMPLETE_VISIT_SCHEMA,
+  REPORT_FAILED_CLOSE_MS,
   VISIT_OUTCOME_OPTIONS,
 } from "@/constants/operativeJob";
 import {
@@ -24,8 +25,6 @@ import type {
   CompleteVisitDialogProps,
   CompleteVisitValues,
 } from "@/types/operative";
-
-import SaveVisitReportButton from "./SaveVisitReportButton";
 
 // The gang leader ends the visit with its outcome. The branded PDF of the visit is then made, uploaded and saved.
 // NOTE: mount it only while it is open, so it always starts empty
@@ -64,7 +63,8 @@ const CompleteVisitDialog = ({
       await saveReport.mutateAsync({ jobVisitId: visitId, key });
       onClose();
     } catch {
-      // The hooks show the error, and the dialog offers to try again
+      // NOTE: the hooks show the error. The dialog then closes, and the report is saved from the visit page
+      setTimeout(onClose, REPORT_FAILED_CLOSE_MS);
     }
   };
 
@@ -90,21 +90,12 @@ const CompleteVisitDialog = ({
         description="The visit is completed."
         // NOTE: Escape or a click outside must not hide a request in progress
         isLocked={isReporting}
-        footer={
-          hasReportFailed && (
-            <SaveVisitReportButton
-              visitId={visitId}
-              label="Try again"
-              onSaved={onClose}
-            />
-          )
-        }
       >
-        {hasReportFailed && !isReporting ? (
+        {hasReportFailed ? (
           <AppAlert
             variant="danger"
-            title="The visit report was not saved"
-            description="Check your connection and try again. You can also save the report later from the visit page."
+            title="The PDF part failed"
+            description="Save it with the Save report button on the visit."
           />
         ) : (
           <>

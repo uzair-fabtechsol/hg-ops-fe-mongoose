@@ -302,3 +302,6 @@ export const VISIT_BLOCKED_STEP = "Ask the planner to remove the block";
 
 // How often a blocked visit is read again, to see whether the block was removed
 export const BLOCKED_VISIT_REFETCH_MS = 30_000;
+
+// How long the dialog shows that the PDF failed before it closes
+export const REPORT_FAILED_CLOSE_MS = 500;

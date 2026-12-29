@@ -12,11 +12,7 @@ import type { SaveVisitReportButtonProps } from "@/types/operative";
 
 // Saves the branded PDF of a completed visit that has none: a new upload link, then the upload, then the key
 // CMP
-const SaveVisitReportButton = ({
-  visitId,
-  label,
-  onSaved,
-}: SaveVisitReportButtonProps) => {
+const SaveVisitReportButton = ({ visitId }: SaveVisitReportButtonProps) => {
   // VARS
   const createUploadUrl = useCreateJobVisitBrandedPdfUploadUrl();
   const uploadReport = useUploadJobVisitBrandedPdf();
@@ -33,7 +29,6 @@ const SaveVisitReportButton = ({
 
       await uploadReport.mutateAsync({ jobVisitId: visitId, uploadUrl });
       await saveReport.mutateAsync({ jobVisitId: visitId, key });
-      onSaved?.();
     } catch {
       // The hooks show the error, and the button can be pressed again
     }
@@ -46,7 +41,7 @@ const SaveVisitReportButton = ({
       leftIcon={<AppIcon icon={FileUp} inheritColor />}
       onClick={handleSave}
     >
-      {label}
+      Save report
     </AppButton>
   );
 };

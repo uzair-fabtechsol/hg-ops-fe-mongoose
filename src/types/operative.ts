@@ -335,8 +335,6 @@ export type CompleteVisitValues = z.infer<typeof COMPLETE_VISIT_SCHEMA>;
 
 export type SaveVisitReportButtonProps = {
   visitId: string;
-  label: string;
-  onSaved?: () => void;
 };
 
 export type CompleteVisitDialogProps = {

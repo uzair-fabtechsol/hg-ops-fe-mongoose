@@ -91,9 +91,7 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
                 <StatusBadge label="Out of range" tone="danger" />
               )}
               {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
-              {canShowSaveReport && (
-                <SaveVisitReportButton visitId={visitId} label="Save report" />
-              )}
+              {canShowSaveReport && <SaveVisitReportButton visitId={visitId} />}
               {canShowComplete && (
                 <AppButton
                   disabled={missingStep !== null}
