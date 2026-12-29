@@ -2,6 +2,7 @@
 import { NO_REFERENCE_LABEL } from "@/constants/job";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { JobVisitResponseData } from "@/response-types/jobVisitResponseType";
+import { formatDuration } from "@/utils/date";
 import {
   camelToTitleCase,
   formatDate,
@@ -21,6 +22,29 @@ export const getOutcomeLabel = (outcome: JobVisitResponseData["outcome"]) => {
 };
 
 // FUNCTION
+// The arrival time, with how long after the leader's timer started the gang arrived
+const getArrivalLabel = ({
+  arrivedAtFieldAt,
+  visitTimeSheet,
+}: JobVisitResponseData) => {
+  if (!arrivedAtFieldAt) return EMPTY_VALUE;
+
+  // NOTE: only the leader can start timers, so the leader's time sheet is the one its own person started. This also covers a stand-in leader.
+  const leaderStartedAt = visitTimeSheet?.find(
+    ({ userDetails, events }) =>
+      userDetails && events[0]?.byUserDetails?._id === userDetails._id,
+  )?.startedAt;
+  const arrival = formatDateTime(arrivedAtFieldAt);
+
+  if (!leaderStartedAt) return arrival;
+
+  const travelTime =
+    new Date(arrivedAtFieldAt).getTime() - new Date(leaderStartedAt).getTime();
+
+  return `${arrival} (${formatDuration(travelTime)} after start)`;
+};
+
+// FUNCTION
 export const getVisitItems = (visit: JobVisitResponseData) => [
   { label: "Visit code", value: visit.code },
   { label: "Visit date", value: formatUtcDate(visit.visitDate) },
@@ -30,12 +54,7 @@ export const getVisitItems = (visit: JobVisitResponseData) => [
     label: "Date range",
     value: visit.isOutOfRange ? "Out of range" : "In range",
   },
-  {
-    label: "Arrived at field",
-    value: visit.arrivedAtFieldAt
-      ? formatDateTime(visit.arrivedAtFieldAt)
-      : EMPTY_VALUE,
-  },
+  { label: "Arrived at field", value: getArrivalLabel(visit) },
   { label: "Outcome", value: getOutcomeLabel(visit.outcome) },
   { label: "Notes", value: visit.notes ?? EMPTY_VALUE },
   { label: "Created", value: formatDate(visit.createdAt) },
