@@ -59,7 +59,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `GET`    | `/api/v1/job-visits/:id/sor-lines/available`                                  | `200 Available SOR lines retrieved successfully`, `data.sorLines`, `data.pagination`         |
 | `POST`   | `/api/v1/job-visits/:id/sor-lines`                                            | `201 SOR lines added to the job visit successfully`, `data.sorLines`                         |
 | `POST`   | `/api/v1/job-visits/:id/arrived-at-field`                                     | `200 Arrival at the field submitted successfully`, `data.jobVisit`                           |
-| `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`, `data.pdfUploadUrl`                 |
+| `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`                                      |
 | `POST`   | `/api/v1/job-visits/:id/branded-pdf/upload-url`                               | `200 Branded PDF upload URL created successfully`, `data.pdfUploadUrl`                       |
 | `POST`   | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF saved successfully`, `data.jobVisit`                                        |
 | `GET`    | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF retrieved successfully`, `data.pdfUrl`                                      |
@@ -1040,11 +1040,11 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
-The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit` and `data.pdfUploadUrl`.
+The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as below.
 
 ### Upload the Branded PDF
 
-`data.pdfUploadUrl` is where to upload the branded PDF of this visit:
+`POST /api/v1/job-visits/:id/branded-pdf/upload-url`, no body, only for the roofing operative who leads the visit's gang today, on a `completed` visit whose PDF is not saved yet. Success is `200 Branded PDF upload URL created successfully` with `data.pdfUploadUrl`:
 
 ```json
 {
@@ -1054,11 +1054,7 @@ The status becomes `completed` for every outcome type, `outcome` is saved, and e
 }
 ```
 
-`PUT` the file to `uploadUrl` with the headers `Content-Type: application/pdf` and `If-None-Match: *`; S3 refuses any other type, and an upload without both headers. The PDF can be uploaded only once: when S3 answers `412 Precondition Failed`, the file is already there, so do not upload it again, only save the key. The URL works for 5 minutes and a new one can be requested with the API below. After S3 answers the `PUT` with `200`, save the key with the API below.
-
-### Get a New Upload URL
-
-`POST /api/v1/job-visits/:id/branded-pdf/upload-url`, no body, only for the roofing operative who leads the visit's gang today, on a `completed` visit whose PDF is not saved yet. Use it when the URL of the complete response expired or the upload failed. Success is `200 Branded PDF upload URL created successfully` with `data.pdfUploadUrl`, in the same shape as above. Upload and save it the same way.
+`PUT` the file to `uploadUrl` with the headers `Content-Type: application/pdf` and `If-None-Match: *`; S3 refuses an upload without `If-None-Match`. The PDF can be uploaded only once: when S3 answers `412 Precondition Failed`, the file is already there, so do not upload it again, only save the key. The URL works for 5 minutes; call this API again for a new one. After S3 answers the `PUT` with `200`, save the key with the API below.
 
 | Status | Message                                                               | When                               |
 | ------ | --------------------------------------------------------------------- | ---------------------------------- |
@@ -1076,7 +1072,7 @@ A missing visit or gang returns the usual `404` messages.
 { "key": "job-visits/6650f1a2b3c4d5e6f7a8b9c0/branded-pdf.pdf" }
 ```
 
-`key` is `data.pdfUploadUrl.key` of the complete or upload URL response. The API does not check that the file is in S3, so send it only after a successful upload. Success is `200 Branded PDF saved successfully` with `data.jobVisit`.
+`key` is `data.pdfUploadUrl.key` of the upload URL response. The API does not check that the file is in S3, so send it only after a successful upload. Success is `200 Branded PDF saved successfully` with `data.jobVisit`.
 
 Every visit response then has `isPdfGenerated: true` and `brandedPdf`, a presigned read URL valid for 5 minutes. Before that they are `false` and `null`.
 

@@ -1041,18 +1041,9 @@ export interface CompleteJobVisitRequestBody {
   description: string;
 }
 
-// Where to upload the branded PDF of the completed visit. PUT the file to
-// uploadUrl with the headers Content-Type: application/pdf and If-None-Match: *
-// within expiresInSeconds. 412 from S3 means the PDF is already uploaded. A new URL can be requested with API 51
-export interface JobVisitBrandedPdfUploadUrl {
-  key: string;
-  uploadUrl: string;
-  expiresInSeconds: number;
-}
-
+// The upload URL of the branded PDF is not returned here: request it with API 51
 export interface CompleteJobVisitResponseData {
   jobVisit: JobVisitResponseData;
-  pdfUploadUrl: JobVisitBrandedPdfUploadUrl;
 }
 
 export type CompleteJobVisitResponse =
@@ -1120,7 +1111,7 @@ export type SubmitJobVisitFieldArrivalResponse =
 // Only the leader of the visit's gang, on a completed visit, once. Send it
 // after S3 answered the PUT of the PDF with 200 (or 412)
 export interface SubmitJobVisitBrandedPdfRequestBody {
-  // data.pdfUploadUrl.key of the complete (API 44) or upload URL (API 51) response
+  // data.pdfUploadUrl.key of the upload URL (API 51) response
   key: string;
 }
 
@@ -1161,8 +1152,17 @@ export type UnblockJobVisitResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 51: POST /api/v1/job-visits/:id/branded-pdf/upload-url (New PDF upload URL)
+// API 51: POST /api/v1/job-visits/:id/branded-pdf/upload-url (PDF upload URL)
 // ============================================================================
+
+// Where to upload the branded PDF of the completed visit. PUT the file to
+// uploadUrl with the headers Content-Type: application/pdf and If-None-Match: *
+// within expiresInSeconds. 412 from S3 means the PDF is already uploaded
+export interface JobVisitBrandedPdfUploadUrl {
+  key: string;
+  uploadUrl: string;
+  expiresInSeconds: number;
+}
 
 // No request body. Only the leader of the visit's gang, on a completed visit
 // whose PDF is not saved yet

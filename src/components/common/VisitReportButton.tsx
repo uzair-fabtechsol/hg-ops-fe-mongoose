@@ -3,9 +3,9 @@ import { FileText } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
-import { toast } from "@/components/ui/toast";
 import { useViewJobVisitBrandedPdf } from "@/hooks/useJobVisitHook";
 import type { VisitReportButtonProps } from "@/types/shared";
+import { openBlankTab } from "@/utils/tab";
 
 // Opens the saved branded PDF of a visit in a new tab
 // CMP
@@ -15,15 +15,9 @@ const VisitReportButton = ({ visitId }: VisitReportButtonProps) => {
 
   // FUNCTIONS
   const handleView = async () => {
-    // NOTE: the tab is opened during the click, because browsers block one opened after a request
-    const tab = window.open("", "_blank");
+    const tab = openBlankTab();
 
-    if (!tab) {
-      toast.add({ type: "error", title: "Allow pop-ups to view the report" });
-      return;
-    }
-
-    tab.opener = null;
+    if (!tab) return;
 
     try {
       const { data } = await getReportUrl(visitId);

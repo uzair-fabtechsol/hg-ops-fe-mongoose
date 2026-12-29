@@ -9,6 +9,7 @@ import {
 import {
   BLOCKED_VISIT_REFETCH_MS,
   REPORT_SOR_PAGE_SIZE,
+  REPORT_UPLOAD_URL_RETRIES,
 } from "@/constants/operativeJob";
 import { JOB_KEYS } from "@/hooks/useJobHook";
 import type {
@@ -900,6 +901,8 @@ export const useCreateJobVisitBrandedPdfUploadUrl = () =>
   useMutation({
     mutationKey: JOB_VISIT_KEYS.createBrandedPdfUploadUrl,
     mutationFn: createJobVisitBrandedPdfUploadUrl,
+    // NOTE: the error is shown only after the last try fails
+    retry: REPORT_UPLOAD_URL_RETRIES,
     onSuccess: (response) => {
       handleApiSuccess(response);
     },

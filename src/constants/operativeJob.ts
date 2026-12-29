@@ -305,3 +305,7 @@ export const BLOCKED_VISIT_REFETCH_MS = 30_000;
 
 // How long the dialog shows that the PDF failed before it closes
 export const REPORT_FAILED_CLOSE_MS = 500;
+// The upload link of the branded PDF is asked for at most twice: one retry
+export const REPORT_UPLOAD_URL_RETRIES = 1;
+// Shown in the new tab until the saved report opens in it
+export const REPORT_TAB_MESSAGE = "Creating the visit report…";
