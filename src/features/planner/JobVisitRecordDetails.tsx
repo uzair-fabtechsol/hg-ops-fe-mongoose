@@ -3,6 +3,7 @@ import {
   Ban,
   CalendarClock,
   CalendarPlus,
+  Clock,
   LockOpen,
   PencilLine,
   Trash2,
@@ -54,6 +55,7 @@ import VisitPhotoGrid from "./VisitPhotoGrid";
 import VisitRiskAssessments from "./VisitRiskAssessments";
 import VisitSorLines from "./VisitSorLines";
 import VisitTimeSheet from "./VisitTimeSheet";
+import VisitTimeSheetDialog from "./VisitTimeSheetDialog";
 import VisitStatusDialog from "./VisitStatusDialog";
 
 // Everything about the job visit with this ID
@@ -69,6 +71,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isRescheduling, setIsRescheduling] = useState(false);
+  const [isTimeOpen, setIsTimeOpen] = useState(false);
   const [statusAction, setStatusAction] = useState<VisitStatusAction | null>(
     null,
   );
@@ -245,6 +248,13 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
             {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
+            <AppButton
+              variant="outline"
+              leftIcon={<AppIcon icon={Clock} inheritColor />}
+              onClick={() => setIsTimeOpen(true)}
+            >
+              Edit time
+            </AppButton>
             {isBlocked && (
               <AppButton
                 leftIcon={<AppIcon icon={LockOpen} inheritColor />}
@@ -327,6 +337,12 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
           job={jobResponse?.data.job}
           visit={visit}
           onClose={() => setIsRescheduling(false)}
+        />
+      )}
+      {isTimeOpen && (
+        <VisitTimeSheetDialog
+          timeSheets={visit.visitTimeSheet ?? []}
+          onClose={() => setIsTimeOpen(false)}
         />
       )}
       {statusAction && (

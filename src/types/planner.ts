@@ -587,6 +587,10 @@ export type VisitTimeSheetProps = {
   timeSheets: JobVisitTimeSheet[];
 };
 
+export type VisitTimeSheetDialogProps = VisitTimeSheetProps & {
+  onClose: () => void;
+};
+
 export type VisitSorLinesProps = {
   visitId: string;
 };
