@@ -562,7 +562,7 @@ export interface UpdateJobVisitRiskAssessmentAnswerRequestBody {
   answer: "yes" | "no";
   // The complete list the answer will have afterwards, up to 5. Each entry is
   // either the URL the visit returned for a photo to keep, exactly as received,
-  // or the key of a new upload (API 13). Photos left out are deleted for good.
+  // or the key of a new upload (API 13). Photos left out leave the answer (their files are kept for the history).
   // At least one when the question has isPhotoRequired, none when it does not. Default []
   photos?: string[];
 }
@@ -708,7 +708,7 @@ export type GetJobVisitLeaderNoteResponse =
 
 // API 25: DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note deleted successfully)
 // Only the leader of the visit's gang, on a planned or ongoing visit whose timer is started
-// and not stopped. No body. The note and its images are deleted for good.
+// and not stopped. No body. The note and its images are kept only in the history.
 // Returns data.jobVisit (the shape of the visit above)
 
 // API 26: PATCH /api/v1/job-visits/:id/leader-notes/:leaderNoteId (200 Job visit leader note changed successfully)
@@ -800,7 +800,7 @@ export type GetJobVisitBeforePhotosResponse =
 export interface DeleteJobVisitBeforePhotosRequestBody {
   // From 1 to 20. Each is the URL exactly as the visit or API 30 returned it
   // (the key from API 28 also works). Nothing is deleted if one is not on the
-  // visit. The files are deleted from S3 for good
+  // visit. The files are kept for the history
   photos: string[];
 }
 
@@ -874,7 +874,7 @@ export type GetJobVisitAfterPhotosResponse =
 export interface DeleteJobVisitAfterPhotosRequestBody {
   // From 1 to 20. Each is the URL exactly as the visit or API 34 returned it
   // (the key from API 32 also works). Nothing is deleted if one is not on the
-  // visit. The files are deleted from S3 for good
+  // visit. The files are kept for the history
   photos: string[];
 }
 
@@ -1194,5 +1194,97 @@ export type ChangeJobVisitTimesResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Job visit times changed successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 53: GET /api/v1/job-visits/:id/history (What happened on a visit)
+// ============================================================================
+
+// A roofing planner, or the operative who leads the visit's gang today
+
+export type JobVisitHistoryAction =
+  | "created"
+  | "updated"
+  | "deleted"
+  | "cancelled"
+  | "postponed"
+  | "rescheduled"
+  | "timersStarted"
+  | "timerPaused"
+  | "timersPaused"
+  | "timerResumed"
+  | "timersResumed"
+  | "timerStoppedEarly"
+  | "timesCorrected"
+  | "arrivedAtField"
+  | "riskAssessmentAnswered"
+  | "riskAssessmentAnswerChanged"
+  | "riskAssessmentAdded"
+  | "riskAssessmentChanged"
+  | "riskAssessmentDeleted"
+  | "methodStatementAdded"
+  | "methodStatementChanged"
+  | "methodStatementDeleted"
+  | "leaderNoteAdded"
+  | "leaderNoteChanged"
+  | "leaderNoteDeleted"
+  | "beforePhotosAdded"
+  | "beforePhotosDeleted"
+  | "afterPhotosAdded"
+  | "afterPhotosDeleted"
+  | "summaryAdded"
+  | "summaryChanged"
+  | "summaryDeleted"
+  | "sorQuantityRecorded"
+  | "sorLinesAdded"
+  | "materialRecorded"
+  | "completed"
+  | "brandedPdfSaved"
+  | "unblocked";
+
+// One changed value of a visit
+export interface JobVisitHistoryChange {
+  // A field of the visit ("summary"), a list ("leaderNotes") or a value inside
+  // an item of a list ("riskAssessments.answer")
+  field: string;
+  // The item of a list that changed, null for a field of the visit
+  itemId: string | null;
+  // Its readable name, null for a field of the visit
+  itemLabel: string | null;
+  // The old and new value, their shape depends on field. null when there was
+  // none, or it was removed. A file is a signed URL valid for 5 minutes
+  from: unknown;
+  to: unknown;
+}
+
+export interface JobVisitHistoryEntry {
+  _id: string;
+  jobVisitId: string;
+  action: JobVisitHistoryAction;
+  changes: JobVisitHistoryChange[];
+  // Set for a pause, a cancel or postpone and a time correction
+  reason: string | null;
+  // null when the user no longer exists
+  byUserDetails: JobVisitUser | null;
+  // ISO 8601 date-time string, when it happened
+  createdAt: string;
+}
+
+export interface GetJobVisitHistoriesQueryParams {
+  action?: JobVisitHistoryAction;
+  // Default 1
+  page?: number;
+  // 1 to 100, default 10
+  limit?: number;
+  sortBy?: "createdAt";
+  // Default "desc"
+  sortOrder?: "asc" | "desc";
+}
+
+export type GetJobVisitHistoriesResponse =
+  | SuccessApiResponse<
+      { jobVisitHistories: JobVisitHistoryEntry[]; pagination: Pagination },
+      "Job visit history retrieved successfully"
     >
   | ApiErrorResponse;

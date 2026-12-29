@@ -35,6 +35,8 @@ import type {
   DeleteJobVisitResponse,
   GetJobVisitBeforePhotosResponse,
   GetJobVisitResponse,
+  GetJobVisitHistoriesQueryParams,
+  GetJobVisitHistoriesResponse,
   GetJobVisitBrandedPdfResponse,
   UnblockJobVisitResponse,
   JobVisitTimerResponseData,
@@ -912,6 +914,20 @@ export const rescheduleJobVisit = async ({
   const response = await axiosClient.patch<Success<RescheduleJobVisitResponse>>(
     `/job-visits/${jobVisitId}/reschedule`,
     body,
+  );
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/history. A planner, or the operative who leads the visit's gang today
+// FUNCTION
+export const getJobVisitHistories = async (
+  jobVisitId: string,
+  query: GetJobVisitHistoriesQueryParams,
+) => {
+  const response = await axiosClient.get<Success<GetJobVisitHistoriesResponse>>(
+    `/job-visits/${jobVisitId}/history`,
+    { params: query },
   );
 
   return response.data;

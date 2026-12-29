@@ -1186,7 +1186,7 @@ npm install @aws-sdk/s3-request-presigner
 
 ## Step 42: Answer Once, Update Separately
 
-**Action:** Api 12 now only gives the first answer of a question. A new API changes an answer and deletes the photos taken off it. No new packages.
+**Action:** Api 12 now only gives the first answer of a question. A new API changes an answer and the photos on it. No new packages.
 
 | Api | Method | Path                                                               |
 | --- | ------ | ------------------------------------------------------------------ |
@@ -1195,9 +1195,8 @@ npm install @aws-sdk/s3-request-presigner
 - **Api 12:** refuses a question that already has an answer (`400`), and its save is guarded so two first answers at the same moment cannot both win (`409`).
 - **Api 14 rules:** the same leader, planned-visit and question checks as Api 12 (one shared helper, `getVisitForRiskAssessmentChangeService`, also used by the photo upload URLs API), and the question must already be answered.
 - **`photos` is the whole final list.** An entry is a photo already on the answer (its stored key, or the signed URL the visit returned: the key is read from the URL path and must be on the answer) or a key of a new upload for this question. Any other value, or a repeat, is refused with `400` before anything is saved.
-- **Save:** one `updateOne` guarded by the answer and photos that were read, so a concurrent change gives `409` and nothing is deleted.
-- **Deleting:** after the save, each key taken off the answer is deleted with `deleteS3ObjectService`. A failed delete is logged (`S3 DELETE FAILED`) and does not fail the request: the answer is already saved and the file only stays in S3.
-- **IAM:** the policy of the S3 user must also allow `s3:DeleteObject` on `job-visits/*`.
+- **Save:** one `updateOne` guarded by the answer and photos that were read, so a concurrent change gives `409`.
+- **Removed photos:** their files stay in S3, because the visit history still shows them (the visit history step). The app deletes no object, so the S3 user needs no `s3:DeleteObject`.
 - **Audit log:** "Job visit risk assessment answer updated".
 
 ## Step 43: Visit-Only Questions and Steps
@@ -1207,6 +1206,16 @@ npm install @aws-sdk/s3-request-presigner
 - **Storage:** they are added to the visit's own `riskAssessments` and `methodStatements` arrays with `isCustom: true` and a new `ObjectId` as `riskAssessmentId` / `methodStatementId`. The catalogues are not touched, so the existing answer, photo and update APIs work on them unchanged.
 - **Rules (one shared helper, `getVisitForCustomRamsChangeService`):** the leader of the visit's gang today, a `planned` visit, and a timer that is started and not stopped (some `visitTimeSheet` entry has `startedAt` and no `endedAt`).
 - **RAMS completed:** adding a question sets `ramsCompleted` to `false` in the same update. Deleting the last unanswered question runs the same check as the answer API and may set it to `true`.
-- **Change or delete:** only `isCustom` items; a question that has an answer is locked, so deleting never has photos to remove from S3.
+- **Change or delete:** only `isCustom` items; a question that has an answer is locked, so deleting never removes photos.
 - **Concurrency:** every write is guarded by the visit's `updatedAt` and, for an existing item, an `$elemMatch` on its id, `isCustom` and (for a question) `answer: null`; a miss is `409`.
 - **Audit log:** one action for each of the six.
+
+## Step 44: Visit History
+
+**Action:** Every change of a job visit is saved as one entry in the `jobVisitHistories` collection, and Api 53 (`GET /api/v1/job-visits/:id/history`) lists them. No new packages and no migration.
+
+- **Storage:** its own collection, not embedded in the visit: it grows without limit and outlives a deleted visit. Entries are never edited.
+- **Writing:** every write of a visit goes through `changeJobVisitWithHistoryService`, which reads the visit, makes the change, reads it again and saves the difference, all in one transaction. A new write of a visit must go through it too, and add its action to `JOB_VISIT_HISTORY_ACTIONS`. A new field or list of a visit must be added to the `JOB_VISIT_HISTORY_*` constants, or its changes are not recorded.
+- **Replica set:** transactions need MongoDB to run as a replica set (Atlas does).
+- **Files:** a photo or image removed from a visit is no longer deleted from S3, so the history can still show it.
+- **Old data:** changes made before this step have no history.

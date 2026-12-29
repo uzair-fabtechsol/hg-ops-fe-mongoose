@@ -23,7 +23,7 @@ const Timeline = ({ items }: TimelineProps) => {
             )}
           />
           <p className="font-semibold">{title}</p>
-          <p className="text-muted-foreground">{description}</p>
+          <div className="text-muted-foreground">{description}</div>
         </li>
       ))}
     </ol>

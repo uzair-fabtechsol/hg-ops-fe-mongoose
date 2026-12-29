@@ -342,6 +342,8 @@ export interface DeleteUserBlockedErrorData {
   gangHistories: number;
   // Job change history entries this user made
   jobHistories: number;
+  // Visit history entries this user made
+  jobVisitHistories: number;
   auditLogs: number;
   rateChanges: number;
 }

@@ -1,9 +1,12 @@
 // IMPORTS
+import { History } from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
 import PageFlexCol from "@/components/common/PageFlexCol";
+import SectionCard from "@/components/common/SectionCard";
 import SegmentedToggle from "@/components/common/SegmentedToggle";
+import VisitHistory from "@/components/common/VisitHistory";
 import {
   JOB_WORKSPACE_TABS,
   VISIT_BLOCKED_STEP,
@@ -98,6 +101,13 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
       {view === "sor" && showsSor && <JobSorTab visitId={visitId} />}
       {view === "rams" && <JobRamsTab visitId={visitId} />}
       {view === "clock" && <Clock visitId={visitId} />}
+
+      {/* NOTE: the server gives the history to the gang leader only */}
+      {isLeader && (
+        <SectionCard title="Visit history" icon={History}>
+          <VisitHistory visitId={visitId} />
+        </SectionCard>
+      )}
     </PageFlexCol>
   );
 };

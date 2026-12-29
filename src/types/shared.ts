@@ -103,3 +103,17 @@ export type VisitReportButtonProps = {
 export type VisitTimeCorrectionsProps = {
   corrections: JobVisitTimeCorrection[];
 };
+
+export type VisitHistoryProps = { visitId: string };
+
+// One old or new value of a history change, ready to show
+export type VisitHistoryValueData = {
+  lines: string[];
+  photos: string[];
+  fileUrl: string | null;
+};
+
+export type VisitHistoryValueProps = {
+  value: VisitHistoryValueData;
+  title: string;
+};

@@ -5,11 +5,12 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 ## 1. General Rules
 
 - Every response is `{ status, message, data }`.
-- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause` and `resume` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader, and the list of SOR lines not on the visit (`GET /api/v1/job-visits/:id/sor-lines/available`) is for that leader only, as is adding extra SOR lines (`POST /api/v1/job-visits/:id/sor-lines`). Completing a visit (`POST /api/v1/job-visits/:id/complete`) is also for that leader only. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
+- **Signed in**, with the `accessToken` cookie (send credentials). Every endpoint is for roofing planners only, except the list (`GET /api/v1/job-visits`) and the details (`GET /api/v1/job-visits/:id`), which roofing operatives can also call, and the timer endpoints (`POST /api/v1/job-visits/:id/timers/start`, `pause` and `resume` for everyone at once, and `POST /api/v1/job-visits/:id/timers/:userId/pause`, `resume` and `left-early` for one person) the photo upload URLs (`POST /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/photo-upload-urls`) the answer update (`PATCH /api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`), the before photos (`POST /api/v1/job-visits/:id/before-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/before-photos`), the after photos (`POST /api/v1/job-visits/:id/after-photos/photo-upload-urls`, `POST`, `GET` and `DELETE /api/v1/job-visits/:id/after-photos`), the summary (`POST`, `GET`, `PATCH` and `DELETE /api/v1/job-visits/:id/summary`), and the leader notes (`POST /api/v1/job-visits/:id/leader-notes` and `POST /api/v1/job-visits/:id/leader-notes/image-upload-urls`, `PATCH` and `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`), and the SOR quantity (`PATCH /api/v1/job-visits/:id/sor-lines/:lineId`), which only the roofing operative who leads the visit's gang can call. The SOR line list (`GET /api/v1/job-visits/:id/sor-lines`) is for planners and that leader, and the list of SOR lines not on the visit (`GET /api/v1/job-visits/:id/sor-lines/available`) is for that leader only, as is adding extra SOR lines (`POST /api/v1/job-visits/:id/sor-lines`). Completing a visit (`POST /api/v1/job-visits/:id/complete`) is also for that leader only. The history (`GET /api/v1/job-visits/:id/history`, section 26) is for planners and that leader. Every other role, `administrator` included, gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md), as are the origin check and rate limit.
 - An invalid or unknown field or parameter returns `400 Validation failed` with `data.errors[{ field, message }]`. `status`, `jobVisitType`, `visitNumber` and `gangId` are not fields you can send: a new visit is always `planned`, the server sets the number, and the visit uses the job's gang.
 - **Looked-up records.** A visit carries `jobDetails` and `gangDetails` instead of `jobId` and `gangId`. The ids are `jobDetails._id` and `gangDetails._id`.
 - **Arrival at the field.** After starting the timers the gang travels to the site. Until the leader submits the arrival (section 24), `arrivedAtFieldAt` is `null` and no work can be recorded on the visit. After arriving, the safety questions come first, then the before photos (section 24).
 - **Audit log.** Every successful create, update, delete and timer change is recorded on the server (area `jobVisits`). This changes no request or response.
+- **Visit history.** Every change of a visit is also saved in the visit's history (section 26). This changes no other request or response.
 
 ## 2. Endpoints
 
@@ -66,6 +67,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/unblock`                                              | `200 Job visit unblocked successfully`, `data.jobVisit`                                      |
 | `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
 | `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
+| `GET`    | `/api/v1/job-visits/:id/history`                                              | `200 Job visit history retrieved successfully`, `data.jobVisitHistories`, `data.pagination`  |
 
 ## 3. Create
 
@@ -185,7 +187,7 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 
 ## 7. Delete
 
-`DELETE /api/v1/job-visits/:id` (no body) deletes a **planned** visit whose timer has not started. Success is `200 Job visit deleted successfully` with `data: null`. The gang's other visits keep their numbers. If the deleted visit had the highest number of that gang's day, the next visit created that day takes the number again.
+`DELETE /api/v1/job-visits/:id` (no body) deletes a **planned** visit whose timer has not started. Success is `200 Job visit deleted successfully` with `data: null`. The gang's other visits keep their numbers. If the deleted visit had the highest number of that gang's day, the next visit created that day takes the number again. The history of a deleted visit is kept (section 26).
 
 | Status | Message                                                                            | When                                      |
 | ------ | ---------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -423,7 +425,7 @@ Changes the answer and photos of a question that is **already answered** (first 
 | Change only the answer | All the current URLs, and the new `answer`           |
 
 - **Changing the answer to `no` pauses every running timer**, as in section 11. Saving a question that is already `no` again (for example to change its photos) pauses nothing.
-- **Removed photos are deleted** from the storage, so they cannot be recovered.
+- **Removed photos** leave the answer, but their files are kept for the visit history (section 26).
 - A photo that is neither on the answer nor an upload for this question is refused. Nothing is saved or deleted.
 - Success is `200 Job visit risk assessment answer updated successfully` with `data.jobVisit`, in the shape of section 3. `ramsCompleted` does not change: an answered question stays answered.
 - The change is recorded in the audit log.
@@ -570,7 +572,7 @@ Each entry of `images` is one of:
 | Add images                           | All the current URLs, plus the new keys (5 in total) |
 | Replace every image                  | The new keys only                                    |
 
-- **Removed images are deleted** from the storage, so they cannot be recovered. A failed storage delete does not fail the request.
+- **Removed images** leave the note, but their files are kept for the visit history (section 26).
 - An image that is neither on this note nor an upload for this visit, or that is already on another note, is refused. Nothing is saved or deleted.
 - Success is `200 Job visit leader note changed successfully` with `data.jobVisit`. The note's `updatedAt` changes. Any leader of the gang can change any note of the visit.
 - The change is recorded in the audit log.
@@ -579,7 +581,7 @@ Each entry of `images` is one of:
 
 `DELETE /api/v1/job-visits/:id/leader-notes/:leaderNoteId`
 
-No body. Only the leader of the visit's gang, on a `planned` or `ongoing` visit whose timer is **started and not stopped**: once every timer is stopped, a note can no longer be deleted. Success is `200 Job visit leader note deleted successfully` with `data.jobVisit`. The note and its images are deleted for good and cannot be recovered. The deletion is recorded in the audit log.
+No body. Only the leader of the visit's gang, on a `planned` or `ongoing` visit whose timer is **started and not stopped**: once every timer is stopped, a note can no longer be deleted. Success is `200 Job visit leader note deleted successfully` with `data.jobVisit`. The note is removed from the visit and cannot be restored. The visit history (section 26) keeps what it said and its images. The deletion is recorded in the audit log.
 
 ### 15.5 Errors
 
@@ -740,7 +742,7 @@ Only the roofing operative who leads the visit's gang today can call it, the vis
 | -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `photos` | `string[]` | Required, from 1 to 20 entries. Each is the URL exactly as the visit or the list (17.3) returned it. The `key` from 17.1 also works |
 
-Success is `200 Job visit before photos deleted successfully` with `data.jobVisit` in the shape of section 3. The photos are removed from `beforePhotos` and their files are deleted from S3. Nothing is removed if one of them is not on this visit. A photo sent twice counts once. The request carries a JSON body, so send `Content-Type: application/json` with `DELETE`.
+Success is `200 Job visit before photos deleted successfully` with `data.jobVisit` in the shape of section 3. The photos are removed from `beforePhotos`, but their files are kept for the visit history (section 26). Nothing is removed if one of them is not on this visit. A photo sent twice counts once. The request carries a JSON body, so send `Content-Type: application/json` with `DELETE`.
 
 | Status | Message                                                                                            | When                                                                                                                                                          |
 | ------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -855,7 +857,7 @@ Only the roofing operative who leads the visit's gang today can call it, the vis
 | -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `photos` | `string[]` | Required, from 1 to 20 entries. Each is the URL exactly as the visit or the list (18.3) returned it. The `key` from 18.1 also works |
 
-Success is `200 Job visit after photos deleted successfully` with `data.jobVisit` in the shape of section 3. The photos are removed from `afterPhotos` and their files are deleted from S3. Nothing is removed if one of them is not on this visit. A photo sent twice counts once. The request carries a JSON body, so send `Content-Type: application/json` with `DELETE`.
+Success is `200 Job visit after photos deleted successfully` with `data.jobVisit` in the shape of section 3. The photos are removed from `afterPhotos`, but their files are kept for the visit history (section 26). Nothing is removed if one of them is not on this visit. A photo sent twice counts once. The request carries a JSON body, so send `Content-Type: application/json` with `DELETE`.
 
 | Status | Message                                                                                           | When                                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1268,3 +1270,113 @@ Each change is added to the `corrections` of the time sheet entry: `{ previousSt
 | `409`  | `The job visit was changed by another request. Please try again`                                 | Changed at the same moment: read it again |
 
 A missing visit or user returns the usual `404` messages.
+
+## 26. Visit History
+
+`GET /api/v1/job-visits/:id/history` lists what happened on one visit, newest first. A roofing planner can read the history of any visit. A roofing operative can read it only for a visit of the gang they lead today. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (API 53).
+
+Every change of a visit adds one entry: who did it, when, the old value and the new value. Entries are never edited or deleted. A request that changes nothing, or that is refused, adds none. Changes made before the history existed are not in it, so the list of an old visit can be empty.
+
+| Query parameter | Type                          | Default     |
+| --------------- | ----------------------------- | ----------- |
+| `action`        | One action of the table below | All actions |
+| `page`          | Whole number, 1 or more       | `1`         |
+| `limit`         | Whole number, 1 to 100        | `10`        |
+| `sortBy`        | `createdAt`                   | `createdAt` |
+| `sortOrder`     | `asc` or `desc`               | `desc`      |
+
+```json
+{
+  "status": "success",
+  "message": "Job visit history retrieved successfully",
+  "data": {
+    "jobVisitHistories": [
+      {
+        "_id": "6790a1f2c4b5d6e7f8a9b0c1",
+        "jobVisitId": "6790a1f2c4b5d6e7f8a9b0c2",
+        "action": "summaryChanged",
+        "changes": [
+          {
+            "field": "summary",
+            "itemId": null,
+            "itemLabel": null,
+            "from": "Replaced 4 tiles",
+            "to": "Replaced 6 tiles"
+          }
+        ],
+        "reason": null,
+        "byUserDetails": {
+          "_id": "6790a1f2c4b5d6e7f8a9b0c3",
+          "fullName": "Sam Carter",
+          "employeeId": "EMP-004",
+          "role": "roofingOperative"
+        },
+        "createdAt": "2026-01-10T15:02:11.000Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "totalDocuments": 1,
+      "totalPages": 1,
+      "hasNextPage": false,
+      "hasPrevPage": false
+    }
+  }
+}
+```
+
+- `createdAt` is when it happened, in UTC.
+- `byUserDetails` is `null` if the user no longer exists.
+- `reason` is set for a pause (the pause reason), a cancel or postpone (the description) and a time correction. Otherwise it is `null`.
+
+### 26.1 Actions
+
+| `action`                                                                             | Done by | What happened                                |
+| ------------------------------------------------------------------------------------ | ------- | -------------------------------------------- |
+| `created`, `updated`, `deleted`                                                      | Planner | The visit (sections 3, 6 and 7)              |
+| `cancelled`, `postponed`, `rescheduled`                                              | Planner | Sections 22 and 23                           |
+| `timesCorrected`                                                                     | Planner | A person's start or end time (section 25)    |
+| `unblocked`                                                                          | Planner | The planner block was removed                |
+| `timersStarted`, `timersPaused`, `timersResumed`                                     | Leader  | Everyone's timer (section 9)                 |
+| `timerPaused`, `timerResumed`, `timerStoppedEarly`                                   | Leader  | One person's timer (section 10)              |
+| `arrivedAtField`                                                                     | Leader  | Section 24                                   |
+| `riskAssessmentAnswered`, `riskAssessmentAnswerChanged`                              | Leader  | An answer or its photos (sections 11 and 13) |
+| `riskAssessmentAdded`, `riskAssessmentChanged`, `riskAssessmentDeleted`              | Leader  | A question of this visit only (section 14)   |
+| `methodStatementAdded`, `methodStatementChanged`, `methodStatementDeleted`           | Leader  | A step of this visit only (section 14)       |
+| `leaderNoteAdded`, `leaderNoteChanged`, `leaderNoteDeleted`                          | Leader  | Section 15                                   |
+| `beforePhotosAdded`, `beforePhotosDeleted`, `afterPhotosAdded`, `afterPhotosDeleted` | Leader  | Sections 17 and 18                           |
+| `summaryAdded`, `summaryChanged`, `summaryDeleted`                                   | Leader  | Section 19                                   |
+| `sorQuantityRecorded`, `sorLinesAdded`                                               | Leader  | Section 20                                   |
+| `materialRecorded`                                                                   | Leader  | Material used on the visit                   |
+| `completed`, `brandedPdfSaved`                                                       | Leader  | Section 21                                   |
+
+One request is one entry, even when it changes several things. For example, an answer of `no` also pauses the running timers, and both are changes of the same entry.
+
+### 26.2 Changes
+
+Each item of `changes` is `{ field, itemId, itemLabel, from, to }`. `from` is `null` when there was no value before, and `to` is `null` when the value was removed.
+
+| What changed               | `field`                                                                                                                                                                           | `itemId` and `itemLabel` | `from` and `to`                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------- |
+| A value of the visit       | `title`, `visitDate`, `visitNumber`, `isOutOfRange`, `notes`, `status`, `outcome`, `plannerBlock`, `ramsCompleted`, `arrivedAtFieldAt`, `summary`, `brandedPdf`, `isPdfGenerated` | Both `null`              | The old and the new value                 |
+| A photo added or removed   | `beforePhotos` or `afterPhotos`                                                                                                                                                   | Both `null`              | One change per photo                      |
+| An item added or removed   | `methodStatements`, `riskAssessments`, `leaderNotes`, `sorLines`, `materialsUsed` or `visitTimeSheet`                                                                             | The item's id and name   | The whole item                            |
+| A value inside an item     | The list and the value, e.g. `riskAssessments.answer`, `sorLines.quantity`, `visitTimeSheet.startedAt`                                                                            | The item's id and name   | The old and the new value                 |
+| A new pause, resume or end | `visitTimeSheet.events`                                                                                                                                                           | The person's id and name | `from: null`, `to` is the new timer event |
+
+- The name of an item is kept on the entry, so it stays readable after the item is deleted: a question's text, a step's or note's title, an SOR line's code, a material's title, or the person's full name.
+- A `created` or `deleted` entry lists only `title`, `visitDate`, `visitNumber`, `status` and `notes`.
+- **Files are signed URLs.** The photos in `beforePhotos`, `afterPhotos`, `riskAssessments.photos`, `leaderNotes.images`, the file in `brandedPdf`, and the photos or images inside a whole question or note are presigned URLs valid for 5 minutes. A removed photo can still be opened here.
+- Rates and prices are never in the history.
+
+### 26.3 Errors
+
+| Status | Message                                                                            | When                                                                 |
+| ------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `400`  | `Validation failed`                                                                | An unknown query parameter or a wrong value, see `data.errors`       |
+| `403`  | `Only the leader of this gang can see the history of its visits`                   | The signed-in operative does not lead the visit's gang today         |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id. For an operative this includes a deleted visit |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`       | An operative, and the visit's gang no longer exists                  |
+
+A planner can still read the history of a deleted visit by its id.

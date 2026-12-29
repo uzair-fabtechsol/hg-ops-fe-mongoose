@@ -13,6 +13,7 @@ import {
 } from "@/constants/operativeJob";
 import { JOB_KEYS } from "@/hooks/useJobHook";
 import type {
+  GetJobVisitHistoriesQueryParams,
   GetJobVisitResponse,
   JobVisitResponseData,
   ListJobVisitsQuery,
@@ -42,6 +43,7 @@ import {
   getJobVisitBeforePhotos,
   createJobVisitBrandedPdfUploadUrl,
   getJobVisitBrandedPdf,
+  getJobVisitHistories,
   unblockJobVisit,
   getJobVisitDetails,
   getJobVisits,
@@ -84,6 +86,7 @@ type GetJobVisitSuccess = Extract<GetJobVisitResponse, { status: "success" }>;
 // Every job visit key lives here, so any other code reuses it from this object
 export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
+  histories: ["jobVisits", "histories"],
   sorLines: ["jobVisits", "sorLines"],
   availableSorLines: ["jobVisits", "availableSorLines"],
   updateSorLine: ["jobVisits", "updateSorLine"],
@@ -1055,3 +1058,17 @@ export const useChangeJobVisitTimes = () => {
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });
 };
+
+// NOTE: under JOB_VISIT_KEYS.all, so a change of a visit reads its history again
+// FUNCTION
+export const useGetJobVisitHistories = (
+  jobVisitId: string,
+  query: GetJobVisitHistoriesQueryParams,
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.histories, jobVisitId, query],
+    queryFn: () => getJobVisitHistories(jobVisitId, query),
+    enabled: Boolean(jobVisitId),
+    // The current entries stay on screen while another page loads
+    placeholderData: keepPreviousData,
+  });
