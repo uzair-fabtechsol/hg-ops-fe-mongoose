@@ -1133,7 +1133,7 @@ npm install @aws-sdk/client-s3
 
 **Versions installed:** `@aws-sdk/client-s3` 3.1195.0 (Node 20 or later).
 
-**`src/lib/s3.ts`:** one `S3Client`, built from `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The bucket (`AWS_S3_BUCKET`) is private; files will be uploaded and read through presigned URLs, and the database will store only the object keys.
+**`src/lib/s3.ts`:** one `S3Client`, built from `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The bucket (`AWS_S3_BUCKET`) is private; files will be uploaded and read through presigned URLs, and the database will store only the object keys. The client sets `requestChecksumCalculation: "WHEN_REQUIRED"`: by default the SDK adds a checksum to each presigned upload URL, computed on an empty body, which does not match the uploaded file.
 
 **New environment variables** (added to `src/lib/env.ts`, no defaults): `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Set them in `.env` and in each Vercel environment. The access key belongs to an IAM user that may only `s3:PutObject` and `s3:GetObject` under the bucket's `job-visits/` prefix.
 
