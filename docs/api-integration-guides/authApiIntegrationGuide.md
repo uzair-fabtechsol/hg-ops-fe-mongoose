@@ -20,7 +20,7 @@ TypeScript types for every request and response are in [`src/response-types/auth
 
 - **Cookies, not tokens in the body.** Sign-in and rotation set the `accessToken` and `refreshToken` cookies. They are `HttpOnly`, so JavaScript cannot read them. Send every request with credentials included (`fetch(url, { credentials: "include" })`, or `withCredentials: true` in axios), or the cookies are neither stored nor sent.
 - **Origin check.** Every request except `GET /health` must carry an `Origin` (or `Referer`) header from the backend's allowed list (the frontend URL). Browsers send it on their own. Any other origin, or neither header, gets `403 Request origin is not allowed`, without CORS headers, so the browser shows a CORS error. API tools such as Postman must set `Origin` by hand.
-- **Rate limit.** All `/api` routes together allow 100 requests per IP per 30 minutes, failed ones included. Over the limit: `429 Too many requests from this IP, please try again in 30 minutes`. The `RateLimit` and `RateLimit-Policy` response headers show the remaining quota.
+- **Rate limit.** All `/api` routes together allow 500 requests per IP per 30 minutes, failed ones included. Over the limit: `429 Too many requests from this IP, please try again in 30 minutes`. The `RateLimit` and `RateLimit-Policy` response headers show the remaining quota.
 - **Strict validation.** Bodies are validated before anything else. A missing, invalid or unknown field returns `400 Validation failed` with every problem listed:
 
   ```json

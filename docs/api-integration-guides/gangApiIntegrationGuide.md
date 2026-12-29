@@ -22,7 +22,7 @@ Related: the gang size limits come from the [Roofing](./roofingGangSettingApiInt
   | `401`  | `This account is inactive`                          | The account was deactivated; send the user to sign in |
   | `403`  | `You do not have permission to perform this action` | The user's role is not allowed on this endpoint       |
 
-- **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 100 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
+- **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 500 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
 - **Strict validation.** A missing, invalid or unknown field or query parameter returns `400 Validation failed`, with every problem in `data.errors[{ field, message }]`. `field` is `""` for an error about the whole body or query, such as an unknown field.
 - **Request body.** Send `Content-Type: application/json`. Malformed JSON returns `400 Invalid JSON in request body`; a body over 10 kB returns `413 Request body is too large`.
 - **IDs and dates.** Ids are 24-character hexadecimal strings under `_id`. Dates are ISO 8601 strings in UTC. Cover dates are calendar days: sent as `YYYY-MM-DD`, returned at `00:00` UTC (`2026-12-14T00:00:00.000Z`).

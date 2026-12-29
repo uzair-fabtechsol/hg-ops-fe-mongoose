@@ -10,7 +10,7 @@ TypeScript types for every request and response are in [`src/response-types/prio
 
 - **Response envelope.** Every response has the shape `{ "status": "success" | "fail" | "error", "message": "...", "data": { ... } | null }`.
 - **Signed in.** Every endpoint needs the `accessToken` cookie, so send requests with credentials included. Any signed-in user can read; only an `administrator` can create, update or delete (`403 You do not have permission to perform this action`). The `401` messages are in the [Auth guide](./authApiIntegrationGuide.md).
-- **Origin check and rate limit.** As for every API: `403 Request origin is not allowed`, and `429` after 100 `/api` requests per IP per 30 minutes.
+- **Origin check and rate limit.** As for every API: `403 Request origin is not allowed`, and `429` after 500 `/api` requests per IP per 30 minutes.
 - **Strict validation.** A missing, invalid or unknown field or query parameter returns `400 Validation failed`, with every problem in `data.errors[{ field, message }]`.
 
 ## 2. Endpoints

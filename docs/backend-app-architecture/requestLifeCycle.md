@@ -44,7 +44,7 @@ The code samples below use a `user` resource to illustrate each layer.
 | 3   | `cors`               | Allows the origins in `ALLOWED_ORIGINS`, with credentials. Answers a preflight with `204` |               |
 | 4   | `GET /health`        | Health check. Answers here, so the later steps do not run for it                          |               |
 | 5   | `originMiddleware`   | Rejects a request whose `Origin` (or `Referer`) is missing or not in `ALLOWED_ORIGINS`    | `403`         |
-| 6   | Rate limiter         | `/api` paths only: 100 requests per IP per 30 minutes                                     | `429`         |
+| 6   | Rate limiter         | `/api` paths only: 500 requests per IP per 30 minutes                                     | `429`         |
 | 7   | `express.json`       | Parses the JSON body into `req.body`, up to 10kb                                          | `400`, `413`  |
 | 8   | `cookieParser`       | Reads the cookies into `req.cookies`                                                      |               |
 | 9   | `sanitize`           | Removes keys starting with `$` or containing `.`, and escapes HTML in every string        |               |

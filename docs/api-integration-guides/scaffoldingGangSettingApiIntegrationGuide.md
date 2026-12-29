@@ -22,7 +22,7 @@ The [Roofing Gang Setting API](./roofingGangSettingApiIntegrationGuide.md) works
   | `401`  | `This account is inactive`                          | The account was deactivated; send the user to sign in  |
   | `403`  | `You do not have permission to perform this action` | Save or update by a user who is not an `administrator` |
 
-- **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 100 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
+- **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 500 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
 - **Strict validation.** A missing, invalid or unknown field returns `400 Validation failed`, with every problem in `data.errors[{ field, message }]`. `field` is `""` for an error about the whole body, such as an unknown field or an empty update.
 - **Request body.** Send `Content-Type: application/json`. Malformed JSON returns `400 Invalid JSON in request body`.
 - **No `:id`.** There is only one setting, so no path takes an id, and it cannot be deleted.

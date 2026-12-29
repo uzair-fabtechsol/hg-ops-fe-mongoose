@@ -587,7 +587,7 @@ npm install -D @types/cors@^2.8.19
 
 | Case                                         | Response                                                              |
 | -------------------------------------------- | --------------------------------------------------------------------- |
-| More than 100 `/api` requests per 30 minutes | 429, "Too many requests from this IP, please try again in 30 minutes" |
+| More than 500 `/api` requests per 30 minutes | 429, "Too many requests from this IP, please try again in 30 minutes" |
 | Body larger than 10kb                        | 413, "Request body is too large"                                      |
 | `<script>` in a string                       | Stored escaped as `&lt;script&gt;`                                    |
 | `{ "$ne": null }` in the body                | `$ne` removed before validation                                       |

@@ -20,7 +20,7 @@ TypeScript types for every request and response are in [`src/response-types/audi
   | `401`  | `This account is inactive`                          | The account was deactivated; send the user to sign in |
   | `403`  | `You do not have permission to perform this action` | The user is not an `administrator`                    |
 
-- **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 100 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
+- **Origin check and rate limit.** As for every API: a request from an origin that is not allowed gets `403 Request origin is not allowed`, and all `/api` routes together allow 500 requests per IP per 30 minutes (`429`). Details in the [Auth guide](./authApiIntegrationGuide.md#1-general-rules).
 - **Strict validation.** An invalid or unknown query parameter returns `400 Validation failed`, with every problem in `data.errors[{ field, message }]` (`field` is `""` for an unknown parameter).
 - **Read-only and append-only.** Logs are written by the server when a tracked action succeeds (e.g. a sign-in, a created company). They are never edited or deleted, and there is no API to create, change or delete one.
 - **IDs and dates.** Ids are 24-character hexadecimal strings under `_id`. Dates are ISO 8601 strings in UTC.

@@ -189,7 +189,7 @@ This response carries no CORS headers for a disallowed origin, so a browser show
 
 Where: `app.ts`. The limiter's `handler` calls `next(new AppError(429, ...))`.
 
-- 100 requests per IP per 30 minutes on `/api` paths (`trust proxy` is 1, so the real client IP is used).
+- 500 requests per IP per 30 minutes on `/api` paths (`trust proxy` is 1, so the real client IP is used).
 - Failed requests count too.
 - The counter is kept in memory: it resets on restart and is separate for each server instance.
 - The response has `RateLimit` and `RateLimit-Policy` headers.
