@@ -3,6 +3,7 @@ import { ClipboardList } from "lucide-react";
 
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
+import VisitTimeCorrections from "@/components/common/VisitTimeCorrections";
 import {
   VISIT_TIMER_EVENT_CLASSES,
   VISIT_TIMER_EVENT_LABELS,
@@ -100,6 +101,10 @@ const VisitTimeSheetCard = ({ visit, now }: VisitTimeSheetCardProps) => {
                   </li>
                 ))}
               </ul>
+
+              <div className="rounded-sm border empty:hidden [&>details]:border-t-0">
+                <VisitTimeCorrections corrections={timeSheet.corrections} />
+              </div>
             </div>
           );
         })}

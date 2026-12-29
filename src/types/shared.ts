@@ -1,3 +1,4 @@
+import type { JobVisitTimeCorrection } from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
 
 import type {
@@ -97,4 +98,8 @@ export type PhotoKindOption = {
 
 export type VisitReportButtonProps = {
   visitId: string;
+};
+
+export type VisitTimeCorrectionsProps = {
+  corrections: JobVisitTimeCorrection[];
 };
