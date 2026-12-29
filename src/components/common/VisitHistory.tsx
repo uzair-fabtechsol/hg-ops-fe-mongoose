@@ -3,10 +3,28 @@ import { useState } from "react";
 
 import AppLoader from "@/components/common/AppLoader";
 import AppPagination from "@/components/common/AppPagination";
-import VisitHistoryEntry from "@/components/common/VisitHistoryEntry";
-import { VISIT_HISTORY_PER_PAGE } from "@/constants/visitHistory";
+import Timeline from "@/components/common/Timeline";
+import VisitHistoryDetails from "@/components/common/VisitHistoryDetails";
+import {
+  VISIT_HISTORY_ACTIONS,
+  VISIT_HISTORY_PER_PAGE,
+} from "@/constants/visitHistory";
 import { useGetJobVisitHistories } from "@/hooks/useJobVisitHook";
+import type { JobVisitHistoryEntry } from "@/response-types/jobVisitResponseType";
 import type { VisitHistoryProps } from "@/types/shared";
+import type { TimelineItem } from "@/types/ui";
+
+// HELPER FUNCTIONS
+// One entry as a sentence, such as "Sam Carter started the timers", with what changed under it
+const toTimelineItem = (entry: JobVisitHistoryEntry): TimelineItem => {
+  const { label, tone } = VISIT_HISTORY_ACTIONS[entry.action];
+
+  return {
+    title: `${entry.byUserDetails?.fullName ?? "A deleted user"} ${label}`,
+    tone,
+    description: <VisitHistoryDetails entry={entry} />,
+  };
+};
 
 // What happened on a visit, oldest first, page by page
 // CMP
@@ -39,11 +57,7 @@ const VisitHistory = ({ visitId }: VisitHistoryProps) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <ol className="flex flex-col gap-4">
-        {histories.map((entry) => (
-          <VisitHistoryEntry key={entry._id} entry={entry} />
-        ))}
-      </ol>
+      <Timeline items={histories.map(toTimelineItem)} />
       {pageCount > 1 && (
         <AppPagination
           page={page}

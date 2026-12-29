@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 import ImageLightbox from "@/components/common/ImageLightbox";
-import { EMPTY_VALUE } from "@/constants/ui";
 import type { VisitHistoryValueProps } from "@/types/shared";
 
 // One old or new value of a change: its text, photos and file
@@ -18,10 +17,6 @@ const VisitHistoryValue = ({ value, title }: VisitHistoryValueProps) => {
   // JSX
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
-      {!lines.length && !photos.length && !fileUrl && (
-        <span>{EMPTY_VALUE}</span>
-      )}
-
       {lines.map((line, index) => (
         <span key={index} className="whitespace-pre-wrap wrap-break-word">
           {line}

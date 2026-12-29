@@ -109,13 +109,21 @@ export type VisitTimeCorrectionsProps = {
 
 export type VisitHistoryProps = { visitId: string };
 
-export type VisitHistoryEntryProps = { entry: JobVisitHistoryEntry };
+export type VisitHistoryDetailsProps = { entry: JobVisitHistoryEntry };
 
 // One old or new value of a history change, ready to show
 export type VisitHistoryValueData = {
   lines: string[];
   photos: string[];
   fileUrl: string | null;
+};
+
+// One changed value of a history entry
+export type VisitHistoryLine = {
+  key: string;
+  label: string;
+  from: VisitHistoryValueData;
+  to: VisitHistoryValueData;
 };
 
 export type VisitHistoryValueProps = {

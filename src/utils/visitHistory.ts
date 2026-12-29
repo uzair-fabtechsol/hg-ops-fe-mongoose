@@ -5,7 +5,8 @@ import {
   VISIT_HISTORY_ITEM_KEYS,
   VISIT_HISTORY_PHOTO_FIELDS,
 } from "@/constants/visitHistory";
-import type { VisitHistoryValueData } from "@/types/shared";
+import type { JobVisitHistoryEntry } from "@/response-types/jobVisitResponseType";
+import type { VisitHistoryLine, VisitHistoryValueData } from "@/types/shared";
 import {
   camelToTitleCase,
   formatDateTime,
@@ -55,7 +56,7 @@ const addValue = (
 };
 
 // FUNCTION
-export const getHistoryValue = (field: string, value: unknown) => {
+const getHistoryValue = (field: string, value: unknown) => {
   const result: VisitHistoryValueData = {
     lines: [],
     photos: [],
@@ -67,7 +68,54 @@ export const getHistoryValue = (field: string, value: unknown) => {
   return result;
 };
 
-// "Summary", or for a value inside an item "Question · Answer". The item's own name has its own column
 // FUNCTION
-export const getHistoryFieldLabel = (field: string) =>
-  field.split(".").map(getFieldLabel).join(" · ");
+export const hasHistoryValue = ({
+  lines,
+  photos,
+  fileUrl,
+}: VisitHistoryValueData) =>
+  lines.length > 0 || photos.length > 0 || fileUrl !== null;
+
+// What an entry changed, one line each. "Summary", or for a value of an item "Question “Is the roof safe?” · Answer"
+// NOTE: a timer action changes several values for every person, which is too much to read, so only the names are listed. A correction shows its old and new times
+// FUNCTION
+export const getHistoryLines = ({ action, changes }: JobVisitHistoryEntry) => {
+  const isCorrection = action === "timesCorrected";
+  const people = new Set<string>();
+  const lines: VisitHistoryLine[] = [];
+
+  changes.forEach(({ field, itemId, itemLabel, from, to }, index) => {
+    const [list, key] = field.split(".");
+
+    // NOTE: "Report saved: yes" only repeats the report itself
+    if (field === "isPdfGenerated") return;
+
+    if (list === "visitTimeSheet" && !isCorrection) {
+      if (itemLabel) people.add(itemLabel);
+      return;
+    }
+
+    const name = itemLabel
+      ? `${getFieldLabel(list)} “${itemLabel}”`
+      : getFieldLabel(list);
+
+    lines.push({
+      key: `${field}-${itemId}-${index}`,
+      label: key ? `${name} · ${getFieldLabel(key)}` : name,
+      from: getHistoryValue(field, from),
+      to: getHistoryValue(field, to),
+    });
+  });
+
+  if (people.size === 0) return lines;
+
+  return [
+    {
+      key: "people",
+      label: action === "completed" ? "Timers stopped for" : "People",
+      from: getHistoryValue("", null),
+      to: getHistoryValue("", [...people].join(", ")),
+    },
+    ...lines,
+  ];
+};
