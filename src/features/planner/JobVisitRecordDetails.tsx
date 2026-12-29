@@ -341,6 +341,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
       )}
       {isTimeOpen && (
         <VisitTimeSheetDialog
+          visitId={visitId}
           timeSheets={visit.visitTimeSheet ?? []}
           onClose={() => setIsTimeOpen(false)}
         />

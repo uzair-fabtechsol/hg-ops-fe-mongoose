@@ -63,6 +63,7 @@ import {
   getJobVisitAvailableSorLines,
   completeJobVisit,
   changeJobVisitStatus,
+  changeJobVisitTimes,
   rescheduleJobVisit,
   addJobVisitSorLines,
   updateJobVisitSorLine,
@@ -92,6 +93,7 @@ export const JOB_VISIT_KEYS = {
   viewBrandedPdf: ["jobVisits", "viewBrandedPdf"],
   unblock: ["jobVisits", "unblock"],
   changeStatus: ["jobVisits", "changeStatus"],
+  changeTimes: ["jobVisits", "changeTimes"],
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
   details: ["jobVisits", "details"],
@@ -981,5 +983,24 @@ export const useUnblockJobVisit = () => {
     onError: (error) => {
       handleApiError(error);
     },
+  });
+};
+
+// FUNCTION
+export const useChangeJobVisitTimes = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.changeTimes,
+    mutationFn: changeJobVisitTimes,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the visit may have been changed elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });
 };

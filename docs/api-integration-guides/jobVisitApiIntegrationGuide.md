@@ -25,6 +25,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/timers/resume`                                        | `200 Job visit timers resumed successfully`, `data.jobVisit`                                 |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/pause`                                 | `200 Job visit timer paused successfully`, `data.jobVisit`                                   |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/resume`                                | `200 Job visit timer resumed successfully`, `data.jobVisit`                                  |
+| `PATCH`  | `/api/v1/job-visits/:id/timers/:userId`                                       | `200 Job visit times changed successfully`, `data.jobVisit`                                  |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/left-early`                            | `200 Job visit timer stopped successfully`, `data.jobVisit`                                  |
 | `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId`                   | `200 Job visit risk assessment answered successfully`, `data.jobVisit`                       |
 | `PATCH`  | `/api/v1/job-visits/:id/risk-assessments/:riskAssessmentId/answer`            | `200 Job visit risk assessment answer updated successfully`, `data.jobVisit`                 |
@@ -112,7 +113,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `riskAssessments`  | `array`                      | A copy of the active risk assessment checks of the visit's type when it was created, oldest first. Each has `riskAssessmentId`, `activityTypes` (scaffolding only, else `[]`), `hazardTitle`, `questionText`, `helpText`, `isCritical`, `isPhotoRequired`, `isCustom` (`true` for a question the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the check is edited                        |
 | `leaderNotes`      | `array`                      | The notes of the gang leader, oldest first. Empty until one is added (section 15). Each has `_id`, `title`, `description`, `images` (signed URLs, empty for a note without images), `createdByUserDetails` (`_id`, `fullName`, `employeeId`, `role`; `null` if the user no longer exists), `createdAt` and `updatedAt`                                                                                                                  |
 | `beforePhotos`     | `array`                      | The photographs taken before the work, each a signed URL. Empty until the gang leader adds one                                                                                                                                                                                                                                                                                                                                          |
-| `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9)                                                                                                                                                                                                                                                                                                                           |
+| `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9) Each entry also has `corrections`, the planner's changes of its times (section 25)                                                                                                                                                                                                                                        |
 | `jobDetails`       | `object \| null`             | `_id`, `code`, `title`, `jobType`, `source`, `connectReference`, `address`, `status`                                                                                                                                                                                                                                                                                                                                                    |
 | `gangDetails`      | `object \| null`             | `_id`, `gangCode`, `type`, `status`                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `gangSnapshot`     | `object \| null`             | The gang as it was when the visit was created, never changed afterwards: `gangCode`, `type`, `status`, `totalMembers`, `isUnderstaffed`, `gangLeader` and `gangMembers[]`. Each person has `coverStatus`, `coverReason`, `coverStartDate`, `coverEndDate`, `userDetails` (`_id`, `fullName`, `employeeId`, `role`) and `coverUserDetails` (same fields, `null` when nobody covers). `null` on a visit created before this field existed |
@@ -1220,3 +1221,44 @@ While blocked, these return `400 This visit is blocked because a critical safety
 | `409`  | `The job visit was changed by another request. Please try again` | Changed at the same moment |
 
 A missing visit returns the usual `404` message.
+
+## 25. Correct a Person's Start or End Time
+
+`PATCH /api/v1/job-visits/:id/timers/:userId`, only for a roofing planner. `:userId` is the person's id. One person per call.
+
+```json
+{
+  "startedAt": "2026-01-10T07:30:00+00:00",
+  "endedAt": "2026-01-10T16:00:00+00:00",
+  "reason": "The leader started the timers late"
+}
+```
+
+Send `startedAt`, `endedAt` or both, each a date and time with its offset. `reason` is required, at most 2000 characters. Only these two times change: `startedAt` with the `occurredAt` of the `start` event, and `endedAt` with the `occurredAt` of the `end` event. Pauses, resumes and the arrival cannot be changed. Success is `200 Job visit times changed successfully` with `data.jobVisit`.
+
+The rules of a new time:
+
+- It is on the visit date, between 00:01 and 23:59 UK time, and not in the future.
+- It does not cross the arrival at the field, a pause or a resume. So a start stays before the first of them, and an end stays after the last.
+- The start is before the end.
+- The person's time does not overlap their time on another visit.
+
+Each change is added to the `corrections` of the time sheet entry: `{ previousStartedAt, startedAt, previousEndedAt, endedAt, reason, byUserDetails, correctedAt }`. The two fields of a time that was not changed are `null`. A branded PDF already saved is not changed.
+
+| Status | Message                                                                                          | When                                      |
+| ------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `400`  | `Reason is required`                                                                             | No reason                                 |
+| `400`  | `Reason cannot be longer than 2000 characters`                                                   | Too long                                  |
+| `400`  | `Send a new start time, a new end time or both`                                                  | Neither time                              |
+| `400`  | `Start time must be a date and time with its offset` (the same for `End time`)                   | Wrong format                              |
+| `400`  | `The timer of <full name> has not been started on this visit`                                    | The person has no timer                   |
+| `400`  | `The timer of <full name> is not stopped yet, so there is no end time to change`                 | An end for a running or paused timer      |
+| `400`  | `The new times are the same as the saved times`                                                  | Nothing to change                         |
+| `400`  | `The start time must be on the visit date (<YYYY-MM-DD>), between 00:01 and 23:59 UK time`       | Outside the visit date (same for `end`)   |
+| `400`  | `The start time cannot be in the future`                                                         | A later time (same for `end`)             |
+| `400`  | `The start time cannot cross the arrival at the field, a pause or a resume`                      | Crosses one of them (same for `end`)      |
+| `400`  | `The start time must be before the end time`                                                     | Start on or after the end                 |
+| `400`  | `The times of <full name> would overlap their time on another visit (visit <n> on <YYYY-MM-DD>)` | Overlap                                   |
+| `409`  | `The job visit was changed by another request. Please try again`                                 | Changed at the same moment: read it again |
+
+A missing visit or user returns the usual `404` messages.

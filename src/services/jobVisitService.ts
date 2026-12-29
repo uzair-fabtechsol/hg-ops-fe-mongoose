@@ -60,6 +60,8 @@ import type {
   AddJobVisitSorLinesResponse,
   ChangeJobVisitStatusRequestBody,
   ChangeJobVisitStatusResponse,
+  ChangeJobVisitTimesRequestBody,
+  ChangeJobVisitTimesResponse,
   CompleteJobVisitRequestBody,
   CompleteJobVisitResponse,
   SubmitJobVisitBrandedPdfRequestBody,
@@ -870,6 +872,20 @@ export const unblockJobVisit = async (jobVisitId: string) => {
   const response = await axiosClient.post<Success<UnblockJobVisitResponse>>(
     `/job-visits/${jobVisitId}/unblock`,
   );
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/timers/:userId. Planner only. Corrects the start or end time of one person
+// FUNCTION
+export const changeJobVisitTimes = async ({
+  jobVisitId,
+  userId,
+  ...body
+}: ChangeJobVisitTimesRequestBody & { jobVisitId: string; userId: string }) => {
+  const response = await axiosClient.patch<
+    Success<ChangeJobVisitTimesResponse>
+  >(`/job-visits/${jobVisitId}/timers/${userId}`, body);
 
   return response.data;
 };

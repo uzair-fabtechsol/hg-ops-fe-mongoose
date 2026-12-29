@@ -164,3 +164,11 @@ export const formatVisitClock = (milliseconds: number) => {
 
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
 };
+
+// Value for an <input type="time">, for example "07:30"
+export const toInputTime = (date: Date) =>
+  `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+
+// The same day as a saved date and time, at another time such as "07:30", as an ISO date and time
+export const withInputTime = (isoDate: string, time: string) =>
+  new Date(`${toInputDate(new Date(isoDate))}T${time}`).toISOString();

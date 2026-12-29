@@ -9,6 +9,7 @@ import type { z } from "zod";
 import type {
   getRescheduleSchema,
   JOB_VISIT_STATUS_REASON_SCHEMA,
+  getTimeCorrectionSchema,
 } from "@/constants/jobVisit";
 import type {
   CreateJobVisitRequestBody,
@@ -585,9 +586,24 @@ export type VisitLeaderNotesProps = {
 
 export type VisitTimeSheetProps = {
   timeSheets: JobVisitTimeSheet[];
+  // Given where the times can be corrected
+  onEdit?: (userId: string) => void;
 };
 
-export type VisitTimeSheetDialogProps = VisitTimeSheetProps & {
+export type VisitTimeSheetDialogProps = {
+  visitId: string;
+  timeSheets: JobVisitTimeSheet[];
+  onClose: () => void;
+};
+
+export type VisitTimeEditValues = z.infer<
+  ReturnType<typeof getTimeCorrectionSchema>
+>;
+
+export type VisitTimeEditDialogProps = {
+  visitId: string;
+  userId: string;
+  timeSheet: JobVisitTimeSheet;
   onClose: () => void;
 };
 

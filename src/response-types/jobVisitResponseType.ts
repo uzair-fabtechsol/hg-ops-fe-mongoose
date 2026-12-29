@@ -187,6 +187,19 @@ export interface JobVisitTimerEvent {
   reason: string | null;
 }
 
+// One change the planner made to the times of a person (API 52). The two
+// fields of a time that was not changed are null
+export interface JobVisitTimeCorrection {
+  previousStartedAt: string | null;
+  startedAt: string | null;
+  previousEndedAt: string | null;
+  endedAt: string | null;
+  reason: string;
+  // The planner. byUserId is not sent. null if the user no longer exists
+  byUserDetails: JobVisitUser | null;
+  correctedAt: string;
+}
+
 // The time of one person on the visit. Empty on a new visit: the leader starts
 // the timers later
 export interface JobVisitTimeSheet {
@@ -197,6 +210,8 @@ export interface JobVisitTimeSheet {
   startedAt: string | null;
   endedAt: string | null;
   events: JobVisitTimerEvent[];
+  // Oldest first, empty until the planner changes a time
+  corrections: JobVisitTimeCorrection[];
 }
 
 // An exact copy of one method statement step, taken when the visit is created.
@@ -1159,5 +1174,25 @@ export type CreateJobVisitBrandedPdfUploadUrlResponse =
   | SuccessApiResponse<
       CreateJobVisitBrandedPdfUploadUrlResponseData,
       "Branded PDF upload URL created successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 52: PATCH /api/v1/job-visits/:id/timers/:userId (Correct a person's times)
+// ============================================================================
+
+// Only a roofing planner. Send startedAt, endedAt or both
+export interface ChangeJobVisitTimesRequestBody {
+  // A date and time with its offset, on the visit date in UK time
+  startedAt?: string;
+  endedAt?: string;
+  // Not empty, at most 2000 characters
+  reason: string;
+}
+
+export type ChangeJobVisitTimesResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit times changed successfully"
     >
   | ApiErrorResponse;

@@ -90,6 +90,31 @@ export const JOB_VISIT_STATUS_REASON_SCHEMA = z.object({
     .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
 });
 
+// The planner corrects a person's times. A time that keeps its saved value is not sent, so one of them must differ.
+// FUNCTION
+export const getTimeCorrectionSchema = (saved: {
+  startTime: string;
+  endTime: string;
+}) =>
+  z
+    .object({
+      startTime: z.string().min(1, "Enter the start time"),
+      // NOTE: a timer that is not stopped has no end time, and its field is not shown
+      endTime: saved.endTime
+        ? z.string().min(1, "Enter the end time")
+        : z.string(),
+      reason: z
+        .string()
+        .trim()
+        .min(1, "Give the reason")
+        .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
+    })
+    .refine(
+      ({ startTime, endTime }) =>
+        startTime !== saved.startTime || endTime !== saved.endTime,
+      { path: ["startTime"], message: "Change the start or the end time" },
+    );
+
 // The words of the dialog that cancels or postpones a visit
 export const JOB_VISIT_STATUS_ACTIONS = {
   postponed: {
