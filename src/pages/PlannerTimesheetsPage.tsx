@@ -1,13 +1,14 @@
-import Timesheets from "@/features/planner/Timesheets";
+// IMPORTS
+import TimesheetVisits from "@/features/planner/TimesheetVisits";
 
-// CMP CMP CMP
+// CMP
 const PlannerTimesheetsPage = () => {
   // VARS
 
   // FUNCTIONS
 
-  // JSX JSX JSX
-  return <Timesheets />;
+  // JSX
+  return <TimesheetVisits />;
 };
 
 export default PlannerTimesheetsPage;

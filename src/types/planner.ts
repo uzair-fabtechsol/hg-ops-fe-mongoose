@@ -536,6 +536,10 @@ export type JobVisitRecordDetailsProps = {
   visitId: string;
 };
 
+export type VisitTimeSheetRecordProps = {
+  visitId: string;
+};
+
 export type VisitStatusAction = "cancelled" | "postponed";
 
 export type VisitStatusValues = z.infer<typeof JOB_VISIT_STATUS_REASON_SCHEMA>;

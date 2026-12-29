@@ -29,6 +29,7 @@ import PlannerInvoicesAndStockPage from "@/pages/PlannerInvoicesAndStockPage";
 import PlannerGangDetailPage from "@/pages/PlannerGangDetailPage";
 import PlannerJobDetailPage from "@/pages/PlannerJobDetailPage";
 import PlannerVisitDetailPage from "@/pages/PlannerVisitDetailPage";
+import PlannerVisitTimeSheetPage from "@/pages/PlannerVisitTimeSheetPage";
 import PlannerJobHistoryPage from "@/pages/PlannerJobHistoryPage";
 import PlannerProfilePage from "@/pages/PlannerProfilePage";
 import PlannerNotificationsPage from "@/pages/PlannerNotificationsPage";
@@ -188,6 +189,10 @@ const App = () => {
               <Route
                 path="/planner/timesheets"
                 element={<PlannerTimesheetsPage />}
+              />
+              <Route
+                path="/planner/timesheets/:visitId"
+                element={<PlannerVisitTimeSheetPage />}
               />
               <Route
                 path="/planner/invoices-and-stock"
