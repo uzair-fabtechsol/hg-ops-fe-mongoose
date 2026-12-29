@@ -59,6 +59,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/sor-lines`                                            | `201 SOR lines added to the job visit successfully`, `data.sorLines`                         |
 | `POST`   | `/api/v1/job-visits/:id/arrived-at-field`                                     | `200 Arrival at the field submitted successfully`, `data.jobVisit`                           |
 | `POST`   | `/api/v1/job-visits/:id/complete`                                             | `200 Job visit completed successfully`, `data.jobVisit`, `data.pdfUploadUrl`                 |
+| `POST`   | `/api/v1/job-visits/:id/branded-pdf/upload-url`                               | `200 Branded PDF upload URL created successfully`, `data.pdfUploadUrl`                       |
 | `POST`   | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF saved successfully`, `data.jobVisit`                                        |
 | `GET`    | `/api/v1/job-visits/:id/branded-pdf`                                          | `200 Branded PDF retrieved successfully`, `data.pdfUrl`                                      |
 | `POST`   | `/api/v1/job-visits/:id/unblock`                                              | `200 Job visit unblocked successfully`, `data.jobVisit`                                      |
@@ -1052,7 +1053,19 @@ The status becomes `completed` for every outcome type, `outcome` is saved, and e
 }
 ```
 
-`PUT` the file to `uploadUrl` with the header `Content-Type: application/pdf`; S3 refuses any other type. The URL works for 5 minutes and is given only in this response: a completed visit cannot be completed again. After S3 answers the `PUT` with `200`, save the key with the API below.
+`PUT` the file to `uploadUrl` with the headers `Content-Type: application/pdf` and `If-None-Match: *`; S3 refuses any other type, and an upload without both headers. The PDF can be uploaded only once: when S3 answers `412 Precondition Failed`, the file is already there, so do not upload it again, only save the key. The URL works for 5 minutes and a new one can be requested with the API below. After S3 answers the `PUT` with `200`, save the key with the API below.
+
+### Get a New Upload URL
+
+`POST /api/v1/job-visits/:id/branded-pdf/upload-url`, no body, only for the roofing operative who leads the visit's gang today, on a `completed` visit whose PDF is not saved yet. Use it when the URL of the complete response expired or the upload failed. Success is `200 Branded PDF upload URL created successfully` with `data.pdfUploadUrl`, in the same shape as above. Upload and save it the same way.
+
+| Status | Message                                                               | When                               |
+| ------ | --------------------------------------------------------------------- | ---------------------------------- |
+| `403`  | `Only the leader of this gang can save the branded PDF of its visits` | Not the leader of the visit's gang |
+| `400`  | `The branded PDF can only be saved on a completed visit`              | The visit is not `completed`       |
+| `400`  | `The branded PDF is already saved for this visit`                     | Saved before                       |
+
+A missing visit or gang returns the usual `404` messages.
 
 ### Save the Branded PDF
 
@@ -1062,7 +1075,7 @@ The status becomes `completed` for every outcome type, `outcome` is saved, and e
 { "key": "job-visits/6650f1a2b3c4d5e6f7a8b9c0/branded-pdf.pdf" }
 ```
 
-`key` is `data.pdfUploadUrl.key` of the complete response. The API does not check that the file is in S3, so send it only after a successful upload. Success is `200 Branded PDF saved successfully` with `data.jobVisit`.
+`key` is `data.pdfUploadUrl.key` of the complete or upload URL response. The API does not check that the file is in S3, so send it only after a successful upload. Success is `200 Branded PDF saved successfully` with `data.jobVisit`.
 
 Every visit response then has `isPdfGenerated: true` and `brandedPdf`, a presigned read URL valid for 5 minutes. Before that they are `false` and `null`.
 

@@ -1,7 +1,7 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -24,6 +24,8 @@ import type {
   CompleteVisitDialogProps,
   CompleteVisitValues,
 } from "@/types/operative";
+
+import SaveVisitReportButton from "./SaveVisitReportButton";
 
 // The gang leader ends the visit with its outcome. The branded PDF of the visit is then made, uploaded and saved.
 // NOTE: mount it only while it is open, so it always starts empty
@@ -48,33 +50,17 @@ const CompleteVisitDialog = ({
   const [upload, setUpload] = useState<JobVisitBrandedPdfUploadUrl | null>(
     null,
   );
-  // Once S3 has the file, another try only saves its key
-  const [isUploaded, setIsUploaded] = useState(false);
   const isReporting = uploadReport.isPending || saveReport.isPending;
   const hasReportFailed = uploadReport.isError || saveReport.isError;
 
-  // NOTE: closing or reloading the tab now would lose the report for good, so the browser asks first
-  useEffect(() => {
-    if (!upload) return;
-
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [upload]);
-
   // FUNCTIONS
   // NOTE: awaited calls, not mutate callbacks, so the report is still saved if the leader goes to another page
-  const handleReport = async (
-    { key, uploadUrl }: JobVisitBrandedPdfUploadUrl,
-    hasFile: boolean,
-  ) => {
+  const handleReport = async ({
+    key,
+    uploadUrl,
+  }: JobVisitBrandedPdfUploadUrl) => {
     try {
-      if (!hasFile) {
-        await uploadReport.mutateAsync({ jobVisitId: visitId, uploadUrl });
-        setIsUploaded(true);
-      }
-
+      await uploadReport.mutateAsync({ jobVisitId: visitId, uploadUrl });
       await saveReport.mutateAsync({ jobVisitId: visitId, key });
       onClose();
     } catch {
@@ -87,7 +73,7 @@ const CompleteVisitDialog = ({
       const { data } = await completeVisit({ jobVisitId: visitId, ...values });
 
       setUpload(data.pdfUploadUrl);
-      await handleReport(data.pdfUploadUrl, false);
+      await handleReport(data.pdfUploadUrl);
     } catch {
       // The hook shows why the visit was not completed, and the form stays open
     }
@@ -102,19 +88,15 @@ const CompleteVisitDialog = ({
         icon={CircleCheck}
         title="Visit report"
         description="The visit is completed."
-        // NOTE: the report can be made only now, so a stray click must not close it
-        isLocked
+        // NOTE: Escape or a click outside must not hide a request in progress
+        isLocked={isReporting}
         footer={
-          hasReportFailed &&
-          !isReporting && (
-            <>
-              <AppButton variant="outline" onClick={onClose}>
-                Leave without report
-              </AppButton>
-              <AppButton onClick={() => handleReport(upload, isUploaded)}>
-                Try again
-              </AppButton>
-            </>
+          hasReportFailed && (
+            <SaveVisitReportButton
+              visitId={visitId}
+              label="Try again"
+              onSaved={onClose}
+            />
           )
         }
       >
@@ -122,7 +104,7 @@ const CompleteVisitDialog = ({
           <AppAlert
             variant="danger"
             title="The visit report was not saved"
-            description="Check your connection and try again. The upload link works for 5 minutes, and the report cannot be made later."
+            description="Check your connection and try again. You can also save the report later from the visit page."
           />
         ) : (
           <>

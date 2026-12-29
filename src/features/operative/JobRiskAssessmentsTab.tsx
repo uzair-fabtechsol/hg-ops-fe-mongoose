@@ -265,12 +265,15 @@ const JobRiskAssessmentsTab = ({ visitId }: JobRiskAssessmentsTabProps) => {
         isPending={isDeleting}
       />
 
-      <RiskAssessmentAnswerDialog
-        riskAssessment={selected}
-        onClose={handleClose}
-        onSubmit={handleSubmit}
-        isPending={isUploading || isAnswering || isUpdating}
-      />
+      {/* NOTE: mounted only while open, so closing it drops what was not saved */}
+      {selected && (
+        <RiskAssessmentAnswerDialog
+          riskAssessment={selected}
+          onClose={handleClose}
+          onSubmit={handleSubmit}
+          isPending={isUploading || isAnswering || isUpdating}
+        />
+      )}
     </>
   );
 };

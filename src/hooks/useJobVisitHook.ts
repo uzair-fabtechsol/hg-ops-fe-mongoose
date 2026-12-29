@@ -39,6 +39,7 @@ import {
   deleteJobVisitCustomRiskAssessment,
   deleteJobVisitLeaderNote,
   getJobVisitBeforePhotos,
+  createJobVisitBrandedPdfUploadUrl,
   getJobVisitBrandedPdf,
   unblockJobVisit,
   getJobVisitDetails,
@@ -85,6 +86,7 @@ export const JOB_VISIT_KEYS = {
   updateSorLine: ["jobVisits", "updateSorLine"],
   addSorLines: ["jobVisits", "addSorLines"],
   complete: ["jobVisits", "complete"],
+  createBrandedPdfUploadUrl: ["jobVisits", "createBrandedPdfUploadUrl"],
   uploadBrandedPdf: ["jobVisits", "uploadBrandedPdf"],
   submitBrandedPdf: ["jobVisits", "submitBrandedPdf"],
   viewBrandedPdf: ["jobVisits", "viewBrandedPdf"],
@@ -890,6 +892,19 @@ const getAllSorLines = async (jobVisitId: string) => {
     if (!data.pagination?.hasNextPage) return sorLines;
   }
 };
+
+// FUNCTION
+export const useCreateJobVisitBrandedPdfUploadUrl = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.createBrandedPdfUploadUrl,
+    mutationFn: createJobVisitBrandedPdfUploadUrl,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
 
 // Reads the completed visit, makes its branded PDF and uploads it
 // NOTE: the visit is read here, so its photo links are fresh. No success toast, because saving the key is the last step

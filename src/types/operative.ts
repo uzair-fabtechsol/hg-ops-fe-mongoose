@@ -286,8 +286,8 @@ export type RiskAssessmentAnswerValues = {
 };
 
 export type RiskAssessmentAnswerDialogProps = {
-  // The question to answer, or null when the dialog is closed
-  riskAssessment: JobVisitRiskAssessment | null;
+  // The question to answer
+  riskAssessment: JobVisitRiskAssessment;
   onClose: () => void;
   onSubmit: (values: RiskAssessmentAnswerValues) => void;
   isPending: boolean;
@@ -332,6 +332,12 @@ export type CustomMethodStatementDialogProps = {
 };
 
 export type CompleteVisitValues = z.infer<typeof COMPLETE_VISIT_SCHEMA>;
+
+export type SaveVisitReportButtonProps = {
+  visitId: string;
+  label: string;
+  onSaved?: () => void;
+};
 
 export type CompleteVisitDialogProps = {
   visitId: string;

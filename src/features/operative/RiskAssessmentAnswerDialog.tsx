@@ -38,30 +38,24 @@ const RiskAssessmentAnswerDialog = ({
   const {
     control,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<RiskAssessmentAnswerValues>({
     resolver: zodResolver(
-      getRiskAssessmentAnswerSchema(riskAssessment?.isPhotoRequired ?? false),
+      getRiskAssessmentAnswerSchema(riskAssessment.isPhotoRequired),
     ),
-    values: {
-      answer: riskAssessment?.answer ?? "",
+    defaultValues: {
+      answer: riskAssessment.answer ?? "",
       // NOTE: the saved photos are temporary URLs. They are sent back as received to keep them, and new files are added beside them.
-      keptPhotos: riskAssessment?.isPhotoRequired ? riskAssessment.photos : [],
+      keptPhotos: riskAssessment.isPhotoRequired ? riskAssessment.photos : [],
       photos: [],
     },
   });
   const keptPhotos = useWatch({ control, name: "keptPhotos" });
 
   // FUNCTIONS
-  const handleClose = () => {
-    reset();
-    onClose();
-  };
-
   const handleValidSubmit = (values: RiskAssessmentAnswerValues) => {
     // NOTE: saving an answer that is already "no" pauses nothing, so it needs no confirmation
-    if (values.answer === "no" && riskAssessment?.answer !== "no")
+    if (values.answer === "no" && riskAssessment.answer !== "no")
       setNoAnswer(values);
     else onSubmit(values);
   };
@@ -70,15 +64,13 @@ const RiskAssessmentAnswerDialog = ({
     if (noAnswer) onSubmit(noAnswer);
   };
 
-  if (!riskAssessment) return null;
-
   // JSX
   // NOTE: the confirmation sits beside the dialog, so its submit does not reach the answer form
   return (
     <>
       <AppDialog
         open
-        onClose={handleClose}
+        onClose={onClose}
         icon={ShieldCheck}
         title={riskAssessment.hazardTitle}
         description="Answer the question for this visit."

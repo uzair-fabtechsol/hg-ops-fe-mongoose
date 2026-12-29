@@ -20,6 +20,7 @@ import type {
   CreateJobVisitBeforePhotosResponse,
   CreateJobVisitBeforePhotoUploadUrlsRequestBody,
   CreateJobVisitBeforePhotoUploadUrlsResponse,
+  CreateJobVisitBrandedPdfUploadUrlResponse,
   CreateJobVisitCustomMethodStatementRequestBody,
   CreateJobVisitCustomRiskAssessmentRequestBody,
   CreateJobVisitLeaderNoteImageUploadUrlsRequestBody,
@@ -816,15 +817,27 @@ export const completeJobVisit = async ({
   return response.data;
 };
 
-// NOTE: the branded PDF goes straight to S3 with PUT, like a photo, and only as application/pdf
+// NOTE: POST /job-visits/:id/branded-pdf/upload-url. A new upload link, for a completed visit whose PDF is not saved yet
+// FUNCTION
+export const createJobVisitBrandedPdfUploadUrl = async (jobVisitId: string) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitBrandedPdfUploadUrlResponse>
+  >(`/job-visits/${jobVisitId}/branded-pdf/upload-url`);
+
+  return response.data;
+};
+
+// NOTE: the branded PDF goes straight to S3 with PUT, like a photo, and only as application/pdf. It can be uploaded only once, so a 412 means the file is already there.
 // FUNCTION
 export const uploadJobVisitBrandedPdfToS3 = async (
   uploadUrl: string,
   file: Blob,
 ) => {
   await axios.put(uploadUrl, file, {
-    headers: { "Content-Type": "application/pdf" },
+    headers: { "Content-Type": "application/pdf", "If-None-Match": "*" },
     timeout: PHOTO_UPLOAD_TIMEOUT_MS,
+    validateStatus: (status) =>
+      (status >= 200 && status < 300) || status === 412,
   });
 };
 

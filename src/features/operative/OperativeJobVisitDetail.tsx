@@ -23,6 +23,7 @@ import { getOutcomeLabel } from "@/utils/jobVisitDetails";
 import { getVisitMissingStep, isVisitBlocked } from "@/utils/visitTimer";
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
+import SaveVisitReportButton from "./SaveVisitReportButton";
 
 // One visit read from the API: its status, date, gang, job, notes and outcome
 // CMP
@@ -35,6 +36,11 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   // NOTE: the server completes a visit only for the leader, while it is ongoing and every required step is done
   const canShowComplete =
     Boolean(me?.isGangLeader) && visit?.status === "ongoing";
+  // NOTE: the report of a completed visit can be saved later, by the leader only
+  const canShowSaveReport =
+    Boolean(me?.isGangLeader) &&
+    visit?.status === "completed" &&
+    !visit.isPdfGenerated;
   const missingStep =
     visit && canShowComplete ? getVisitMissingStep(visit, "completion") : null;
   const fields = visit && [
@@ -85,6 +91,9 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
                 <StatusBadge label="Out of range" tone="danger" />
               )}
               {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
+              {canShowSaveReport && (
+                <SaveVisitReportButton visitId={visitId} label="Save report" />
+              )}
               {canShowComplete && (
                 <AppButton
                   disabled={missingStep !== null}
