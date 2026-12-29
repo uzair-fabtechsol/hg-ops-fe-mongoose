@@ -3,45 +3,25 @@ import { FileUp } from "lucide-react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
-import {
-  useCreateJobVisitBrandedPdfUploadUrl,
-  useSubmitJobVisitBrandedPdf,
-  useUploadJobVisitBrandedPdf,
-} from "@/hooks/useJobVisitHook";
+import { useCreateJobVisitReport } from "@/hooks/useJobVisitHook";
 import type { SaveVisitReportButtonProps } from "@/types/operative";
 
-// Saves the branded PDF of a completed visit that has none: a new upload link, then the upload, then the key
+// Creates the report of a completed visit that has none, then opens it
 // CMP
 const SaveVisitReportButton = ({ visitId }: SaveVisitReportButtonProps) => {
   // VARS
-  const createUploadUrl = useCreateJobVisitBrandedPdfUploadUrl();
-  const uploadReport = useUploadJobVisitBrandedPdf();
-  const saveReport = useSubmitJobVisitBrandedPdf();
-  const isSaving =
-    createUploadUrl.isPending || uploadReport.isPending || saveReport.isPending;
+  const { createReport, isPending } = useCreateJobVisitReport();
 
   // FUNCTIONS
-  // NOTE: awaited calls, not mutate callbacks, so the report is still saved if the leader goes to another page
-  const handleSave = async () => {
-    try {
-      const { data } = await createUploadUrl.mutateAsync(visitId);
-      const { key, uploadUrl } = data.pdfUploadUrl;
-
-      await uploadReport.mutateAsync({ jobVisitId: visitId, uploadUrl });
-      await saveReport.mutateAsync({ jobVisitId: visitId, key });
-    } catch {
-      // The hooks show the error, and the button can be pressed again
-    }
-  };
 
   // JSX
   return (
     <AppButton
-      loading={isSaving}
+      loading={isPending}
       leftIcon={<AppIcon icon={FileUp} inheritColor />}
-      onClick={handleSave}
+      onClick={() => createReport(visitId)}
     >
-      Save report
+      Create report
     </AppButton>
   );
 };

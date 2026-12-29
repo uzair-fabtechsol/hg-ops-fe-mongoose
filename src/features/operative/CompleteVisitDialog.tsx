@@ -13,23 +13,18 @@ import FormTextareaField from "@/components/common/FormTextareaField";
 import {
   COMPLETE_VISIT_SCHEMA,
   REPORT_FAILED_CLOSE_MS,
-  REPORT_TAB_MESSAGE,
   VISIT_OUTCOME_OPTIONS,
 } from "@/constants/operativeJob";
 import {
   useCompleteJobVisit,
-  useCreateJobVisitBrandedPdfUploadUrl,
-  useSubmitJobVisitBrandedPdf,
-  useUploadJobVisitBrandedPdf,
-  useViewJobVisitBrandedPdf,
+  useCreateJobVisitReport,
 } from "@/hooks/useJobVisitHook";
 import type {
   CompleteVisitDialogProps,
   CompleteVisitValues,
 } from "@/types/operative";
-import { openBlankTab } from "@/utils/tab";
 
-// The gang leader ends the visit with its outcome. The branded PDF of the visit is then made, uploaded, saved and opened in a new tab.
+// The gang leader ends the visit with its outcome. The branded PDF of the visit is then made, uploaded, saved and opened.
 // NOTE: mount it only while it is open, so it always starts empty
 // CMP
 const CompleteVisitDialog = ({
@@ -46,63 +41,27 @@ const CompleteVisitDialog = ({
     defaultValues: { type: "completed", description: "" },
   });
   const { mutateAsync: completeVisit, isPending } = useCompleteJobVisit();
-  const createUploadUrl = useCreateJobVisitBrandedPdfUploadUrl();
-  const uploadReport = useUploadJobVisitBrandedPdf();
-  const saveReport = useSubmitJobVisitBrandedPdf();
-  const viewReport = useViewJobVisitBrandedPdf();
+  const {
+    createReport,
+    isPending: isReporting,
+    hasFailed: hasReportFailed,
+  } = useCreateJobVisitReport();
   const [isCompleted, setIsCompleted] = useState(false);
-  const isReporting =
-    createUploadUrl.isPending ||
-    uploadReport.isPending ||
-    saveReport.isPending ||
-    viewReport.isPending;
-  const hasReportFailed =
-    createUploadUrl.isError || uploadReport.isError || saveReport.isError;
 
   // FUNCTIONS
-  // NOTE: awaited calls, not mutate callbacks, so the report is still saved if the leader goes to another page
-  const handleReport = async (tab: Window | null) => {
-    try {
-      const { data } = await createUploadUrl.mutateAsync(visitId);
-      const { key, uploadUrl } = data.pdfUploadUrl;
-
-      await uploadReport.mutateAsync({ jobVisitId: visitId, uploadUrl });
-      await saveReport.mutateAsync({ jobVisitId: visitId, key });
-    } catch {
-      // NOTE: the hooks show the error. The dialog then closes, and the report is saved from the visit page
-      tab?.close();
-      setTimeout(onClose, REPORT_FAILED_CLOSE_MS);
-      return;
-    }
-
-    if (tab) {
-      try {
-        const { data } = await viewReport.mutateAsync(visitId);
-        tab.location.replace(data.pdfUrl);
-      } catch {
-        // The report is saved, and the visit page can open it
-        tab.close();
-      }
-    }
-
-    onClose();
-  };
-
   const handleValidSubmit = async (values: CompleteVisitValues) => {
-    const tab = openBlankTab();
-
-    if (tab) tab.document.body.textContent = REPORT_TAB_MESSAGE;
-
     try {
       await completeVisit({ jobVisitId: visitId, ...values });
     } catch {
       // The hook shows why the visit was not completed, and the form stays open
-      tab?.close();
       return;
     }
 
     setIsCompleted(true);
-    await handleReport(tab);
+
+    if (await createReport(visitId)) onClose();
+    // NOTE: the report is then created from the visit page
+    else setTimeout(onClose, REPORT_FAILED_CLOSE_MS);
   };
 
   // JSX
@@ -120,14 +79,14 @@ const CompleteVisitDialog = ({
         {hasReportFailed ? (
           <AppAlert
             variant="danger"
-            title="The PDF part failed"
-            description="Save it with the Save report button on the visit."
+            title="The PDF failed"
+            description="Try again later with the Create report button on the visit."
           />
         ) : (
           <>
             <AppLoader />
             <p className="text-center text-muted-foreground">
-              Creating and saving the visit report. Keep this page open.
+              We are working on the visit report. Keep this page open.
             </p>
           </>
         )}
@@ -151,26 +110,28 @@ const CompleteVisitDialog = ({
         </AppButton>
       }
     >
-      <p className="text-muted-foreground">
-        Every timer still running or paused is stopped. The risk assessment,
-        before and after photos and the summary must be done first.
-      </p>
+      <fieldset disabled={isPending} className="flex flex-col gap-4">
+        <p className="text-muted-foreground">
+          Every timer still running or paused is stopped. The risk assessment,
+          before and after photos and the summary must be done first.
+        </p>
 
-      <FormSelectField
-        control={control}
-        name="type"
-        label="Outcome"
-        options={VISIT_OUTCOME_OPTIONS}
-        error={errors.type?.message}
-      />
+        <FormSelectField
+          control={control}
+          name="type"
+          label="Outcome"
+          options={VISIT_OUTCOME_OPTIONS}
+          error={errors.type?.message}
+        />
 
-      <FormTextareaField
-        control={control}
-        name="description"
-        label="Description"
-        placeholder="e.g. Tiles replaced and site cleared"
-        error={errors.description?.message}
-      />
+        <FormTextareaField
+          control={control}
+          name="description"
+          label="Description"
+          placeholder="e.g. Tiles replaced and site cleared"
+          error={errors.description?.message}
+        />
+      </fieldset>
     </AppDialog>
   );
 };

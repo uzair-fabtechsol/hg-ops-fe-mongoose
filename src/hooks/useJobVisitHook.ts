@@ -74,6 +74,7 @@ import {
 import { getJobDetails } from "@/services/jobService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
+import { openPage } from "@/utils/tab";
 import { isVisitBlocked } from "@/utils/visitTimer";
 
 // TYPES
@@ -89,6 +90,7 @@ export const JOB_VISIT_KEYS = {
   addSorLines: ["jobVisits", "addSorLines"],
   complete: ["jobVisits", "complete"],
   createBrandedPdfUploadUrl: ["jobVisits", "createBrandedPdfUploadUrl"],
+  createReportPdf: ["jobVisits", "createReportPdf"],
   uploadBrandedPdf: ["jobVisits", "uploadBrandedPdf"],
   submitBrandedPdf: ["jobVisits", "submitBrandedPdf"],
   viewBrandedPdf: ["jobVisits", "viewBrandedPdf"],
@@ -911,19 +913,13 @@ export const useCreateJobVisitBrandedPdfUploadUrl = () =>
     },
   });
 
-// Reads the completed visit, makes its branded PDF and uploads it
-// NOTE: the visit is read here, so its photo links are fresh. No success toast, because saving the key is the last step
+// Reads the completed visit and makes its branded PDF
+// NOTE: the visit is read here, so its photo links are fresh
 // FUNCTION
-export const useUploadJobVisitBrandedPdf = () =>
+export const useCreateJobVisitReportPdf = () =>
   useMutation({
-    mutationKey: JOB_VISIT_KEYS.uploadBrandedPdf,
-    mutationFn: async ({
-      jobVisitId,
-      uploadUrl,
-    }: {
-      jobVisitId: string;
-      uploadUrl: string;
-    }) => {
+    mutationKey: JOB_VISIT_KEYS.createReportPdf,
+    mutationFn: async (jobVisitId: string) => {
       const { jobVisit: visit } = (await getJobVisitDetails(jobVisitId)).data;
       const [job, sorLines, { createVisitReportPdf }] = await Promise.all([
         visit.jobDetails
@@ -932,10 +928,21 @@ export const useUploadJobVisitBrandedPdf = () =>
         getAllSorLines(jobVisitId),
         import("@/utils/visitReport"),
       ]);
-      const file = await createVisitReportPdf({ visit, job, sorLines });
 
-      await uploadJobVisitBrandedPdfToS3(uploadUrl, file);
+      return createVisitReportPdf({ visit, job, sorLines });
     },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// NOTE: no success toast, because saving the key is the last step
+// FUNCTION
+export const useUploadJobVisitBrandedPdf = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadBrandedPdf,
+    mutationFn: ({ uploadUrl, file }: { uploadUrl: string; file: Blob }) =>
+      uploadJobVisitBrandedPdfToS3(uploadUrl, file),
     onError: (error) => {
       handleApiError(error);
     },
@@ -971,6 +978,47 @@ export const useViewJobVisitBrandedPdf = () =>
       handleApiError(error);
     },
   });
+
+// The whole report of a completed visit: make the PDF, get an upload link, upload, save the key, then open the saved PDF
+// NOTE: awaited calls, not mutate callbacks, so the report is still saved if the leader goes to another page
+// FUNCTION
+export const useCreateJobVisitReport = () => {
+  const createPdf = useCreateJobVisitReportPdf();
+  const createUploadUrl = useCreateJobVisitBrandedPdfUploadUrl();
+  const uploadPdf = useUploadJobVisitBrandedPdf();
+  const savePdf = useSubmitJobVisitBrandedPdf();
+  const viewPdf = useViewJobVisitBrandedPdf();
+  const steps = [createPdf, createUploadUrl, uploadPdf, savePdf];
+
+  // false when the report was not saved. The hooks show the error
+  const createReport = async (jobVisitId: string) => {
+    try {
+      const file = await createPdf.mutateAsync(jobVisitId);
+      const { data } = await createUploadUrl.mutateAsync(jobVisitId);
+      const { key, uploadUrl } = data.pdfUploadUrl;
+
+      await uploadPdf.mutateAsync({ uploadUrl, file });
+      await savePdf.mutateAsync({ jobVisitId, key });
+    } catch {
+      return false;
+    }
+
+    try {
+      const { data } = await viewPdf.mutateAsync(jobVisitId);
+      openPage(data.pdfUrl);
+    } catch {
+      // The report is saved, and the visit page can open it
+    }
+
+    return true;
+  };
+
+  return {
+    createReport,
+    isPending: viewPdf.isPending || steps.some((step) => step.isPending),
+    hasFailed: steps.some((step) => step.isError),
+  };
+};
 
 // FUNCTION
 export const useUnblockJobVisit = () => {

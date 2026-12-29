@@ -16,3 +16,13 @@ export const openBlankTab = () => {
 
   return tab;
 };
+
+// Opens a page whose address arrived after a request, in a new tab
+// NOTE: a browser can block a tab that is not opened during a click. The page then opens here, so it is never lost
+// FUNCTION
+export const openPage = (url: string) => {
+  const tab = window.open(url, "_blank");
+
+  if (tab) tab.opener = null;
+  else window.location.assign(url);
+};
