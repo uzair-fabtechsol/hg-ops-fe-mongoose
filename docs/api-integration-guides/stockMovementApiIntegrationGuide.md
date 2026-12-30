@@ -8,6 +8,7 @@ The history of every change to van stock. Base path: `/api/v1/stock-movements`. 
 - Signed in, with the `accessToken` cookie (send credentials). **Administrators only.** Every other role gets `403`. `401` and `403` messages are in the [Auth guide](./authApiIntegrationGuide.md).
 - A movement is never edited or deleted.
 - `quantity` is the change (positive added, negative taken) and `quantityAfter` the count that resulted.
+- A `used` movement is positive when the gang leader lowered or removed a material of a visit, so it went back to the van. The sum of a visit's `used` movements is what it used.
 - `type` is `restock`, `correction` or `used`. A `used` movement has `jobDetails` and `jobVisitDetails`; they are `null` for the others.
 
 ## 2. Endpoints

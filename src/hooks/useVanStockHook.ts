@@ -88,7 +88,7 @@ export const useRecordMaterialUsage = () => {
     mutationFn: recordMaterialUsage,
     onSuccess: (response, { jobVisitId }) => {
       handleApiSuccess(response);
-      // NOTE: cleared here, as this runs even if the screen was left while saving, so it is not sent twice
+      // NOTE: cleared here, as this runs even if the screen was left while saving
       clearMaterialsDraft(jobVisitId);
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
       queryClient.invalidateQueries({ queryKey: STOCK_MOVEMENT_KEYS.all });
@@ -104,7 +104,7 @@ export const useRecordMaterialUsage = () => {
       handleApiError(error);
       // NOTE: a 409 means the count on screen is out of date
       queryClient.invalidateQueries({ queryKey: VAN_STOCK_KEYS.all });
-      // It may already be recorded, for example by the person covering the leader
+      // It may have been changed, for example by the person covering the leader
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.details });
     },
   });

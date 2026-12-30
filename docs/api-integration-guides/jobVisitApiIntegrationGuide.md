@@ -1049,7 +1049,7 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
-The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
+The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again: its SOR quantities, extra SOR lines and material used are locked. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
 
 | Status | Message                                                                                                             | When                                      |
 | ------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -1199,7 +1199,7 @@ These return `400` with `Submit the arrival at the field first. Work on a visit 
 - The summary: add, change and delete (section 19).
 - SOR quantities and extra SOR lines (section 20).
 - Completing the visit (section 21).
-- Recording the material used (see the [Van Stock guide](./vanStockApiIntegrationGuide.md)).
+- Recording or changing the material used (see the [Van Stock guide](./vanStockApiIntegrationGuide.md)).
 
 ### Safety Questions Come First
 
@@ -1358,7 +1358,7 @@ Every change of a visit adds one entry: who did it, when, the old value and the 
 | `beforePhotosAdded`, `beforePhotosDeleted`, `afterPhotosAdded`, `afterPhotosDeleted` | Leader  | Sections 17 and 18                           |
 | `summaryAdded`, `summaryChanged`, `summaryDeleted`                                   | Leader  | Section 19                                   |
 | `sorQuantityRecorded`, `sorLinesAdded`                                               | Leader  | Section 20                                   |
-| `materialRecorded`                                                                   | Leader  | Material used on the visit                   |
+| `materialRecorded`                                                                   | Leader  | Material used on the visit saved or changed  |
 | `completed`, `brandedPdfSaved`                                                       | Leader  | Section 21                                   |
 
 One request is one entry, even when it changes several things. For example, an answer of `no` also pauses the running timers, and both are changes of the same entry.

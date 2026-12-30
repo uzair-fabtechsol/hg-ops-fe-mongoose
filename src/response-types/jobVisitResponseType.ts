@@ -300,8 +300,8 @@ export interface JobVisitResponseData {
   riskAssessments: JobVisitRiskAssessment[];
   // The notes of the gang leader, oldest first (APIs 21 and 22). Empty until one is added
   leaderNotes: JobVisitLeaderNote[];
-  // The material used, recorded once through POST /api/v1/van-stocks/use.
-  // Not sent by the visit list
+  // The material used, saved through POST /api/v1/van-stocks/use and locked
+  // once the visit is completed. Not sent by the visit list
   materialsUsed?: JobVisitMaterialUsed[];
   // What that material cost, in whole pence. Sent to a roofingPlanner by the
   // single visit API only

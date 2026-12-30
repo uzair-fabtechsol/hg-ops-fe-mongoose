@@ -55,7 +55,9 @@ export interface StockMovement {
     status: "active" | "inactive";
   } | null;
   type: StockMovementType;
-  // The change: positive when material was added, negative when it was taken
+  // The change: positive when material was added, negative when it was taken.
+  // A "used" movement is positive when a visit's amount was lowered and the
+  // material went back to the van
   quantity: number;
   // The count in the van after the change
   quantityAfter: number;

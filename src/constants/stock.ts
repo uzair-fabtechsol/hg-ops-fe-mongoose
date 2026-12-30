@@ -92,12 +92,22 @@ const MATERIALS_USED_SHAPE = z.object({
   ),
 });
 
-// No amount can be above what the van holds. The counts are by material ID.
-export const getMaterialsUsedSchema = (inVan: Record<string, number>) =>
+// No amount can be above what the van holds plus what the visit already took from it. Both are by material ID.
+export const getMaterialsUsedSchema = (
+  inVan: Record<string, number>,
+  recorded: Record<string, number>,
+) =>
   MATERIALS_USED_SHAPE.superRefine(({ used }, context) => {
     Object.entries(used).forEach(([materialId, amount]) => {
-      // A count below zero leaves nothing to use
-      const available = Math.max(inVan[materialId] ?? 0, 0);
+      const onVisit = recorded[materialId] ?? 0;
+
+      // NOTE: the count of a material on the visit may not be loaded yet, and the server allows any amount
+      if (onVisit > 0 && inVan[materialId] === undefined) return;
+
+      // A count below zero leaves nothing more to use. Rounded, as adding decimals is not exact
+      const available =
+        Math.round((onVisit + Math.max(inVan[materialId] ?? 0, 0)) * 1000) /
+        1000;
 
       if (Number(amount) > available) {
         context.addIssue({
@@ -106,7 +116,7 @@ export const getMaterialsUsedSchema = (inVan: Record<string, number>) =>
           message:
             available === 0
               ? "There is none left in the van"
-              : `Only ${formatQuantity(available)} in the van`,
+              : `Only ${formatQuantity(available)} ${onVisit > 0 ? "available" : "in the van"}`,
         });
       }
     });

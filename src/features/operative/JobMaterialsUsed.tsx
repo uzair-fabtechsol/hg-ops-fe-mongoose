@@ -9,7 +9,7 @@ import type { JobMaterialsUsedProps } from "@/types/operative";
 import { formatDateTime, formatQuantity } from "@/utils/format";
 import { getUnitLabel } from "@/utils/material";
 
-// The material recorded for this visit, as it was at the time. It cannot be changed.
+// The material recorded for a visit that is no longer ongoing, as it was at the time
 // CMP
 const JobMaterialsUsed = ({ materialsUsed }: JobMaterialsUsedProps) => {
   // VARS
@@ -23,7 +23,7 @@ const JobMaterialsUsed = ({ materialsUsed }: JobMaterialsUsedProps) => {
         <AppAlert
           variant="success"
           title="The material used has been recorded for this visit"
-          description="It can be recorded only once. Ask an administrator if a van count is wrong."
+          description="It can be changed only while the visit is ongoing. Ask an administrator if a van count is wrong."
         />
 
         <CardGrid columns={3}>

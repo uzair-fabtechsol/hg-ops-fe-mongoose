@@ -33,7 +33,7 @@ How much of each material every van holds. Base path: `/api/v1/van-stocks`. Type
 
 ## Record Usage
 
-The gang leader sends what was used on a visit. Each amount is taken from the van.
+The gang leader sends what was used on a visit, and can change it until the visit is completed. Each amount is taken from the van.
 
 ```json
 {
@@ -44,13 +44,17 @@ The gang leader sends what was used on a visit. Each amount is taken from the va
 ```
 
 - The visit must be `ongoing` and the van must be the one of the visit's gang.
-- 1 to 100 materials, each listed once; `amountUsed` above 0. `note` is optional.
+- At most 100 materials, each listed once; `amountUsed` above 0. `note` is optional and is saved on the stock movements of this request.
+- **Every request sends the whole list as it should now be**, not only what was added. A material left out is removed from the visit and goes back to the van. To change the list, fill the form from the visit's `materialsUsed`, edit it and send it all.
+- Only the difference moves: 5 changed to 8 takes 3 more from the van, 5 changed to 2 puts 3 back. Sending the same list again changes nothing.
+- `materials: []` removes every material. It is refused while the visit has none.
 - All materials are saved together, or none are.
 - Using more than the van holds is allowed: the count goes negative.
-- Material can be recorded **once per visit**, so send everything in one request. A second request returns `400`. There is no edit; an administrator can correct the van count, which does not change the visit.
+- Once the visit is completed the material can no longer be changed. An administrator can still correct the van count, which does not change the visit.
+- A material already on the visit keeps the title, unit, price, van, `recordedByUserDetails` and `recordedAt` of the first time it was recorded. The visit history shows who changed an amount.
 - Each material is also copied onto the visit as `materialsUsed` (see the [Job Visit guide](./jobVisitApiIntegrationGuide.md)).
 - The server also saves the cost of the material on the visit (`totalMaterialCostInPence`). Nothing extra is sent, and this response has no prices.
-- `data.vanStocks` holds only the materials sent.
+- `data.vanStocks` holds the materials sent and the materials removed.
 
 ## 4. List
 
@@ -90,11 +94,11 @@ Restock request:
 | `400`  | `Submit the arrival at the field first. Work on a visit can only be recorded after the gang has arrived`                                    | Record usage                                                                                                                                                                                                                                                                                                           |
 | `400`  | `Answer every safety question first. Notes, photos, SOR quantities, material and the summary can only be recorded after that`               | Record usage                                                                                                                                                                                                                                                                                                           |
 | `400`  | `Add at least one before photo first. After photos, leader notes, SOR quantities, material and the summary can only be recorded after that` | Record usage                                                                                                                                                                                                                                                                                                           |
-| `400`  | `The material used has already been recorded for this visit`                                                                                | Record usage                                                                                                                                                                                                                                                                                                           |
+| `400`  | `At least one material is required`                                                                                                         | Record usage: empty list, no material                                                                                                                                                                                                                                                                                  |
 | `409`  | `The job visit was changed by another request. Please try again`                                                                            | Record usage                                                                                                                                                                                                                                                                                                           |
 | `400`  | `This van is not assigned to the gang of this visit`                                                                                        | Record usage                                                                                                                                                                                                                                                                                                           |
 | `404`  | `Van not found`                                                                                                                             | Record usage                                                                                                                                                                                                                                                                                                           |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                                          | Record usage                                                                                                                                                                                                                                                                                                           |
 | `404`  | `One or more of the selected materials were not found. Refresh the material list and select them again`, with `data: { materialIds }`       | Record usage                                                                                                                                                                                                                                                                                                           |
 | `409`  | `The van stock was changed by another request. Please try again`                                                                            | Record usage                                                                                                                                                                                                                                                                                                           |
-| `400`  | `Validation failed`                                                                                                                         | Record usage: `Invalid job visit ID format`, `At least one material is required`, `Too many materials in one request`, `Each material can be listed only once`                                                                                                                                                         |
+| `400`  | `Validation failed`                                                                                                                         | Record usage: `Invalid job visit ID format`, `Too many materials in one request`, `Each material can be listed only once`                                                                                                                                                                                              |

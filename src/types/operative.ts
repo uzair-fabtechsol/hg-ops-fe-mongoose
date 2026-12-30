@@ -1,5 +1,6 @@
 import type { VanStock } from "@/response-types/vanStockResponseType";
 import type { z } from "zod";
+import type { Control } from "react-hook-form";
 import type { COMPLETE_VISIT_SCHEMA } from "@/constants/operativeJob";
 import type { GangAssignment } from "@/response-types/gangResponseType";
 import type {
@@ -363,6 +364,20 @@ export type JobMaterialsTabProps = {
 
 export type JobMaterialsUsedProps = {
   materialsUsed: JobVisitMaterialUsed[];
+};
+
+export type JobMaterialCardProps = {
+  control: Control<MaterialsUsedValues>;
+  materialId: string;
+  title: string;
+  unit: JobVisitMaterialUsed["unit"];
+  // Undefined while the count of the van is not loaded
+  inVan?: number;
+  // Set for a material already on the visit
+  recorded?: JobVisitMaterialUsed;
+  lastChangedAt?: string;
+  isDisabled: boolean;
+  error?: string;
 };
 
 export type MaterialsDraft = {

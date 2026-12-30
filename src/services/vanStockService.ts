@@ -48,7 +48,7 @@ export const correctVanStock = async (body: CorrectVanStockRequestBody) => {
   return response.data;
 };
 
-// NOTE: POST /van-stocks/use. The amounts are taken from the van, so sending it twice takes them twice.
+// NOTE: POST /van-stocks/use. The body is the whole list of the visit, and only the difference is taken from or put back in the van.
 // FUNCTION
 export const recordMaterialUsage = async (body: UseVanStockRequestBody) => {
   const response = await axiosClient.post<Success<UseVanStockResponse>>(

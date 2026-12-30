@@ -33,14 +33,17 @@ export const clearMaterialsDraft = (visitId: string) => {
   }
 };
 
-// Keeps only the amounts above zero, each with the count the van held, so the limit still applies to a card that is not loaded
+// Keeps only the amounts that differ from what the visit has, each with the count the van held, so the limit still applies to a card that is not loaded
 // FUNCTION
 export const saveMaterialsDraft = (
   visitId: string,
   { used, inVan }: MaterialsDraft,
+  recorded: Record<string, number>,
 ) => {
+  // NOTE: an emptied amount of a material on the visit is a change too, as it removes it
   const entries = Object.entries(used).filter(
-    ([, amount]) => amount && Number(amount) !== 0,
+    ([materialId, amount]) =>
+      amount !== undefined && Number(amount) !== (recorded[materialId] ?? 0),
   );
 
   if (entries.length === 0) {

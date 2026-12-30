@@ -127,7 +127,7 @@ export type CorrectVanStockResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 4: POST /api/v1/van-stocks/use (Record material used on a visit)
+// API 4: POST /api/v1/van-stocks/use (Record or change material used on a visit)
 // ============================================================================
 
 export interface UseVanStockRequestBody {
@@ -135,12 +135,13 @@ export interface UseVanStockRequestBody {
   vanId: string;
   // An ongoing visit
   jobVisitId: string;
-  // 1 to 100 materials, each listed once
+  // The whole list as it should now be, at most 100, each listed once. A
+  // material left out is removed; an empty list removes all of them
   materials: { materialId: string; amountUsed: number }[];
   note?: string | null;
 }
 
-// Only the stock of the materials in the request
+// The stock of the materials in the request and of those removed by it
 export interface UseVanStockResponseData {
   vanStocks: VanStock[];
 }

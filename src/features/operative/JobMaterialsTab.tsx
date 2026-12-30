@@ -1,8 +1,8 @@
 // IMPORTS
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useIsMutating } from "@tanstack/react-query";
-import { Package, Send } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Send } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -14,9 +14,7 @@ import AppSearchBar from "@/components/common/AppSearchBar";
 import CardGrid from "@/components/common/CardGrid";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormError from "@/components/common/FormError";
-import FormInputField from "@/components/common/FormInputField";
 import PageFlexCol from "@/components/common/PageFlexCol";
-import StatCard from "@/components/common/StatCard";
 import {
   JOB_VAN_STOCKS_PER_PAGE,
   MATERIALS_USED_MAX,
@@ -33,24 +31,25 @@ import type {
   JobMaterialsTabProps,
   MaterialsUsedValues,
 } from "@/types/operative";
-import type { StatusBadgeItem } from "@/types/ui";
 import { getApiErrorMessage } from "@/utils/apiError";
-import { formatDate, formatQuantity } from "@/utils/format";
-import { getUnitLabel } from "@/utils/material";
 import { getVisitMissingStep } from "@/utils/visitTimer";
 import { loadMaterialsDraft, saveMaterialsDraft } from "@/utils/materialsDraft";
 
+import JobMaterialCard from "./JobMaterialCard";
 import JobMaterialsUsed from "./JobMaterialsUsed";
 
 // HELPER FUNCTIONS
-// Only a count that needs attention has a badge
-const getStockBadges = (quantity: number): StatusBadgeItem[] | undefined => {
-  if (quantity < 0) return [{ label: "Below zero", tone: "danger" }];
-  if (quantity === 0) return [{ label: "None left", tone: "warning" }];
-};
+// The recorded amounts as the fields hold them
+const toTypedAmounts = (amounts: Record<string, number>) =>
+  Object.fromEntries(
+    Object.entries(amounts).map(([materialId, amount]) => [
+      materialId,
+      String(amount),
+    ]),
+  );
 
-// The material in the van of the gang the leader leads, one card for each, with the amount the leader used
-// NOTE: what is submitted is taken from the van
+// The material used on the visit and the rest of the van of the gang the leader leads, one card for each, with the amount the leader used
+// NOTE: what is submitted is the whole list of the visit, and it can be changed until the visit is completed
 // CMP
 const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   // VARS
@@ -84,6 +83,24 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   const missingStep =
     visit && isOngoing ? getVisitMissingStep(visit, "work") : null;
   const canRecord = isOngoing && missingStep === null;
+  const materialsUsed = visit?.materialsUsed;
+  // What the visit has now, by material ID
+  const recorded = useMemo(
+    () =>
+      Object.fromEntries(
+        (materialsUsed ?? []).map(({ materialId, amountUsed }) => [
+          materialId,
+          amountUsed,
+        ]),
+      ),
+    [materialsUsed],
+  );
+  const hasRecorded = Boolean(materialsUsed?.length);
+  // The materials of the van that are not on the visit yet
+  const otherStocks = vanStocks.filter(
+    ({ materialDetails }) =>
+      materialDetails && !(materialDetails._id in recorded),
+  );
   const { mutate: recordUsage } = useRecordMaterialUsage();
   // NOTE: also true for a save started before this tab was opened again
   const isSaving = useIsMutating({ mutationKey: VAN_STOCK_KEYS.use }) > 0;
@@ -91,7 +108,7 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   const [toRecord, setToRecord] = useState<
     UseVanStockRequestBody["materials"] | null
   >(null);
-  // What was typed for this visit and not yet submitted
+  // The changes typed for this visit and not yet submitted
   const [draft] = useState(() => loadMaterialsDraft(visitId));
 
   // The count of every material seen so far, as an amount can be on a card that is no longer on the screen
@@ -114,34 +131,45 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
     subscribe,
     formState: { errors },
   } = useForm<MaterialsUsedValues>({
-    resolver: zodResolver(getMaterialsUsedSchema(inVan)),
+    resolver: zodResolver(getMaterialsUsedSchema(inVan, recorded)),
     // An amount that is too high is shown while it is typed
     mode: "onChange",
-    defaultValues: { used: draft.used },
+    defaultValues: { used: { ...toTypedAmounts(recorded), ...draft.used } },
   });
 
   // Every change to an amount is saved on this device
-  useEffect(
-    () =>
-      subscribe({
-        formState: { values: true },
-        callback: ({ values }) =>
-          saveMaterialsDraft(visitId, { used: values.used, inVan }),
-      }),
-    [subscribe, visitId, inVan],
-  );
-
-  // When a save ends, the fields show what is still unsent: nothing after a success, the same amounts after a failure
-  const wasSaving = useRef(isSaving);
+  // NOTE: not before the visit is loaded, as a change cannot be told apart from what it has
+  const isVisitLoaded = visit !== undefined;
   useEffect(() => {
-    if (wasSaving.current && !isSaving) {
-      const zeros = Object.fromEntries(
-        Object.keys(inVan).map((materialId) => [materialId, "0"]),
-      );
-      reset({ used: { ...zeros, ...loadMaterialsDraft(visitId).used } });
-    }
+    if (!isVisitLoaded) return;
+
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) =>
+        saveMaterialsDraft(visitId, { used: values.used, inVan }, recorded),
+    });
+  }, [subscribe, visitId, inVan, recorded, isVisitLoaded]);
+
+  // When a save ends or the list of the visit changes, the fields show that list with what is still unsent on top
+  const wasSaving = useRef(isSaving);
+  const shownRecorded = useRef(recorded);
+  useEffect(() => {
+    const hasSaveEnded = wasSaving.current && !isSaving;
     wasSaving.current = isSaving;
-  }, [isSaving, inVan, visitId, reset]);
+    if (!hasSaveEnded && shownRecorded.current === recorded) return;
+    shownRecorded.current = recorded;
+
+    const zeros = Object.fromEntries(
+      Object.keys(inVan).map((materialId) => [materialId, "0"]),
+    );
+    reset({
+      used: {
+        ...zeros,
+        ...toTypedAmounts(recorded),
+        ...loadMaterialsDraft(visitId).used,
+      },
+    });
+  }, [isSaving, recorded, inVan, visitId, reset]);
 
   // FUNCTIONS
   // A new search starts again from the first page
@@ -151,15 +179,26 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   };
 
   const handleValidSubmit = ({ used }: MaterialsUsedValues) => {
-    const materials = Object.entries(used)
+    // NOTE: a material left out goes back to the van, so what the visit has is kept unless it was changed
+    const materials = Object.entries({ ...toTypedAmounts(recorded), ...used })
       .map(([materialId, amount]) => ({
         materialId,
         amountUsed: Number(amount),
       }))
       .filter(({ amountUsed }) => amountUsed > 0);
 
-    if (materials.length === 0) {
-      setError("root", { message: "Enter how much you used first" });
+    const isUnchanged =
+      materials.length === Object.keys(recorded).length &&
+      materials.every(
+        ({ materialId, amountUsed }) => recorded[materialId] === amountUsed,
+      );
+
+    if (isUnchanged) {
+      setError("root", {
+        message: hasRecorded
+          ? "Change an amount first"
+          : "Enter how much you used first",
+      });
       return;
     }
 
@@ -184,6 +223,23 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
     );
   };
 
+  const getConfirmMessage = () => {
+    if (!toRecord) return "";
+
+    const sent = new Set(toRecord.map(({ materialId }) => materialId));
+    const removed = Object.keys(recorded).filter(
+      (materialId) => !sent.has(materialId),
+    ).length;
+
+    return [
+      `${toRecord.length} material(s) will be on this visit.`,
+      removed > 0 && `${removed} will be removed and go back to the van.`,
+      "You can change this until the visit is completed.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  };
+
   // A wrong amount can be on a card that is not on the screen
   const handleInvalidSubmit = () => {
     setError("root", {
@@ -192,7 +248,7 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   };
 
   // JSX
-  if (visit?.materialsUsed?.length) {
+  if (visit && !isOngoing && visit.materialsUsed?.length) {
     return <JobMaterialsUsed materialsUsed={visit.materialsUsed} />;
   }
 
@@ -234,10 +290,14 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
           open={toRecord !== null}
           onClose={handleCloseConfirm}
           variant="warning"
-          title="Record the material used?"
-          description="This can be done only once for this visit."
-          message={`${toRecord?.length ?? 0} material(s) will be taken from the van. Check every amount first, as you cannot add to it or change it later.`}
-          confirmLabel="Record"
+          title={
+            hasRecorded
+              ? "Save the changes to the material?"
+              : "Record the material used?"
+          }
+          description="Only the difference is taken from the van or put back."
+          message={getConfirmMessage()}
+          confirmLabel={hasRecorded ? "Save" : "Record"}
           onConfirm={handleConfirm}
           isPending={isSaving}
         />
@@ -246,53 +306,65 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
           <AppLoader />
         ) : (
           <>
-            {vanStocks.length === 0 && (
-              <p className="text-muted-foreground">
-                {search ? "No materials match your search" : "No stock to show"}
-              </p>
-            )}
-
             <form
               onSubmit={handleSubmit(handleValidSubmit, handleInvalidSubmit)}
               noValidate
               className="flex flex-col gap-4"
             >
+              {materialsUsed && materialsUsed.length > 0 && (
+                <>
+                  <p className="font-medium">Used on this visit</p>
+                  <p className="text-muted-foreground">
+                    Change an amount, or enter 0 to remove the material.
+                  </p>
+
+                  <CardGrid columns={3}>
+                    {materialsUsed.map((material) => (
+                      <JobMaterialCard
+                        key={material.materialId}
+                        control={control}
+                        materialId={material.materialId}
+                        title={material.title}
+                        unit={material.unit}
+                        inVan={inVan[material.materialId]}
+                        recorded={material}
+                        isDisabled={!canRecord || isSaving}
+                        error={errors.used?.[material.materialId]?.message}
+                      />
+                    ))}
+                  </CardGrid>
+
+                  <p className="font-medium">Other material in the van</p>
+                </>
+              )}
+
+              {otherStocks.length === 0 && (
+                <p className="text-muted-foreground">
+                  {search
+                    ? "No other materials match your search"
+                    : "No other stock to show"}
+                </p>
+              )}
+
               <CardGrid
                 columns={3}
                 className={isLoadingPage ? "opacity-50" : ""}
               >
-                {vanStocks.map(
-                  ({ _id, materialDetails, quantity, updatedAt }) => (
-                    <StatCard
-                      key={_id}
-                      label={materialDetails?.title ?? "—"}
-                      value={formatQuantity(quantity)}
-                      icon={Package}
-                      description={
-                        materialDetails
-                          ? `Unit: ${getUnitLabel(materialDetails.unit)}`
-                          : ""
-                      }
-                      badges={getStockBadges(quantity)}
-                      details={[
-                        { label: "Last changed", value: formatDate(updatedAt) },
-                      ]}
-                    >
-                      {materialDetails && (
-                        <FormInputField
-                          control={control}
-                          name={`used.${materialDetails._id}`}
-                          label={`How much you used (${getUnitLabel(materialDetails.unit)})`}
-                          inputMode="decimal"
-                          defaultValue="0"
-                          disabled={!canRecord || isSaving}
-                          // Typing replaces the amount instead of adding to it
-                          onFocus={(event) => event.target.select()}
-                          error={errors.used?.[materialDetails._id]?.message}
-                        />
-                      )}
-                    </StatCard>
-                  ),
+                {otherStocks.map(
+                  ({ _id, materialDetails, quantity, updatedAt }) =>
+                    materialDetails && (
+                      <JobMaterialCard
+                        key={_id}
+                        control={control}
+                        materialId={materialDetails._id}
+                        title={materialDetails.title}
+                        unit={materialDetails.unit}
+                        inVan={quantity}
+                        lastChangedAt={updatedAt}
+                        isDisabled={!canRecord || isSaving}
+                        error={errors.used?.[materialDetails._id]?.message}
+                      />
+                    ),
                 )}
               </CardGrid>
 
@@ -309,7 +381,7 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
                 leftIcon={<AppIcon icon={Send} inheritColor />}
                 className="self-end"
               >
-                Submit
+                {hasRecorded ? "Save changes" : "Submit"}
               </AppButton>
             </form>
 
