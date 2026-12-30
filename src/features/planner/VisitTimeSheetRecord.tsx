@@ -188,11 +188,10 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
                       tone="success"
                     />
                   )}
-                  {!isLocked && userDetails && startedAt && (
+                  {!isLocked && !isTimerOpen && userDetails && startedAt && (
                     <AppButton
                       size="sm"
                       variant="outline"
-                      disabled={isTimerOpen}
                       leftIcon={<AppIcon icon={Pencil} inheritColor />}
                       onClick={() => setEditingId(userDetails._id)}
                     >
