@@ -1,8 +1,10 @@
 // IMPORTS
-import { Clock, Pause, Timer, UserRound, Users } from "lucide-react";
+import { Clock, Pause, Pencil, Timer, UserRound, Users } from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
+import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
 import AppTable from "@/components/common/AppTable";
 import CardGrid from "@/components/common/CardGrid";
@@ -25,7 +27,9 @@ import { formatDuration } from "@/utils/date";
 import { formatUtcDate } from "@/utils/format";
 import { getTimerStatus, getWorkedMilliseconds } from "@/utils/visitTimer";
 
-// The time sheets of everyone who worked on one visit
+import VisitTimeEditDialog from "./VisitTimeEditDialog";
+
+// The time sheets of everyone who worked on one visit, where each person's times can be corrected
 // CMP
 const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
   // VARS
@@ -36,8 +40,12 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
   const stats = statsResponse?.data;
   // A timer still running is counted up to when the page was opened
   const [now] = useState(() => Date.now());
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const timeSheets = visit?.visitTimeSheet ?? [];
+  const editing = timeSheets.find(
+    ({ userDetails }) => userDetails?._id === editingId,
+  );
 
   // FUNCTIONS
 
@@ -107,7 +115,7 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
         />
       ) : (
         timeSheets.map((timeSheet, index) => {
-          const { userDetails, events, corrections } = timeSheet;
+          const { userDetails, startedAt, events, corrections } = timeSheet;
           const badge = VISIT_TIMER_STATUS_BADGES[getTimerStatus(timeSheet)];
 
           return (
@@ -125,6 +133,16 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
                   <span className="text-lg font-bold tabular-nums">
                     {formatDuration(getWorkedMilliseconds(timeSheet, now))}
                   </span>
+                  {userDetails && startedAt && (
+                    <AppButton
+                      size="sm"
+                      variant="outline"
+                      leftIcon={<AppIcon icon={Pencil} inheritColor />}
+                      onClick={() => setEditingId(userDetails._id)}
+                    >
+                      Edit
+                    </AppButton>
+                  )}
                 </div>
               }
             >
@@ -133,6 +151,15 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
             </SectionCard>
           );
         })
+      )}
+
+      {editingId && editing && (
+        <VisitTimeEditDialog
+          visitId={visitId}
+          userId={editingId}
+          timeSheet={editing}
+          onClose={() => setEditingId(null)}
+        />
       )}
     </PageFlexCol>
   );
