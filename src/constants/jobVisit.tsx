@@ -135,10 +135,7 @@ export const getTimeCorrectionSchema = (saved: {
   z
     .object({
       startTime: z.string().min(1, "Enter the start time"),
-      // NOTE: a timer that is not stopped has no end time, and its field is not shown
-      endTime: saved.endTime
-        ? z.string().min(1, "Enter the end time")
-        : z.string(),
+      endTime: z.string().min(1, "Enter the end time"),
       reason: z
         .string()
         .trim()

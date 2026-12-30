@@ -45,7 +45,11 @@ import {
   getVisitItems,
   getVisitJobItems,
 } from "@/utils/jobVisitDetails";
-import { isVisitBlocked, hasApprovedTimeSheet } from "@/utils/visitTimer";
+import {
+  isVisitBlocked,
+  hasApprovedTimeSheet,
+  isVisitTimerActive,
+} from "@/utils/visitTimer";
 
 import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
@@ -116,6 +120,10 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   const canPostpone = isPlanned || visit.status === "ongoing";
   const canCancel = canPostpone || visit.status === "postponed";
   const isTimeLocked = hasApprovedTimeSheet(visit.visitTimeSheet ?? []);
+  // NOTE: the server corrects no time while any timer of the visit is running or paused
+  const isTimerOpen = isVisitTimerActive({
+    visitTimeSheet: visit.visitTimeSheet ?? [],
+  });
   // NOTE: a visit whose timers were started before it was postponed cannot be planned again
   const canReschedule =
     visit.status === "postponed" && !visit.visitTimeSheet?.length;
@@ -254,6 +262,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
             {!isTimeLocked && (
               <AppButton
                 variant="outline"
+                disabled={isTimerOpen}
                 leftIcon={<AppIcon icon={Clock} inheritColor />}
                 onClick={() => setIsTimeOpen(true)}
               >
@@ -320,6 +329,14 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
           variant="danger"
           title="Visit blocked"
           description={visit.plannerBlock.reason}
+        />
+      )}
+
+      {isTimerOpen && (
+        <AppAlert
+          variant="info"
+          title="Times cannot be edited while a timer is running or paused"
+          description="Every timer stops when the visit is completed."
         />
       )}
 

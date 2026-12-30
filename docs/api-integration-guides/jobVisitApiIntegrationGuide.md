@@ -1241,6 +1241,8 @@ A missing visit returns the usual `404` message.
 
 `PATCH /api/v1/job-visits/:id/timers/:userId`, only for a roofing planner. `:userId` is the person's id. One person per call.
 
+Times can be changed only when **no timer of the visit is running or paused**, for any member, not only the one being changed. Disable editing while any `visitTimeSheet` entry has a `startedAt` and no `endedAt`. Timers stop when a member leaves early (section 10) or the visit is completed (section 21).
+
 ```json
 {
   "startedAt": "2026-01-10T07:30:00+00:00",
@@ -1249,7 +1251,7 @@ A missing visit returns the usual `404` message.
 }
 ```
 
-Send `startedAt`, `endedAt` or both, each a date and time with its offset. `reason` is required, at most 2000 characters. Only these two times change: `startedAt` with the `occurredAt` of the `start` event, and `endedAt` with the `occurredAt` of the `end` event. Pauses, resumes and the arrival cannot be changed. `totalMinutesWorked` of a stopped timer is worked out again from the new times. Success is `200 Job visit times changed successfully` with `data.jobVisit`.
+Send `startedAt`, `endedAt` or both, each a date and time with its offset. `reason` is required, at most 2000 characters. Only these two times change: `startedAt` with the `occurredAt` of the `start` event, and `endedAt` with the `occurredAt` of the `end` event. Pauses, resumes and the arrival cannot be changed. `totalMinutesWorked` is worked out again from the new times. Success is `200 Job visit times changed successfully` with `data.jobVisit`.
 
 The rules of a new time:
 
@@ -1260,21 +1262,21 @@ The rules of a new time:
 
 Each change is added to the `corrections` of the time sheet entry: `{ previousStartedAt, startedAt, previousEndedAt, endedAt, reason, byUserDetails, correctedAt }`. The two fields of a time that was not changed are `null`. A branded PDF already saved is not changed.
 
-| Status | Message                                                                                          | When                                      |
-| ------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `400`  | `Reason is required`                                                                             | No reason                                 |
-| `400`  | `Reason cannot be longer than 2000 characters`                                                   | Too long                                  |
-| `400`  | `Send a new start time, a new end time or both`                                                  | Neither time                              |
-| `400`  | `Start time must be a date and time with its offset` (the same for `End time`)                   | Wrong format                              |
-| `400`  | `The timer of <full name> has not been started on this visit`                                    | The person has no timer                   |
-| `400`  | `The timer of <full name> is not stopped yet, so there is no end time to change`                 | An end for a running or paused timer      |
-| `400`  | `The new times are the same as the saved times`                                                  | Nothing to change                         |
-| `400`  | `The start time must be on the visit date (<YYYY-MM-DD>), between 00:01 and 23:59 UK time`       | Outside the visit date (same for `end`)   |
-| `400`  | `The start time cannot be in the future`                                                         | A later time (same for `end`)             |
-| `400`  | `The start time cannot cross the arrival at the field, a pause or a resume`                      | Crosses one of them (same for `end`)      |
-| `400`  | `The start time must be before the end time`                                                     | Start on or after the end                 |
-| `400`  | `The times of <full name> would overlap their time on another visit (visit <n> on <YYYY-MM-DD>)` | Overlap                                   |
-| `409`  | `The job visit was changed by another request. Please try again`                                 | Changed at the same moment: read it again |
+| Status | Message                                                                                                                    | When                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `400`  | `Reason is required`                                                                                                       | No reason                                 |
+| `400`  | `Reason cannot be longer than 2000 characters`                                                                             | Too long                                  |
+| `400`  | `Send a new start time, a new end time or both`                                                                            | Neither time                              |
+| `400`  | `Start time must be a date and time with its offset` (the same for `End time`)                                             | Wrong format                              |
+| `400`  | `A timer of this visit is still running or paused, so its times cannot be changed. Try again after every timer is stopped` | Any timer of the visit is not stopped     |
+| `400`  | `The timer of <full name> has not been started on this visit`                                                              | The person has no timer                   |
+| `400`  | `The new times are the same as the saved times`                                                                            | Nothing to change                         |
+| `400`  | `The start time must be on the visit date (<YYYY-MM-DD>), between 00:01 and 23:59 UK time`                                 | Outside the visit date (same for `end`)   |
+| `400`  | `The start time cannot be in the future`                                                                                   | A later time (same for `end`)             |
+| `400`  | `The start time cannot cross the arrival at the field, a pause or a resume`                                                | Crosses one of them (same for `end`)      |
+| `400`  | `The start time must be before the end time`                                                                               | Start on or after the end                 |
+| `400`  | `The times of <full name> would overlap their time on another visit (visit <n> on <YYYY-MM-DD>)`                           | Overlap                                   |
+| `409`  | `The job visit was changed by another request. Please try again`                                                           | Changed at the same moment: read it again |
 
 A missing visit or user returns the usual `404` messages.
 

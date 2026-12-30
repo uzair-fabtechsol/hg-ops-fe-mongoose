@@ -1191,7 +1191,8 @@ export type CreateJobVisitBrandedPdfUploadUrlResponse =
 // API 52: PATCH /api/v1/job-visits/:id/timers/:userId (Correct a person's times)
 // ============================================================================
 
-// Only a roofing planner. Send startedAt, endedAt or both
+// Only a roofing planner, and only when no timer of the visit is running or
+// paused. Send startedAt, endedAt or both
 export interface ChangeJobVisitTimesRequestBody {
   // A date and time with its offset, on the visit date in UK time
   startedAt?: string;

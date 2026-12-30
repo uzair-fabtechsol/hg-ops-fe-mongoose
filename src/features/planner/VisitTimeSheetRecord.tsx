@@ -37,6 +37,7 @@ import {
   getTimerStatus,
   getWorkedMilliseconds,
   hasApprovedTimeSheet,
+  isVisitTimerActive,
 } from "@/utils/visitTimer";
 
 import VisitTimeApproveDialog from "./VisitTimeApproveDialog";
@@ -64,6 +65,8 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
     ({ userDetails }) => userDetails?._id === approvingId,
   );
   const isLocked = hasApprovedTimeSheet(timeSheets);
+  // NOTE: the server corrects no time while any timer of the visit is running or paused
+  const isTimerOpen = isVisitTimerActive({ visitTimeSheet: timeSheets });
   // NOTE: the server approves only a completed visit whose report is saved
   const canApprove = visit?.status === "completed" && visit.isPdfGenerated;
 
@@ -130,11 +133,17 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
       {!canApprove && !isLocked && timeSheets.length > 0 && (
         <AppAlert
           variant="info"
-          title="The time sheets cannot be approved yet"
+          title={
+            isTimerOpen
+              ? "The time sheets cannot be edited or approved yet"
+              : "The time sheets cannot be approved yet"
+          }
           description={
-            visit.status === "completed"
-              ? "The gang leader must save the visit report first."
-              : "The visit must be completed first."
+            isTimerOpen
+              ? "A timer is still running or paused. Every timer stops when the visit is completed."
+              : visit.status === "completed"
+                ? "The gang leader must save the visit report first."
+                : "The visit must be completed first."
           }
         />
       )}
@@ -183,6 +192,7 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
                     <AppButton
                       size="sm"
                       variant="outline"
+                      disabled={isTimerOpen}
                       leftIcon={<AppIcon icon={Pencil} inheritColor />}
                       onClick={() => setEditingId(userDetails._id)}
                     >

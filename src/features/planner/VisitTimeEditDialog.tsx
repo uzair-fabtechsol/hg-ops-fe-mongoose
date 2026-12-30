@@ -97,19 +97,13 @@ const VisitTimeEditDialog = ({
         type="time"
         error={errors.startTime?.message}
       />
-      {saved.endTime ? (
-        <FormInputField
-          control={control}
-          name="endTime"
-          label="End time"
-          type="time"
-          error={errors.endTime?.message}
-        />
-      ) : (
-        <p className="text-muted-foreground">
-          The end time can be changed after the timer is stopped.
-        </p>
-      )}
+      <FormInputField
+        control={control}
+        name="endTime"
+        label="End time"
+        type="time"
+        error={errors.endTime?.message}
+      />
       <FormTextareaField
         control={control}
         name="reason"
