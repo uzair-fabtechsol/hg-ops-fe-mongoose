@@ -1291,3 +1291,26 @@ export type GetJobVisitHistoriesResponse =
       "Job visit history retrieved successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 54: GET /api/v1/job-visits/stats/overview (Time Sheet Stats)
+// ============================================================================
+
+// Every visit of every gang, over all time. No parameters
+export interface JobVisitStatsOverview {
+  // The time worked by everyone on all visits, in whole minutes without pauses
+  totalMinutesWorked: number;
+  // Different people with a timer on any visit
+  operativesCount: number;
+  // Visits with at least one timer
+  visitsCount: number;
+  // Timers running or paused, not in the total yet
+  runningTimersCount: number;
+}
+
+export type GetJobVisitsStatsOverviewResponse =
+  | SuccessApiResponse<
+      JobVisitStatsOverview,
+      "Job visit stats retrieved successfully"
+    >
+  | ApiErrorResponse;

@@ -47,6 +47,7 @@ import {
   unblockJobVisit,
   getJobVisitDetails,
   getJobVisits,
+  getJobVisitsStatsOverview,
   pauseAllJobVisitTimers,
   pauseJobVisitTimer,
   resumeAllJobVisitTimers,
@@ -102,6 +103,7 @@ export const JOB_VISIT_KEYS = {
   changeTimes: ["jobVisits", "changeTimes"],
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
+  statsOverview: ["jobVisits", "statsOverview"],
   details: ["jobVisits", "details"],
   update: ["jobVisits", "update"],
   delete: ["jobVisits", "delete"],
@@ -168,6 +170,14 @@ export const useGetJobVisits = (query: ListJobVisitsQuery = {}) =>
     queryFn: () => getJobVisits(query),
     // The current rows stay on screen while another page loads
     placeholderData: keepPreviousData,
+  });
+
+// NOTE: under JOB_VISIT_KEYS.all, so a correction of a time reads the numbers again
+// FUNCTION
+export const useGetJobVisitsStatsOverview = () =>
+  useQuery({
+    queryKey: JOB_VISIT_KEYS.statsOverview,
+    queryFn: getJobVisitsStatsOverview,
   });
 
 // Waits until there is a job visit ID

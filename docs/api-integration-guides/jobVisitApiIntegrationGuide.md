@@ -68,6 +68,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `PATCH`  | `/api/v1/job-visits/:id/status`                                               | `200 Job visit status changed successfully`, `data.jobVisit`                                 |
 | `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
 | `GET`    | `/api/v1/job-visits/:id/history`                                              | `200 Job visit history retrieved successfully`, `data.jobVisitHistories`, `data.pagination`  |
+| `GET`    | `/api/v1/job-visits/stats/overview`                                           | `200 Job visit stats retrieved successfully`, `data`                                         |
 
 ## 3. Create
 
@@ -1381,3 +1382,34 @@ Each item of `changes` is `{ field, itemId, itemLabel, from, to }`. `from` is `n
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`       | An operative, and the visit's gang no longer exists                  |
 
 A planner can still read the history of a deleted visit by its id.
+
+## 27. Time Sheet Stats
+
+`GET /api/v1/job-visits/stats/overview` returns the numbers for the cards above the time sheet list. Only for a roofing planner. It takes no parameters: the numbers cover every visit of every gang, over all time. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (API 54).
+
+```json
+{
+  "status": "success",
+  "message": "Job visit stats retrieved successfully",
+  "data": {
+    "totalMinutesWorked": 2530,
+    "operativesCount": 6,
+    "visitsCount": 18,
+    "runningTimersCount": 2
+  }
+}
+```
+
+| Field                | Meaning                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `totalMinutesWorked` | The `totalMinutesWorked` of every person on every visit, added up. Three people on a 53-minute visit add 159               |
+| `operativesCount`    | Different people with a timer on any visit, each counted once                                                              |
+| `visitsCount`        | Visits with at least one timer. A visit nobody has started is not counted, so this can be lower than the total of the list |
+| `runningTimersCount` | Timers running or paused, counted per person per visit. Their time is not in the total until they stop                     |
+
+Every number is `0` when no timer was ever started.
+
+| Status | Message                                             | When                  |
+| ------ | --------------------------------------------------- | --------------------- |
+| `401`  | `You are not logged in. Please sign in to continue` | Not signed in         |
+| `403`  | `You do not have permission to perform this action` | Not a roofing planner |
