@@ -1,15 +1,16 @@
 // IMPORTS
-import { CloudOff, Clock } from "lucide-react";
+import { CalendarDays, CloudOff, Clock } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppButton from "@/components/common/AppButton";
-import AppIcon from "@/components/common/AppIcon";
+import AppDropDownMenu from "@/components/common/AppDropDownMenu";
 import AppPageLoader from "@/components/common/AppPageLoader";
 import AppTable from "@/components/common/AppTable";
 import EmptyState from "@/components/common/EmptyState";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
+import SectionCard from "@/components/common/SectionCard";
 import {
   JOB_VISITS_PER_PAGE,
   TIMESHEET_VISIT_COLUMNS,
@@ -37,14 +38,15 @@ const TimesheetVisits = () => {
       key: "actions",
       label: "Actions",
       render: ({ _id }) => (
-        <AppButton
-          size="sm"
-          variant="outline"
-          leftIcon={<AppIcon icon={Clock} inheritColor />}
-          onClick={() => navigate(`/planner/timesheets/${_id}`)}
-        >
-          View time sheets
-        </AppButton>
+        <AppDropDownMenu
+          items={[
+            {
+              label: "View time sheets",
+              icon: Clock,
+              onSelect: () => navigate(`/planner/timesheets/${_id}`),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -69,17 +71,19 @@ const TimesheetVisits = () => {
           action={<AppButton onClick={() => refetch()}>Retry</AppButton>}
         />
       ) : (
-        <AppTable
-          columns={columns}
-          data={data.data.jobVisits}
-          serverPagination={{
-            page,
-            pageSize: JOB_VISITS_PER_PAGE,
-            totalCount: data.data.pagination.totalDocuments,
-            onPageChange: setPage,
-            isLoading: isPlaceholderData,
-          }}
-        />
+        <SectionCard title="All job visits" icon={CalendarDays}>
+          <AppTable
+            columns={columns}
+            data={data.data.jobVisits}
+            serverPagination={{
+              page,
+              pageSize: JOB_VISITS_PER_PAGE,
+              totalCount: data.data.pagination.totalDocuments,
+              onPageChange: setPage,
+              isLoading: isPlaceholderData,
+            }}
+          />
+        </SectionCard>
       )}
     </PageFlexCol>
   );

@@ -2,18 +2,53 @@
 import { z } from "zod";
 
 import StatusBadge from "@/components/common/StatusBadge";
+import {
+  VISIT_TIMER_EVENT_CLASSES,
+  VISIT_TIMER_EVENT_LABELS,
+} from "@/constants/operativeJob";
 import { EMPTY_VALUE } from "@/constants/ui";
 import type { Job } from "@/response-types/jobResponseType";
 import type {
   JobVisitResponseData,
   JobVisitStatus,
+  JobVisitTimerEvent,
 } from "@/response-types/jobVisitResponseType";
 import type { AppTableColumn, StatusTone } from "@/types/ui";
 import { getUtcToday, toInputDate } from "@/utils/date";
-import { camelToTitleCase, formatUtcDate } from "@/utils/format";
+import {
+  camelToTitleCase,
+  formatDateTime,
+  formatUtcDate,
+} from "@/utils/format";
 import type { JobVisitValues } from "@/types/planner";
 
 // CONSTANTS
+// The timer events of one person's time sheet, in the order they happened
+export const VISIT_TIMER_EVENT_COLUMNS: AppTableColumn<JobVisitTimerEvent>[] = [
+  {
+    key: "type",
+    label: "Event",
+    render: ({ type }) => (
+      <span
+        className={`inline-block w-20 rounded-sm py-0.5 text-center text-xs font-semibold ${VISIT_TIMER_EVENT_CLASSES[type]}`}
+      >
+        {VISIT_TIMER_EVENT_LABELS[type]}
+      </span>
+    ),
+  },
+  {
+    key: "occurredAt",
+    label: "Time",
+    render: ({ occurredAt }) => formatDateTime(occurredAt),
+  },
+  { key: "reason", label: "Reason" },
+  {
+    key: "byUserDetails",
+    label: "Recorded by",
+    render: ({ byUserDetails }) => byUserDetails?.fullName ?? EMPTY_VALUE,
+  },
+];
+
 export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
   title: "",
   visitDate: "",
