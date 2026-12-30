@@ -84,6 +84,7 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   amountUsed: "Amount used",
   startedAt: "Started",
   endedAt: "Ended",
+  totalMinutesWorked: "Time worked",
   occurredAt: "At",
 };
 

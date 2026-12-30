@@ -23,11 +23,15 @@ export const getTimerStatus = (
 };
 
 // FUNCTION
-// NOTE: the time on site is never stored. It is the time from each start or resume to the next pause or end, so it is worked out from the server's event times and keeps counting with the tab closed
+// NOTE: the server saves the minutes worked only once a timer stops. Until then, and on a sheet without them, the time is worked out from each start or resume to the next pause or end, so it keeps counting with the tab closed
 export const getWorkedMilliseconds = (
   timeSheet: JobVisitTimeSheet | undefined,
   nowMilliseconds: number,
 ) => {
+  const savedMinutes = timeSheet?.totalMinutesWorked;
+
+  if (typeof savedMinutes === "number") return savedMinutes * 60_000;
+
   let total = 0;
   let runningSince: number | null = null;
 

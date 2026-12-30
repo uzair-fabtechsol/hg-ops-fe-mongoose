@@ -209,6 +209,9 @@ export interface JobVisitTimeSheet {
   // ISO 8601 date-time strings, null until the timer starts or ends
   startedAt: string | null;
   endedAt: string | null;
+  // Time worked in whole minutes, pauses left out. Saved by the server when the
+  // timer stops and after a planner's correction. null while it is running or paused
+  totalMinutesWorked: number | null;
   events: JobVisitTimerEvent[];
   // Oldest first, empty until the planner changes a time
   corrections: JobVisitTimeCorrection[];

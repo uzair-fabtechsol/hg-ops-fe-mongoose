@@ -7,6 +7,7 @@ import {
 } from "@/constants/visitHistory";
 import type { JobVisitHistoryEntry } from "@/response-types/jobVisitResponseType";
 import type { VisitHistoryLine, VisitHistoryValueData } from "@/types/shared";
+import { formatDuration } from "@/utils/date";
 import {
   camelToTitleCase,
   formatDateTime,
@@ -24,6 +25,8 @@ const formatScalar = (key: string, value: unknown) => {
 
   if (key === "visitDate") return formatUtcDate(text);
   if (key.endsWith("At")) return formatDateTime(text);
+  if (key === "totalMinutesWorked")
+    return formatDuration(Number(value) * 60_000);
 
   return VISIT_HISTORY_CODE_KEYS.includes(key) ? camelToTitleCase(text) : text;
 };
