@@ -70,6 +70,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `GET`    | `/api/v1/job-visits/:id/history`                                              | `200 Job visit history retrieved successfully`, `data.jobVisitHistories`, `data.pagination`  |
 | `GET`    | `/api/v1/job-visits/stats/overview`                                           | `200 Job visit stats retrieved successfully`, `data`                                         |
 | `GET`    | `/api/v1/job-visits/:id/stats/overview`                                       | `200 Job visit stats retrieved successfully`, `data`                                         |
+| `POST`   | `/api/v1/job-visits/:id/timers/:userId/approve`                               | `200 Time sheet approved successfully`, `data.jobVisit`                                      |
 
 ## 3. Create
 
@@ -117,7 +118,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `riskAssessments`  | `array`                      | A copy of the active risk assessment checks of the visit's type when it was created, oldest first. Each has `riskAssessmentId`, `activityTypes` (scaffolding only, else `[]`), `hazardTitle`, `questionText`, `helpText`, `isCritical`, `isPhotoRequired`, `isCustom` (`true` for a question the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the check is edited                        |
 | `leaderNotes`      | `array`                      | The notes of the gang leader, oldest first. Empty until one is added (section 15). Each has `_id`, `title`, `description`, `images` (signed URLs, empty for a note without images), `createdByUserDetails` (`_id`, `fullName`, `employeeId`, `role`; `null` if the user no longer exists), `createdAt` and `updatedAt`                                                                                                                  |
 | `beforePhotos`     | `array`                      | The photographs taken before the work, each a signed URL. Empty until the gang leader adds one                                                                                                                                                                                                                                                                                                                                          |
-| `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9) Each entry also has `totalMinutesWorked` (section 9) and `corrections`, the planner's changes of its times (section 25)                                                                                                                                                                                                   |
+| `visitTimeSheet`   | `array`                      | One entry per person with their own timer. Empty on a new visit. Each entry has `userDetails` (see section 9) Each entry also has `totalMinutesWorked` (section 9) `corrections`, the planner's changes of its times (section 25), and the approval fields `timeSheetApproved`, `totalMinutesApproved` and `approvalReason` (section 29)                                                                                                |
 | `jobDetails`       | `object \| null`             | `_id`, `code`, `title`, `jobType`, `source`, `connectReference`, `address`, `status`                                                                                                                                                                                                                                                                                                                                                    |
 | `gangDetails`      | `object \| null`             | `_id`, `gangCode`, `type`, `status`                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `gangSnapshot`     | `object \| null`             | The gang as it was when the visit was created, never changed afterwards: `gangCode`, `type`, `status`, `totalMembers`, `isUnderstaffed`, `gangLeader` and `gangMembers[]`. Each person has `coverStatus`, `coverReason`, `coverStartDate`, `coverEndDate`, `userDetails` (`_id`, `fullName`, `employeeId`, `role`) and `coverUserDetails` (same fields, `null` when nobody covers). `null` on a visit created before this field existed |
@@ -235,6 +236,9 @@ Each person gets an entry in `visitTimeSheet`, and each call adds one event to i
   "startedAt": "2026-12-22T08:02:11.000Z",
   "endedAt": null,
   "totalMinutesWorked": null,
+  "timeSheetApproved": false,
+  "totalMinutesApproved": null,
+  "approvalReason": null,
   "events": [
     {
       "type": "start",
@@ -1274,6 +1278,8 @@ Each change is added to the `corrections` of the time sheet entry: `{ previousSt
 
 A missing visit or user returns the usual `404` messages.
 
+Once any time sheet of the visit is approved (section 29), no time of the visit can be corrected: `400 A time sheet of this visit is approved, so the visit is locked and its times cannot be changed`.
+
 ## 26. Visit History
 
 `GET /api/v1/job-visits/:id/history` lists what happened on one visit, newest first. A roofing planner can read the history of any visit. A roofing operative can read it only for a visit of the gang they lead today. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (API 53).
@@ -1340,6 +1346,7 @@ Every change of a visit adds one entry: who did it, when, the old value and the 
 | `created`, `updated`, `deleted`                                                      | Planner | The visit (sections 3, 6 and 7)              |
 | `cancelled`, `postponed`, `rescheduled`                                              | Planner | Sections 22 and 23                           |
 | `timesCorrected`                                                                     | Planner | A person's start or end time (section 25)    |
+| `timeSheetApproved`                                                                  | Planner | A person's time was approved (section 29)    |
 | `unblocked`                                                                          | Planner | The planner block was removed                |
 | `timersStarted`, `timersPaused`, `timersResumed`                                     | Leader  | Everyone's timer (section 9)                 |
 | `timerPaused`, `timerResumed`, `timerStoppedEarly`                                   | Leader  | One person's timer (section 10)              |
@@ -1447,3 +1454,40 @@ Every number is `0` on a visit nobody has started.
 | `401`  | `You are not logged in. Please sign in to continue`                                | Not signed in         |
 | `403`  | `You do not have permission to perform this action`                                | Not a roofing planner |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id  |
+
+## 29. Approve a Person's Time Sheet
+
+`POST /api/v1/job-visits/:id/timers/:userId/approve`, only for a roofing planner. `:userId` is the person's id. One person per call. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (API 56).
+
+Send a JSON body. To approve all the time worked, send `{}`. To approve less, send the minutes and why:
+
+```json
+{
+  "totalMinutesApproved": 510,
+  "reason": "A break of 1 hour 30 minutes was not paused"
+}
+```
+
+| Field                  | Type     | Notes                                                                                                      |
+| ---------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `totalMinutesApproved` | `number` | Optional. Whole minutes, `0` up to `totalMinutesWorked`. Default: `totalMinutesWorked`                     |
+| `reason`               | `string` | Required when the approved time is less than the time worked, at most 2000 characters. Not saved otherwise |
+
+Success is `200 Time sheet approved successfully` with `data.jobVisit`. The person's entry then has `timeSheetApproved: true`, `totalMinutesApproved`, and `approvalReason` (`null` when all the time was approved).
+
+- **It is final.** An approval cannot be changed or withdrawn.
+- **It is the last step of a visit.** The visit must be completed and its branded PDF saved. After the first approval no time of the visit can be corrected. The other people's time sheets can still be approved, one call each.
+- Who approved and when is in the visit history (section 26) and the audit log.
+
+| Status | Message                                                                                                        | When                                        |
+| ------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `400`  | `Validation failed`, see `data.errors`                                                                         | A wrong id or body, or no JSON body         |
+| `400`  | `A time sheet can only be approved on a completed visit`                                                       | The visit is not completed                  |
+| `400`  | `The branded PDF of this visit is not saved yet. The gang leader must save it before a time sheet is approved` | No branded PDF is saved                     |
+| `400`  | `<full name> has no time sheet on this visit`                                                                  | The person never had a timer on the visit   |
+| `400`  | `The time sheet of <full name> is already approved`                                                            | Approved before                             |
+| `400`  | `The approved time cannot be more than the time worked (<n> minutes)`                                          | More than the time worked                   |
+| `400`  | `A reason is required to approve less than the time worked`                                                    | Less than the time worked, without `reason` |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                             | No visit has this id                        |
+| `404`  | `The selected user was not found. Refresh the user list and select it again`                                   | No user has this id                         |
+| `409`  | `The job visit was changed by another request. Please try again`                                               | Changed at the same moment                  |

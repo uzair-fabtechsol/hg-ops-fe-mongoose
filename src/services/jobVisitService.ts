@@ -4,6 +4,8 @@ import axios from "axios";
 import { axiosClient } from "@/lib/axios";
 import type {
   AnswerJobVisitRiskAssessmentRequestBody,
+  ApproveJobVisitTimeSheetRequestBody,
+  ApproveJobVisitTimeSheetResponse,
   CreateJobVisitAfterPhotosRequestBody,
   CreateJobVisitAfterPhotosResponse,
   CreateJobVisitAfterPhotoUploadUrlsRequestBody,
@@ -951,6 +953,23 @@ export const getJobVisitStatsOverview = async (jobVisitId: string) => {
   const response = await axiosClient.get<
     Success<GetJobVisitStatsOverviewResponse>
   >(`/job-visits/${jobVisitId}/stats/overview`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/timers/:userId/approve. Planner only, and final. An empty body approves all the time worked
+// FUNCTION
+export const approveJobVisitTimeSheet = async ({
+  jobVisitId,
+  userId,
+  ...body
+}: ApproveJobVisitTimeSheetRequestBody & {
+  jobVisitId: string;
+  userId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<ApproveJobVisitTimeSheetResponse>
+  >(`/job-visits/${jobVisitId}/timers/${userId}/approve`, body);
 
   return response.data;
 };

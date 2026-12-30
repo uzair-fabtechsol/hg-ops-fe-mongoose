@@ -212,6 +212,13 @@ export interface JobVisitTimeSheet {
   // Time worked in whole minutes, pauses left out. Saved by the server when the
   // timer stops and after a planner's correction. null while it is running or paused
   totalMinutesWorked: number | null;
+  // true once the planner approved this time sheet. It cannot be undone (API 56)
+  timeSheetApproved: boolean;
+  // The approved time in whole minutes, never more than totalMinutesWorked.
+  // null until approved
+  totalMinutesApproved: number | null;
+  // Why less than the time worked was approved, null otherwise
+  approvalReason: string | null;
   events: JobVisitTimerEvent[];
   // Oldest first, empty until the planner changes a time
   corrections: JobVisitTimeCorrection[];
@@ -1220,6 +1227,7 @@ export type JobVisitHistoryAction =
   | "timersResumed"
   | "timerStoppedEarly"
   | "timesCorrected"
+  | "timeSheetApproved"
   | "arrivedAtField"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
@@ -1334,5 +1342,24 @@ export type GetJobVisitStatsOverviewResponse =
   | SuccessApiResponse<
       JobVisitTimeSheetStats,
       "Job visit stats retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 56: POST /api/v1/job-visits/:id/timers/:userId/approve (Approve)
+// ============================================================================
+
+// Send {} to approve all the time worked
+export interface ApproveJobVisitTimeSheetRequestBody {
+  // Whole minutes, not more than totalMinutesWorked
+  totalMinutesApproved?: number;
+  // Required when less than totalMinutesWorked
+  reason?: string;
+}
+
+export type ApproveJobVisitTimeSheetResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Time sheet approved successfully"
     >
   | ApiErrorResponse;

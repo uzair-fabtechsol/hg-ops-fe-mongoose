@@ -1,5 +1,13 @@
 // IMPORTS
-import { Clock, Pause, Pencil, Timer, UserRound, Users } from "lucide-react";
+import {
+  CircleCheck,
+  Clock,
+  Pause,
+  Pencil,
+  Timer,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 
 import AppAlert from "@/components/common/AppAlert";
@@ -25,11 +33,16 @@ import {
 import type { VisitTimeSheetRecordProps } from "@/types/planner";
 import { formatDuration } from "@/utils/date";
 import { formatUtcDate } from "@/utils/format";
-import { getTimerStatus, getWorkedMilliseconds } from "@/utils/visitTimer";
+import {
+  getTimerStatus,
+  getWorkedMilliseconds,
+  hasApprovedTimeSheet,
+} from "@/utils/visitTimer";
 
+import VisitTimeApproveDialog from "./VisitTimeApproveDialog";
 import VisitTimeEditDialog from "./VisitTimeEditDialog";
 
-// The time sheets of everyone who worked on one visit, where each person's times can be corrected
+// The time sheets of everyone who worked on one visit, where each person's times can be corrected and approved
 // CMP
 const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
   // VARS
@@ -41,11 +54,18 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
   // A timer still running is counted up to when the page was opened
   const [now] = useState(() => Date.now());
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   const timeSheets = visit?.visitTimeSheet ?? [];
   const editing = timeSheets.find(
     ({ userDetails }) => userDetails?._id === editingId,
   );
+  const approving = timeSheets.find(
+    ({ userDetails }) => userDetails?._id === approvingId,
+  );
+  const isLocked = hasApprovedTimeSheet(timeSheets);
+  // NOTE: the server approves only a completed visit whose report is saved
+  const canApprove = visit?.status === "completed" && visit.isPdfGenerated;
 
   // FUNCTIONS
 
@@ -107,6 +127,18 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
         />
       </CardGrid>
 
+      {!canApprove && !isLocked && timeSheets.length > 0 && (
+        <AppAlert
+          variant="info"
+          title="The time sheets cannot be approved yet"
+          description={
+            visit.status === "completed"
+              ? "The gang leader must save the visit report first."
+              : "The visit must be completed first."
+          }
+        />
+      )}
+
       {timeSheets.length === 0 ? (
         <EmptyState
           icon={Clock}
@@ -115,7 +147,15 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
         />
       ) : (
         timeSheets.map((timeSheet, index) => {
-          const { userDetails, startedAt, events, corrections } = timeSheet;
+          const {
+            userDetails,
+            startedAt,
+            events,
+            corrections,
+            timeSheetApproved,
+            totalMinutesApproved,
+            approvalReason,
+          } = timeSheet;
           const badge = VISIT_TIMER_STATUS_BADGES[getTimerStatus(timeSheet)];
 
           return (
@@ -128,12 +168,18 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
               }
               icon={UserRound}
               action={
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
                   <StatusBadge label={badge.label} tone={badge.tone} />
                   <span className="text-lg font-bold tabular-nums">
                     {formatDuration(getWorkedMilliseconds(timeSheet, now))}
                   </span>
-                  {userDetails && startedAt && (
+                  {timeSheetApproved && (
+                    <StatusBadge
+                      label={`Approved ${formatDuration((totalMinutesApproved ?? 0) * 60_000)}`}
+                      tone="success"
+                    />
+                  )}
+                  {!isLocked && userDetails && startedAt && (
                     <AppButton
                       size="sm"
                       variant="outline"
@@ -143,9 +189,26 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
                       Edit
                     </AppButton>
                   )}
+                  {canApprove &&
+                    !timeSheetApproved &&
+                    userDetails &&
+                    startedAt && (
+                      <AppButton
+                        size="sm"
+                        leftIcon={<AppIcon icon={CircleCheck} inheritColor />}
+                        onClick={() => setApprovingId(userDetails._id)}
+                      >
+                        Approve
+                      </AppButton>
+                    )}
                 </div>
               }
             >
+              {approvalReason && (
+                <p className="mb-3 wrap-break-word text-muted-foreground">
+                  Less than the time worked was approved: {approvalReason}
+                </p>
+              )}
               <AppTable columns={VISIT_TIMER_EVENT_COLUMNS} data={events} />
               <VisitTimeCorrections corrections={corrections} />
             </SectionCard>
@@ -159,6 +222,17 @@ const VisitTimeSheetRecord = ({ visitId }: VisitTimeSheetRecordProps) => {
           userId={editingId}
           timeSheet={editing}
           onClose={() => setEditingId(null)}
+        />
+      )}
+      {approvingId && approving && (
+        <VisitTimeApproveDialog
+          visitId={visitId}
+          userId={approvingId}
+          userName={approving.userDetails?.fullName ?? "Unknown user"}
+          workedMinutes={Math.round(
+            getWorkedMilliseconds(approving, now) / 60_000,
+          )}
+          onClose={() => setApprovingId(null)}
         />
       )}
     </PageFlexCol>

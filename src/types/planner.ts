@@ -10,6 +10,7 @@ import type {
   getRescheduleSchema,
   JOB_VISIT_STATUS_REASON_SCHEMA,
   getTimeCorrectionSchema,
+  getTimeApprovalSchema,
 } from "@/constants/jobVisit";
 import type {
   CreateJobVisitRequestBody,
@@ -608,6 +609,19 @@ export type VisitTimeEditDialogProps = {
   visitId: string;
   userId: string;
   timeSheet: JobVisitTimeSheet;
+  onClose: () => void;
+};
+
+export type VisitTimeApprovalValues = z.infer<
+  ReturnType<typeof getTimeApprovalSchema>
+>;
+
+export type VisitTimeApproveDialogProps = {
+  visitId: string;
+  userId: string;
+  userName: string;
+  // The time worked, the most that can be approved
+  workedMinutes: number;
   onClose: () => void;
 };
 

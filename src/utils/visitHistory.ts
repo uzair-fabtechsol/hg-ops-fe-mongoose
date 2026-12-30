@@ -25,7 +25,7 @@ const formatScalar = (key: string, value: unknown) => {
 
   if (key === "visitDate") return formatUtcDate(text);
   if (key.endsWith("At")) return formatDateTime(text);
-  if (key === "totalMinutesWorked")
+  if (key === "totalMinutesWorked" || key === "totalMinutesApproved")
     return formatDuration(Number(value) * 60_000);
 
   return VISIT_HISTORY_CODE_KEYS.includes(key) ? camelToTitleCase(text) : text;
@@ -80,10 +80,12 @@ export const hasHistoryValue = ({
   lines.length > 0 || photos.length > 0 || fileUrl !== null;
 
 // What an entry changed, one line each. "Summary", or for a value of an item "Question “Is the roof safe?” · Answer"
-// NOTE: a timer action changes several values for every person, which is too much to read, so only the names are listed. A correction shows its old and new times
+// NOTE: a timer action changes several values for every person, which is too much to read, so only the names are listed. A correction and an approval show their old and new values
 // FUNCTION
 export const getHistoryLines = ({ action, changes }: JobVisitHistoryEntry) => {
-  const isCorrection = action === "timesCorrected";
+  // NOTE: these two are about one person, so their values are listed
+  const showsValues =
+    action === "timesCorrected" || action === "timeSheetApproved";
   const people = new Set<string>();
   const lines: VisitHistoryLine[] = [];
 
@@ -93,7 +95,7 @@ export const getHistoryLines = ({ action, changes }: JobVisitHistoryEntry) => {
     // NOTE: "Report saved: yes" only repeats the report itself
     if (field === "isPdfGenerated") return;
 
-    if (list === "visitTimeSheet" && !isCorrection) {
+    if (list === "visitTimeSheet" && !showsValues) {
       if (itemLabel) people.add(itemLabel);
       return;
     }

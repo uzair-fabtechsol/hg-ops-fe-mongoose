@@ -14,13 +14,14 @@ import type {
   JobVisitTimerEvent,
 } from "@/response-types/jobVisitResponseType";
 import type { AppTableColumn, StatusTone } from "@/types/ui";
-import { getUtcToday, toInputDate } from "@/utils/date";
+import { formatDuration, getUtcToday, toInputDate } from "@/utils/date";
 import {
   camelToTitleCase,
   formatDateTime,
   formatUtcDate,
 } from "@/utils/format";
 import type { JobVisitValues } from "@/types/planner";
+import { toApprovedMinutes } from "@/utils/visitTimer";
 
 // CONSTANTS
 // The timer events of one person's time sheet, in the order they happened
@@ -149,6 +150,36 @@ export const getTimeCorrectionSchema = (saved: {
         startTime !== saved.startTime || endTime !== saved.endTime,
       { path: ["startTime"], message: "Change the start or the end time" },
     );
+
+// The planner approves all the time worked, or less with the reason
+// FUNCTION
+export const getTimeApprovalSchema = (workedMinutes: number) =>
+  z
+    .object({
+      hours: z.string().regex(/^\d+$/, "Enter the hours"),
+      minutes: z.string().regex(/^[0-5]?\d$/, "Enter 0 to 59"),
+      reason: z
+        .string()
+        .trim()
+        .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
+    })
+    .superRefine((values, context) => {
+      const approvedMinutes = toApprovedMinutes(values);
+
+      if (approvedMinutes > workedMinutes) {
+        context.addIssue({
+          code: "custom",
+          path: ["hours"],
+          message: `Cannot be more than ${formatDuration(workedMinutes * 60_000)}`,
+        });
+      } else if (approvedMinutes < workedMinutes && !values.reason) {
+        context.addIssue({
+          code: "custom",
+          path: ["reason"],
+          message: "Give the reason for approving less",
+        });
+      }
+    });
 
 // The words of the dialog that cancels or postpones a visit
 export const JOB_VISIT_STATUS_ACTIONS = {

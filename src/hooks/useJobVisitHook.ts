@@ -23,6 +23,7 @@ import type {
 } from "@/response-types/jobVisitResponseType";
 import {
   answerJobVisitRiskAssessment,
+  approveJobVisitTimeSheet,
   createJobVisit,
   createJobVisitBeforePhotos,
   createJobVisitSummary,
@@ -102,6 +103,7 @@ export const JOB_VISIT_KEYS = {
   unblock: ["jobVisits", "unblock"],
   changeStatus: ["jobVisits", "changeStatus"],
   changeTimes: ["jobVisits", "changeTimes"],
+  approveTimeSheet: ["jobVisits", "approveTimeSheet"],
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
   statsOverview: ["jobVisits", "statsOverview"],
@@ -1105,3 +1107,22 @@ export const useGetJobVisitHistories = (
     // The current entries stay on screen while another page loads
     placeholderData: keepPreviousData,
   });
+
+// FUNCTION
+export const useApproveJobVisitTimeSheet = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.approveTimeSheet,
+    mutationFn: approveJobVisitTimeSheet,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the visit may have been changed elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};

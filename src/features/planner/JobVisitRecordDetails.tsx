@@ -45,7 +45,7 @@ import {
   getVisitItems,
   getVisitJobItems,
 } from "@/utils/jobVisitDetails";
-import { isVisitBlocked } from "@/utils/visitTimer";
+import { isVisitBlocked, hasApprovedTimeSheet } from "@/utils/visitTimer";
 
 import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
@@ -115,6 +115,7 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   // NOTE: the API postpones a planned or ongoing visit, and cancels a postponed one too
   const canPostpone = isPlanned || visit.status === "ongoing";
   const canCancel = canPostpone || visit.status === "postponed";
+  const isTimeLocked = hasApprovedTimeSheet(visit.visitTimeSheet ?? []);
   // NOTE: a visit whose timers were started before it was postponed cannot be planned again
   const canReschedule =
     visit.status === "postponed" && !visit.visitTimeSheet?.length;
@@ -250,13 +251,15 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
             {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
-            <AppButton
-              variant="outline"
-              leftIcon={<AppIcon icon={Clock} inheritColor />}
-              onClick={() => setIsTimeOpen(true)}
-            >
-              Edit time
-            </AppButton>
+            {!isTimeLocked && (
+              <AppButton
+                variant="outline"
+                leftIcon={<AppIcon icon={Clock} inheritColor />}
+                onClick={() => setIsTimeOpen(true)}
+              >
+                Edit time
+              </AppButton>
+            )}
             {isBlocked && (
               <AppButton
                 leftIcon={<AppIcon icon={LockOpen} inheritColor />}

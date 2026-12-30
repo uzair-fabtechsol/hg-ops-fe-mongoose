@@ -147,3 +147,18 @@ export const getVisitWorkStep = (
     ? getVisitMissingStep(visit, stage)
     : "Start the timer";
 };
+
+// FUNCTION
+// NOTE: after the first approval the server accepts no correction of any time of the visit
+export const hasApprovedTimeSheet = (timeSheets: JobVisitTimeSheet[]) =>
+  timeSheets.some(({ timeSheetApproved }) => timeSheetApproved);
+
+// FUNCTION
+// The approved time typed as hours and minutes, in minutes
+export const toApprovedMinutes = ({
+  hours,
+  minutes,
+}: {
+  hours: string;
+  minutes: string;
+}) => Number(hours) * 60 + Number(minutes);

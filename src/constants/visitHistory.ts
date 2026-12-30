@@ -23,6 +23,7 @@ export const VISIT_HISTORY_ACTIONS: Record<
   timersResumed: { label: "resumed the timers", tone: "success" },
   timerStoppedEarly: { label: "stopped a timer early", tone: "danger" },
   timesCorrected: { label: "corrected a time", tone: "warning" },
+  timeSheetApproved: { label: "approved a time sheet", tone: "success" },
   arrivedAtField: {
     label: "recorded the arrival at the field",
     tone: "success",
@@ -85,6 +86,9 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   startedAt: "Started",
   endedAt: "Ended",
   totalMinutesWorked: "Time worked",
+  timeSheetApproved: "Approved",
+  totalMinutesApproved: "Approved time",
+  approvalReason: "Reason",
   occurredAt: "At",
 };
 
