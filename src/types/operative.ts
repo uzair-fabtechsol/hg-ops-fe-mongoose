@@ -380,13 +380,6 @@ export type JobMaterialCardProps = {
   error?: string;
 };
 
-export type MaterialsDraft = {
-  // The amount as typed, by material ID
-  used: Record<string, string | undefined>;
-  // The count the van held when it was last seen, by material ID
-  inVan: Record<string, number>;
-};
-
 export type MaterialsUsedValues = {
   // The amount as typed, by material ID
   used: Record<string, string | undefined>;

@@ -5,7 +5,6 @@ import { ALL_FILTER } from "@/constants/user";
 import type { StockMovementType } from "@/response-types/stockMovementResponseType";
 import type { StockMovementTypeFilter } from "@/types/admin";
 import type { AppFilterItem } from "@/types/ui";
-import { formatQuantity } from "@/utils/format";
 
 // CONSTANTS
 export const VAN_STOCKS_PER_PAGE = 10;
@@ -77,7 +76,8 @@ export const CORRECT_STOCK_SCHEMA = STOCK_SCHEMA.extend({
 export const MATERIALS_USED_MAX = 100;
 
 // What a leader types on the material cards. A card left empty was not used.
-const MATERIALS_USED_SHAPE = z.object({
+// NOTE: the van count is no limit, as the server takes more than it holds and the count goes below zero
+export const MATERIALS_USED_SCHEMA = z.object({
   // One amount for each material, by material ID
   used: z.record(
     z.string(),
@@ -91,33 +91,3 @@ const MATERIALS_USED_SHAPE = z.object({
       .optional(),
   ),
 });
-
-// No amount can be above what the van holds plus what the visit already took from it. Both are by material ID.
-export const getMaterialsUsedSchema = (
-  inVan: Record<string, number>,
-  recorded: Record<string, number>,
-) =>
-  MATERIALS_USED_SHAPE.superRefine(({ used }, context) => {
-    Object.entries(used).forEach(([materialId, amount]) => {
-      const onVisit = recorded[materialId] ?? 0;
-
-      // NOTE: the count of a material on the visit may not be loaded yet, and the server allows any amount
-      if (onVisit > 0 && inVan[materialId] === undefined) return;
-
-      // A count below zero leaves nothing more to use. Rounded, as adding decimals is not exact
-      const available =
-        Math.round((onVisit + Math.max(inVan[materialId] ?? 0, 0)) * 1000) /
-        1000;
-
-      if (Number(amount) > available) {
-        context.addIssue({
-          code: "custom",
-          path: ["used", materialId],
-          message:
-            available === 0
-              ? "There is none left in the van"
-              : `Only ${formatQuantity(available)} ${onVisit > 0 ? "available" : "in the van"}`,
-        });
-      }
-    });
-  });

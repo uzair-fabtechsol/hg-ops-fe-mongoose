@@ -18,7 +18,7 @@ import PageFlexCol from "@/components/common/PageFlexCol";
 import {
   JOB_VAN_STOCKS_PER_PAGE,
   MATERIALS_USED_MAX,
-  getMaterialsUsedSchema,
+  MATERIALS_USED_SCHEMA,
 } from "@/constants/stock";
 import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
 import {
@@ -111,8 +111,8 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   // The changes typed for this visit and not yet submitted
   const [draft] = useState(() => loadMaterialsDraft(visitId));
 
-  // The count of every material seen so far, as an amount can be on a card that is no longer on the screen
-  const [inVan, setInVan] = useState<Record<string, number>>(draft.inVan);
+  // The count of every material seen so far, as one on the visit can be on a page that is not on the screen
+  const [inVan, setInVan] = useState<Record<string, number>>({});
   const changedCounts = vanStocks.flatMap(({ materialDetails, quantity }) =>
     materialDetails && inVan[materialDetails._id] !== quantity
       ? [[materialDetails._id, quantity] as const]
@@ -125,14 +125,15 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
   // NOTE: the form keeps the amounts of cards that another page or search has taken off the screen
   const {
     control,
+    getValues,
     handleSubmit,
     reset,
     setError,
     subscribe,
     formState: { errors },
   } = useForm<MaterialsUsedValues>({
-    resolver: zodResolver(getMaterialsUsedSchema(inVan, recorded)),
-    // An amount that is too high is shown while it is typed
+    resolver: zodResolver(MATERIALS_USED_SCHEMA),
+    // A wrong amount is shown while it is typed
     mode: "onChange",
     defaultValues: { used: { ...toTypedAmounts(recorded), ...draft.used } },
   });
@@ -146,9 +147,9 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
     return subscribe({
       formState: { values: true },
       callback: ({ values }) =>
-        saveMaterialsDraft(visitId, { used: values.used, inVan }, recorded),
+        saveMaterialsDraft(visitId, { used: values.used }, recorded),
     });
-  }, [subscribe, visitId, inVan, recorded, isVisitLoaded]);
+  }, [subscribe, visitId, recorded, isVisitLoaded]);
 
   // When a save ends or the list of the visit changes, the fields show that list with what is still unsent on top
   const wasSaving = useRef(isSaving);
@@ -160,7 +161,7 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
     shownRecorded.current = recorded;
 
     const zeros = Object.fromEntries(
-      Object.keys(inVan).map((materialId) => [materialId, "0"]),
+      Object.keys(getValues("used")).map((materialId) => [materialId, "0"]),
     );
     reset({
       used: {
@@ -169,7 +170,7 @@ const JobMaterialsTab = ({ visitId }: JobMaterialsTabProps) => {
         ...loadMaterialsDraft(visitId).used,
       },
     });
-  }, [isSaving, recorded, inVan, visitId, reset]);
+  }, [isSaving, recorded, visitId, getValues, reset]);
 
   // FUNCTIONS
   // A new search starts again from the first page
