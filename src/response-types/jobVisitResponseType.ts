@@ -1314,3 +1314,25 @@ export type GetJobVisitsStatsOverviewResponse =
       "Job visit stats retrieved successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 55: GET /api/v1/job-visits/:id/stats/overview (Stats of One Visit)
+// ============================================================================
+
+export interface JobVisitTimeSheetStats {
+  // Whole minutes worked by everyone, pauses left out
+  totalMinutesWorked: number;
+  // Whole minutes everyone's timer was paused
+  totalMinutesPaused: number;
+  // People with a timer on this visit
+  operativesCount: number;
+  // Timers running or paused, in neither total yet
+  runningTimersCount: number;
+}
+
+export type GetJobVisitStatsOverviewResponse =
+  | SuccessApiResponse<
+      JobVisitTimeSheetStats,
+      "Job visit stats retrieved successfully"
+    >
+  | ApiErrorResponse;

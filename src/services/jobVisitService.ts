@@ -38,6 +38,7 @@ import type {
   GetJobVisitHistoriesQueryParams,
   GetJobVisitHistoriesResponse,
   GetJobVisitsStatsOverviewResponse,
+  GetJobVisitStatsOverviewResponse,
   GetJobVisitBrandedPdfResponse,
   UnblockJobVisitResponse,
   JobVisitTimerResponseData,
@@ -940,6 +941,16 @@ export const getJobVisitsStatsOverview = async () => {
   const response = await axiosClient.get<
     Success<GetJobVisitsStatsOverviewResponse>
   >("/job-visits/stats/overview");
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/stats/overview. A planner only
+// FUNCTION
+export const getJobVisitStatsOverview = async (jobVisitId: string) => {
+  const response = await axiosClient.get<
+    Success<GetJobVisitStatsOverviewResponse>
+  >(`/job-visits/${jobVisitId}/stats/overview`);
 
   return response.data;
 };

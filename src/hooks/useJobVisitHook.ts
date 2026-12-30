@@ -48,6 +48,7 @@ import {
   getJobVisitDetails,
   getJobVisits,
   getJobVisitsStatsOverview,
+  getJobVisitStatsOverview,
   pauseAllJobVisitTimers,
   pauseJobVisitTimer,
   resumeAllJobVisitTimers,
@@ -104,6 +105,7 @@ export const JOB_VISIT_KEYS = {
   reschedule: ["jobVisits", "reschedule"],
   list: ["jobVisits", "list"],
   statsOverview: ["jobVisits", "statsOverview"],
+  visitStatsOverview: ["jobVisits", "visitStatsOverview"],
   details: ["jobVisits", "details"],
   update: ["jobVisits", "update"],
   delete: ["jobVisits", "delete"],
@@ -178,6 +180,15 @@ export const useGetJobVisitsStatsOverview = () =>
   useQuery({
     queryKey: JOB_VISIT_KEYS.statsOverview,
     queryFn: getJobVisitsStatsOverview,
+  });
+
+// The numbers of one visit. Waits until there is a job visit ID
+// FUNCTION
+export const useGetJobVisitStatsOverview = (jobVisitId: string) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.visitStatsOverview, jobVisitId],
+    queryFn: () => getJobVisitStatsOverview(jobVisitId),
+    enabled: Boolean(jobVisitId),
   });
 
 // Waits until there is a job visit ID

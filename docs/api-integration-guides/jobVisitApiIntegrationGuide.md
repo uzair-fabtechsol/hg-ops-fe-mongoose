@@ -69,6 +69,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `PATCH`  | `/api/v1/job-visits/:id/reschedule`                                           | `200 Job visit planned again successfully`, `data.jobVisit`                                  |
 | `GET`    | `/api/v1/job-visits/:id/history`                                              | `200 Job visit history retrieved successfully`, `data.jobVisitHistories`, `data.pagination`  |
 | `GET`    | `/api/v1/job-visits/stats/overview`                                           | `200 Job visit stats retrieved successfully`, `data`                                         |
+| `GET`    | `/api/v1/job-visits/:id/stats/overview`                                       | `200 Job visit stats retrieved successfully`, `data`                                         |
 
 ## 3. Create
 
@@ -1413,3 +1414,36 @@ Every number is `0` when no timer was ever started.
 | ------ | --------------------------------------------------- | --------------------- |
 | `401`  | `You are not logged in. Please sign in to continue` | Not signed in         |
 | `403`  | `You do not have permission to perform this action` | Not a roofing planner |
+
+## 28. Time Sheet Stats of One Visit
+
+`GET /api/v1/job-visits/:id/stats/overview` returns the numbers for the cards on one visit's time sheet page. Only for a roofing planner. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (API 55).
+
+```json
+{
+  "status": "success",
+  "message": "Job visit stats retrieved successfully",
+  "data": {
+    "totalMinutesWorked": 159,
+    "totalMinutesPaused": 0,
+    "operativesCount": 3,
+    "runningTimersCount": 0
+  }
+}
+```
+
+| Field                | Meaning                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `totalMinutesWorked` | The time worked by everyone on this visit, pauses left out. Three people who each worked 53 minutes make 159 |
+| `totalMinutesPaused` | The time everyone's timer was paused, added up the same way                                                  |
+| `operativesCount`    | People with a timer on this visit                                                                            |
+| `runningTimersCount` | Timers running or paused. Their time is in neither total until they stop                                     |
+
+Every number is `0` on a visit nobody has started.
+
+| Status | Message                                                                            | When                  |
+| ------ | ---------------------------------------------------------------------------------- | --------------------- |
+| `400`  | `Validation failed`, message `Invalid job visit ID format`                         | `:id` is not an id    |
+| `401`  | `You are not logged in. Please sign in to continue`                                | Not signed in         |
+| `403`  | `You do not have permission to perform this action`                                | Not a roofing planner |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id  |
