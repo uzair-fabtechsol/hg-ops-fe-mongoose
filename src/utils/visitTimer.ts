@@ -15,7 +15,8 @@ export const getTimerStatus = (
 ): VisitTimerStatus => {
   const lastEvent = timeSheet?.events.at(-1);
 
-  if (!lastEvent) return "notStarted";
+  // NOTE: a scaffolding request adds a sheet that holds only a pause, with no start
+  if (!timeSheet?.startedAt || !lastEvent) return "notStarted";
   if (lastEvent.type === "end") return "stopped";
   if (lastEvent.type === "pause") return "paused";
 

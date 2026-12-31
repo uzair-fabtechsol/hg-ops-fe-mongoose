@@ -28,6 +28,7 @@ export const VISIT_HISTORY_ACTIONS: Record<
     label: "recorded the arrival at the field",
     tone: "success",
   },
+  scaffoldingRequested: { label: "requested scaffolding", tone: "warning" },
   riskAssessmentAnswered: {
     label: "answered a risk question",
     tone: "neutral",
@@ -68,6 +69,7 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   plannerBlock: "Planner block",
   ramsCompleted: "RAMS completed",
   arrivedAtFieldAt: "Arrived at field",
+  scaffoldingRequired: "Scaffolding required",
   brandedPdf: "Report",
   isPdfGenerated: "Report saved",
   beforePhotos: "Before photo",

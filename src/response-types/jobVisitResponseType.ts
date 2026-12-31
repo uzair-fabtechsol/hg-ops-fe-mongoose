@@ -201,7 +201,8 @@ export interface JobVisitTimeCorrection {
 }
 
 // The time of one person on the visit. Empty on a new visit: the leader starts
-// the timers later
+// the timers later. An entry with startedAt null is not started: it holds only
+// the pause of a scaffolding request (API 57)
 export interface JobVisitTimeSheet {
   // The person who worked the visit. userId is not sent. null if the user no
   // longer exists
@@ -284,6 +285,9 @@ export interface JobVisitResponseData {
   status: JobVisitStatus;
   // true once every risk assessment question of the visit has an answer. false on a new visit
   ramsCompleted: boolean;
+  // true once the gang leader requested scaffolding (API 57). It never goes back
+  // to false
+  scaffoldingRequired: boolean;
   // blocked after a critical safety question is answered no. While blocked,
   // timers cannot be started or resumed and no work can be recorded or
   // completed. The planner removes it (API 50)
@@ -1230,6 +1234,7 @@ export type JobVisitHistoryAction =
   | "timesCorrected"
   | "timeSheetApproved"
   | "arrivedAtField"
+  | "scaffoldingRequested"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"
@@ -1362,5 +1367,19 @@ export type ApproveJobVisitTimeSheetResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Time sheet approved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 57: POST /api/v1/job-visits/:id/scaffolding-request (Request Scaffolding)
+// ============================================================================
+
+// No request body. Only the leader of the visit's gang, on a planned or ongoing
+// visit, once. It sets scaffoldingRequired to true, pauses every running timer
+// and gives everyone without a timer one that holds only the pause
+export type RequestJobVisitScaffoldingResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Scaffolding requested successfully"
     >
   | ApiErrorResponse;

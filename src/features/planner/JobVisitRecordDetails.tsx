@@ -126,7 +126,8 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   });
   // NOTE: a visit whose timers were started before it was postponed cannot be planned again
   const canReschedule =
-    visit.status === "postponed" && !visit.visitTimeSheet?.length;
+    visit.status === "postponed" &&
+    !visit.visitTimeSheet?.some(({ startedAt }) => startedAt);
   const visitItems = [
     ...getVisitItems(visit),
     {

@@ -79,6 +79,7 @@ import type {
   UpdateJobVisitSorLineRequestBody,
   UpdateJobVisitSorLineResponse,
   SubmitJobVisitFieldArrivalResponseData,
+  RequestJobVisitScaffoldingResponse,
 } from "@/response-types/jobVisitResponseType";
 
 // TYPES
@@ -217,6 +218,16 @@ export const submitJobVisitFieldArrival = async (jobVisitId: string) => {
       "Arrival at the field submitted successfully"
     >
   >(`/job-visits/${jobVisitId}/arrived-at-field`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/scaffolding-request. Allowed once, on a planned or ongoing visit. Pauses every running timer.
+// FUNCTION
+export const requestJobVisitScaffolding = async (jobVisitId: string) => {
+  const response = await axiosClient.post<
+    Success<RequestJobVisitScaffoldingResponse>
+  >(`/job-visits/${jobVisitId}/scaffolding-request`);
 
   return response.data;
 };

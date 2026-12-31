@@ -1,18 +1,23 @@
 // IMPORTS
-import { CalendarDays, CircleCheck } from "lucide-react";
+import { CalendarDays, CircleCheck, Construction } from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import VisitReportButton from "@/components/common/VisitReportButton";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetMe } from "@/hooks/useAuthHook";
-import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
+import {
+  useGetJobVisitDetails,
+  useRequestJobVisitScaffolding,
+} from "@/hooks/useJobVisitHook";
 import type { OperativeJobVisitDetailProps } from "@/types/operative";
+import { getApiErrorMessage } from "@/utils/apiError";
 import {
   camelToTitleCase,
   formatDate,
@@ -20,7 +25,11 @@ import {
   formatUtcDate,
 } from "@/utils/format";
 import { getOutcomeLabel } from "@/utils/jobVisitDetails";
-import { getVisitMissingStep, isVisitBlocked } from "@/utils/visitTimer";
+import {
+  getVisitMissingStep,
+  isVisitBlocked,
+  isVisitOpen,
+} from "@/utils/visitTimer";
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
 import SaveVisitReportButton from "./SaveVisitReportButton";
@@ -33,6 +42,13 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const visit = data?.data.jobVisit;
   const me = useGetMe().data?.data;
   const [isCompleting, setIsCompleting] = useState(false);
+  const [isRequestingScaffolding, setIsRequestingScaffolding] = useState(false);
+  const scaffolding = useRequestJobVisitScaffolding();
+  // NOTE: the server takes one request per visit, from the leader, while it is planned or ongoing. It needs no timer or arrival
+  const canShowRequestScaffolding =
+    Boolean(me?.isGangLeader) &&
+    isVisitOpen(visit) &&
+    !visit?.scaffoldingRequired;
   // NOTE: the server completes a visit only for the leader, while it is ongoing and every required step is done
   const canShowComplete =
     Boolean(me?.isGangLeader) && visit?.status === "ongoing";
@@ -70,6 +86,14 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   ];
 
   // FUNCTIONS
+  // Also forgets the last error, so the dialog opens clean next time
+  const handleCloseScaffolding = () => {
+    setIsRequestingScaffolding(false);
+    scaffolding.reset();
+  };
+
+  const handleRequestScaffolding = () =>
+    scaffolding.mutate(visitId, { onSuccess: handleCloseScaffolding });
 
   // JSX
   return (
@@ -79,7 +103,7 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
         icon={CalendarDays}
         action={
           visit && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <StatusBadge
                 label={camelToTitleCase(visit.status)}
                 tone={JOB_VISIT_STATUS_TONES[visit.status]}
@@ -90,8 +114,20 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
               {visit.isOutOfRange && (
                 <StatusBadge label="Out of range" tone="danger" />
               )}
+              {visit.scaffoldingRequired && (
+                <StatusBadge label="Scaffolding requested" tone="warning" />
+              )}
               {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
               {canShowSaveReport && <SaveVisitReportButton visitId={visitId} />}
+              {canShowRequestScaffolding && (
+                <AppButton
+                  variant="outline"
+                  leftIcon={<AppIcon icon={Construction} inheritColor />}
+                  onClick={() => setIsRequestingScaffolding(true)}
+                >
+                  Request scaffolding
+                </AppButton>
+              )}
               {canShowComplete && (
                 <AppButton
                   disabled={missingStep !== null}
@@ -131,6 +167,20 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
           onClose={() => setIsCompleting(false)}
         />
       )}
+
+      <ConfirmDialog
+        open={isRequestingScaffolding}
+        title="Request scaffolding"
+        description="Ask for scaffolding on this visit."
+        message="Every running timer is paused. The request can be sent only once and cannot be undone."
+        errorMessage={getApiErrorMessage(scaffolding.error)}
+        confirmLabel="Send request"
+        variant="warning"
+        icon={Construction}
+        onConfirm={handleRequestScaffolding}
+        onClose={handleCloseScaffolding}
+        isPending={scaffolding.isPending}
+      />
     </>
   );
 };

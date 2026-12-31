@@ -57,6 +57,7 @@ import {
   startAllJobVisitTimers,
   stopJobVisitTimerLeftEarly,
   submitJobVisitFieldArrival,
+  requestJobVisitScaffolding,
   updateJobVisit,
   updateJobVisitCustomMethodStatement,
   updateJobVisitCustomRiskAssessment,
@@ -117,6 +118,7 @@ export const JOB_VISIT_KEYS = {
   leftEarlyTimer: ["jobVisits", "leftEarlyTimer"],
   startAllTimers: ["jobVisits", "startAllTimers"],
   arriveAtField: ["jobVisits", "arriveAtField"],
+  requestScaffolding: ["jobVisits", "requestScaffolding"],
   pauseAllTimers: ["jobVisits", "pauseAllTimers"],
   resumeAllTimers: ["jobVisits", "resumeAllTimers"],
   answerRiskAssessment: ["jobVisits", "answerRiskAssessment"],
@@ -347,6 +349,25 @@ export const useSubmitJobVisitFieldArrival = () => {
     onError: (error) => {
       handleApiError(error);
     },
+  });
+};
+
+// FUNCTION
+export const useRequestJobVisitScaffolding = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.requestScaffolding,
+    mutationFn: requestJobVisitScaffolding,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the request may have been sent elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });
 };
 
