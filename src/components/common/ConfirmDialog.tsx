@@ -16,6 +16,7 @@ const ConfirmDialog = ({
   title,
   description,
   message,
+  children,
   errorMessage,
   confirmLabel,
   variant = "default",
@@ -68,6 +69,8 @@ const ConfirmDialog = ({
       }
     >
       {message && <p className="text-muted-foreground">{message}</p>}
+
+      {children}
 
       {errorMessage && <AppAlert variant="danger" title={errorMessage} />}
 

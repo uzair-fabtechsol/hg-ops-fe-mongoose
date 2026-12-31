@@ -481,6 +481,8 @@ export type ConfirmDialogProps = {
   description: string;
   // The full explanation, shown in the content
   message?: string;
+  // What is being confirmed, shown under the message
+  children?: ReactNode;
   // Why the confirmed request failed, shown as an alert in the content
   errorMessage?: string;
   confirmLabel: string;
