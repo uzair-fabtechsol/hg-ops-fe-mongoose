@@ -14,8 +14,13 @@ import type {
 } from "@/constants/jobVisit";
 import type {
   CreateJobVisitRequestBody,
+  JobVisitOutcomeType,
+  JobVisitPlannerBlock,
   JobVisitResponseData,
+  JobVisitStatus,
+  ListJobVisitsQuery,
 } from "@/response-types/jobVisitResponseType";
+import type { AllFilter } from "@/types/admin";
 import type { Control, FieldErrors, UseFormSetValue } from "react-hook-form";
 import type {
   CreateJobRequestBody,
@@ -531,6 +536,20 @@ export type JobVisitDialogProps = {
 export type JobVisitsTableProps = {
   jobId?: string;
   gangId?: string;
+};
+
+// What is chosen in the filters of the job visits table
+export type JobVisitFilters = {
+  search: string;
+  status: JobVisitStatus | AllFilter;
+  // Whether the leader requested scaffolding
+  scaffoldingRequired: "true" | "false" | AllFilter;
+  plannerBlockStatus: JobVisitPlannerBlock["status"] | AllFilter;
+  outcomeType: JobVisitOutcomeType | AllFilter;
+  timeSheetStatus:
+    NonNullable<ListJobVisitsQuery["timeSheetStatus"]> | AllFilter;
+  visitDateFrom: Date | undefined;
+  visitDateTo: Date | undefined;
 };
 
 export type JobVisitRecordDetailsProps = {

@@ -5,22 +5,24 @@ import StatusBadge from "@/components/common/StatusBadge";
 import {
   VISIT_TIMER_EVENT_CLASSES,
   VISIT_TIMER_EVENT_LABELS,
+  VISIT_OUTCOME_OPTIONS,
 } from "@/constants/operativeJob";
 import { EMPTY_VALUE } from "@/constants/ui";
+import { ALL_FILTER } from "@/constants/user";
 import type { Job } from "@/response-types/jobResponseType";
 import type {
   JobVisitResponseData,
   JobVisitStatus,
   JobVisitTimerEvent,
 } from "@/response-types/jobVisitResponseType";
-import type { AppTableColumn, StatusTone } from "@/types/ui";
+import type { AppFilterItem, AppTableColumn, StatusTone } from "@/types/ui";
 import { formatDuration, getUtcToday, toInputDate } from "@/utils/date";
 import {
   camelToTitleCase,
   formatDateTime,
   formatUtcDate,
 } from "@/utils/format";
-import type { JobVisitValues } from "@/types/planner";
+import type { JobVisitFilters, JobVisitValues } from "@/types/planner";
 import { toApprovedMinutes } from "@/utils/visitTimer";
 
 // CONSTANTS
@@ -114,6 +116,66 @@ export const JOB_VISIT_STATUS_TONES: Record<JobVisitStatus, StatusTone> = {
   cancelled: "danger",
   postponed: "warning",
 };
+
+// DIVIDER Filters of the job visits table ------------------------------------------
+export const JOB_VISIT_FILTER_DEFAULT_VALUES: JobVisitFilters = {
+  search: "",
+  status: ALL_FILTER,
+  scaffoldingRequired: ALL_FILTER,
+  plannerBlockStatus: ALL_FILTER,
+  outcomeType: ALL_FILTER,
+  timeSheetStatus: ALL_FILTER,
+  visitDateFrom: undefined,
+  visitDateTo: undefined,
+};
+
+export const JOB_VISIT_STATUS_FILTER_ITEMS: AppFilterItem<
+  JobVisitFilters["status"]
+>[] = [
+  { itemLabel: "All", itemValue: ALL_FILTER },
+  { itemLabel: "Planned", itemValue: "planned" },
+  { itemLabel: "Ongoing", itemValue: "ongoing" },
+  { itemLabel: "Completed", itemValue: "completed" },
+  { itemLabel: "Cancelled", itemValue: "cancelled" },
+  { itemLabel: "Postponed", itemValue: "postponed" },
+];
+
+export const JOB_VISIT_SCAFFOLDING_FILTER_ITEMS: AppFilterItem<
+  JobVisitFilters["scaffoldingRequired"]
+>[] = [
+  { itemLabel: "All", itemValue: ALL_FILTER },
+  { itemLabel: "Requested", itemValue: "true" },
+  { itemLabel: "Not requested", itemValue: "false" },
+];
+
+export const JOB_VISIT_BLOCK_FILTER_ITEMS: AppFilterItem<
+  JobVisitFilters["plannerBlockStatus"]
+>[] = [
+  { itemLabel: "All", itemValue: ALL_FILTER },
+  { itemLabel: "Blocked", itemValue: "blocked" },
+  { itemLabel: "Not blocked", itemValue: "unblocked" },
+];
+
+// NOTE: the outcomes the leader records, and the two the planner sets
+export const JOB_VISIT_OUTCOME_FILTER_ITEMS: AppFilterItem<
+  JobVisitFilters["outcomeType"]
+>[] = [
+  { itemLabel: "All", itemValue: ALL_FILTER },
+  ...VISIT_OUTCOME_OPTIONS.map(({ value, label }) => ({
+    itemLabel: label,
+    itemValue: value,
+  })),
+  { itemLabel: "Cancelled", itemValue: "cancelled" },
+  { itemLabel: "Postponed", itemValue: "postponed" },
+];
+
+export const JOB_VISIT_TIME_SHEET_FILTER_ITEMS: AppFilterItem<
+  JobVisitFilters["timeSheetStatus"]
+>[] = [
+  { itemLabel: "All", itemValue: ALL_FILTER },
+  { itemLabel: "Waiting for approval", itemValue: "pending" },
+  { itemLabel: "Approved", itemValue: "approved" },
+];
 
 // The most characters the API takes for an outcome or a reason
 export const JOB_VISIT_DESCRIPTION_MAX_LENGTH = 2000;

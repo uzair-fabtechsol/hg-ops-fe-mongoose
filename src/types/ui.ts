@@ -136,6 +136,17 @@ export type AppFilterItem<Value extends string = string> = {
   itemValue: Value;
 };
 
+export type AppDatePickerProps = {
+  id: string;
+  label: string;
+  value: Date | undefined;
+  onChange: (date: Date | undefined) => void;
+  placeholder?: string;
+  // The first and last day that can be picked
+  minDate?: Date;
+  maxDate?: Date;
+};
+
 // What a dropdown needs when the server searches and pages its list
 export type ServerSearchProps = {
   searchPlaceholder: string;

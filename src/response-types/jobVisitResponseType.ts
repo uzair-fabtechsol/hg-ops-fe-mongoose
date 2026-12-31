@@ -376,6 +376,16 @@ export interface ListJobVisitsQuery {
   gangId?: string;
   jobVisitType?: JobVisitType;
   status?: JobVisitStatus;
+  // Whether the leader requested scaffolding (API 57)
+  scaffoldingRequired?: boolean;
+  // "blocked": waiting for the planner after a critical safety question was
+  // answered no
+  plannerBlockStatus?: JobVisitPlannerBlock["status"];
+  // How the visit ended, or why it was cancelled or postponed
+  outcomeType?: JobVisitOutcomeType;
+  // Completed visits only. "pending": a person's time is not approved yet.
+  // "approved": everyone's time is approved
+  timeSheetStatus?: "pending" | "approved";
   // YYYY-MM-DD, whole days: visits from the start of visitDateFrom to the end
   // of visitDateTo. visitDateTo cannot be before visitDateFrom
   visitDateFrom?: string;

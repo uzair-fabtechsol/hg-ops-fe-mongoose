@@ -17,6 +17,8 @@ import type {
 // How long the typing has to stop before a search is passed on, so it does not send a request per key
 export const SEARCH_DELAY_MS = 300;
 
+export const DATE_PICKER_PLACEHOLDER = "Pick a date";
+
 export const ICON_TONE_CLASSES: Record<ItemsListTone, string> = {
   neutral: "bg-muted text-foreground",
   success: "bg-success-soft text-success",

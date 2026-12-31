@@ -135,19 +135,28 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 `GET /api/v1/job-visits`. Every query parameter is optional.
 
-| Parameter       | Values                                                      | Default     | Notes                                                        |
-| --------------- | ----------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `search`        | text, not empty                                             |             | Part of the visit's `code` or `title`                        |
-| `jobId`         | a job id                                                    |             | The visits of one job                                        |
-| `gangId`        | a gang id                                                   |             | The visits of one gang                                       |
-| `jobVisitType`  | `roofing`, `scaffolding`                                    |             |                                                              |
-| `status`        | `planned`, `ongoing`, `completed`, `cancelled`, `postponed` |             |                                                              |
-| `visitDateFrom` | `YYYY-MM-DD`                                                |             | Visits from the start of this day                            |
-| `visitDateTo`   | `YYYY-MM-DD`                                                |             | Visits up to the end of this day. Not before `visitDateFrom` |
-| `page`          | 1 or more                                                   | `1`         |                                                              |
-| `limit`         | 1 to 100                                                    | `10`        |                                                              |
-| `sortBy`        | `createdAt`, `visitDate`, `visitNumber`, `status`           | `createdAt` |                                                              |
-| `sortOrder`     | `asc`, `desc`                                               | `desc`      |                                                              |
+| Parameter             | Values                                                                                                                           | Default     | Notes                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------- |
+| `search`              | text, not empty                                                                                                                  |             | Part of the visit's `code` or `title`                         |
+| `jobId`               | a job id                                                                                                                         |             | The visits of one job                                         |
+| `gangId`              | a gang id                                                                                                                        |             | The visits of one gang                                        |
+| `jobVisitType`        | `roofing`, `scaffolding`                                                                                                         |             |                                                               |
+| `status`              | `planned`, `ongoing`, `completed`, `cancelled`, `postponed`                                                                      |             |                                                               |
+| `scaffoldingRequired` | `true`, `false`                                                                                                                  |             | Whether the leader requested scaffolding                      |
+| `plannerBlockStatus`  | `blocked`, `unblocked`                                                                                                           |             | `blocked`: waiting for the planner after a critical No answer |
+| `outcomeType`         | `completed`, `temporaryFix`, `variationRequired`, `scaffoldingRequired`, `noAccess`, `unsafe`, `other`, `cancelled`, `postponed` |             | How the visit ended, or why it was cancelled or postponed     |
+| `timeSheetStatus`     | `pending`, `approved`                                                                                                            |             | Completed visits by the approval of their time                |
+| `visitDateFrom`       | `YYYY-MM-DD`                                                                                                                     |             | Visits from the start of this day                             |
+| `visitDateTo`         | `YYYY-MM-DD`                                                                                                                     |             | Visits up to the end of this day. Not before `visitDateFrom`  |
+| `page`                | 1 or more                                                                                                                        | `1`         |                                                               |
+| `limit`               | 1 to 100                                                                                                                         | `10`        |                                                               |
+| `sortBy`              | `createdAt`, `visitDate`, `visitNumber`, `status`                                                                                | `createdAt` |                                                               |
+| `sortOrder`           | `asc`, `desc`                                                                                                                    | `desc`      |                                                               |
+
+All filters can be combined, and a visit must match every one that is sent.
+
+- `scaffoldingRequired` is the request of section 30. It is not the same as `outcomeType=scaffoldingRequired`, which is how a visit was ended (section 21).
+- `timeSheetStatus` returns completed visits only. `pending`: at least one person's time is not approved yet (section 29), also when the branded PDF is not saved. `approved`: everyone's time is approved.
 
 Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`. An unknown parameter returns `400 Validation failed`. The messages are `Invalid job ID format`, `Invalid gang ID format`, `Visit date from must be a date in YYYY-MM-DD format`, `Visit date to must be a date in YYYY-MM-DD format` and `Visit date to cannot be before visit date from`.
 
