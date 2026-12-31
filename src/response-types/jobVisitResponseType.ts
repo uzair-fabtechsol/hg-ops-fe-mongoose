@@ -65,17 +65,18 @@ export type JobVisitOutcomeType =
   | "cancelled"
   | "postponed";
 
-// How a visit ended, or why it was cancelled or postponed
 // Extra work found on site that needs the client's approval
 export interface JobVisitVariation {
-  required: boolean;
-  // null until a variation is raised
-  status: "draft" | "submittedInConnect" | "approved" | null;
-  title: string | null;
-  description: string | null;
+  _id: string;
+  status: "draft" | "submittedInConnect" | "approved";
+  title: string;
+  description: string;
   images: string[];
+  createdAt: string;
+  updatedAt: string;
 }
 
+// How a visit ended, or why it was cancelled or postponed
 export interface JobVisitOutcome {
   type: JobVisitOutcomeType;
   description: string | null;
@@ -301,8 +302,8 @@ export interface JobVisitResponseData {
   // timers cannot be started or resumed and no work can be recorded or
   // completed. The planner removes it (API 50)
   plannerBlock: JobVisitPlannerBlock;
-  // Set once by the gang leader (API 59). required is false until then
-  variation: JobVisitVariation;
+  // Submitted by the gang leader (API 59), oldest first. Empty until then
+  variations: JobVisitVariation[];
   // When the gang arrived at the field, set by API 47. null until then: no work
   // (RAMS, notes, photos, summary, SOR, material, completion) can be recorded.
   // After arrival, every riskAssessments answer must be given before notes,
@@ -389,7 +390,7 @@ export interface ListJobVisitsQuery {
   status?: JobVisitStatus;
   // Whether the leader requested scaffolding (API 57)
   scaffoldingRequired?: boolean;
-  // Whether the leader submitted a variation (API 59)
+  // Whether the visit has at least one variation (API 59)
   variationRequired?: boolean;
   // "blocked": waiting for the planner after a critical safety question was
   // answered no
@@ -1408,13 +1409,13 @@ export type RequestJobVisitScaffoldingResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// APIS 58 AND 59: variation (extra work found on site) of one visit
+// APIS 58 AND 59: variations (extra work found on site) of one visit
 // ============================================================================
 
-// Only the leader of the visit's gang, on a planned or ongoing visit, once per
-// visit. Nothing else on the visit changes
+// Only the leader of the visit's gang, on a planned or ongoing visit. A visit
+// can have several variations. Nothing else on the visit changes
 
-// API 58: POST /api/v1/job-visits/:id/variation/image-upload-urls (200 Image upload URLs created successfully)
+// API 58: POST /api/v1/job-visits/:id/variations/image-upload-urls (200 Image upload URLs created successfully)
 export interface CreateJobVisitVariationImageUploadUrlsRequestBody {
   // From 1 to 10, one entry per image
   images: { contentType: "image/jpeg" | "image/png" }[];
@@ -1430,7 +1431,7 @@ export type CreateJobVisitVariationImageUploadUrlsResponse =
     >
   | ApiErrorResponse;
 
-// API 59: POST /api/v1/job-visits/:id/variation (201 Job visit variation submitted successfully)
+// API 59: POST /api/v1/job-visits/:id/variations (201 Job visit variation submitted successfully)
 export interface CreateJobVisitVariationRequestBody {
   title: string;
   description: string;
@@ -1438,7 +1439,7 @@ export interface CreateJobVisitVariationRequestBody {
   images?: string[];
 }
 
-// The visit then has variation.required true and variation.status "draft"
+// The new variation is the last of jobVisit.variations, with status "draft"
 export type CreateJobVisitVariationResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },

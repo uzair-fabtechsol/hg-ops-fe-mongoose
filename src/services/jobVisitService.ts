@@ -519,7 +519,7 @@ export const uploadJobVisitLeaderNoteImages = async ({
   return imageUploadUrls.map(({ key }) => key);
 };
 
-// NOTE: POST /job-visits/:id/variation/image-upload-urls. One upload URL and key per image, in the order asked.
+// NOTE: POST /job-visits/:id/variations/image-upload-urls. One upload URL and key per image, in the order asked.
 // FUNCTION
 export const createJobVisitVariationImageUploadUrls = async ({
   jobVisitId,
@@ -529,7 +529,7 @@ export const createJobVisitVariationImageUploadUrls = async ({
 }) => {
   const response = await axiosClient.post<
     Success<CreateJobVisitVariationImageUploadUrlsResponse>
-  >(`/job-visits/${jobVisitId}/variation/image-upload-urls`, body);
+  >(`/job-visits/${jobVisitId}/variations/image-upload-urls`, body);
 
   return response.data;
 };
@@ -561,7 +561,7 @@ export const uploadJobVisitVariationImages = async ({
   return imageUploadUrls.map(({ key }) => key);
 };
 
-// NOTE: POST /job-visits/:id/variation. Allowed once, and it cannot be changed or removed. The images are keys from the upload step.
+// NOTE: POST /job-visits/:id/variations. Adds one more variation, which cannot be changed or removed. The images are keys from the upload step.
 // FUNCTION
 export const createJobVisitVariation = async ({
   jobVisitId,
@@ -569,7 +569,7 @@ export const createJobVisitVariation = async ({
 }: CreateJobVisitVariationRequestBody & { jobVisitId: string }) => {
   const response = await axiosClient.post<
     Success<CreateJobVisitVariationResponse>
-  >(`/job-visits/${jobVisitId}/variation`, body);
+  >(`/job-visits/${jobVisitId}/variations`, body);
 
   return response.data;
 };

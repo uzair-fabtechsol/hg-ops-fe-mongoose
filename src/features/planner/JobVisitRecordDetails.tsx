@@ -359,9 +359,10 @@ const JobVisitRecordDetails = ({
         />
       )}
 
-      {requestType === "variation" && visit.variation.required && (
-        <VisitVariationCard variation={visit.variation} />
-      )}
+      {requestType === "variation" &&
+        visit.variations.map((variation) => (
+          <VisitVariationCard key={variation._id} variation={variation} />
+        ))}
 
       {sections.map(({ title, content }, index) => (
         <FormSection key={title} number={index + 1} title={title}>

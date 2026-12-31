@@ -91,8 +91,8 @@ const VariationDialog = ({ visitId, onClose }: VariationDialogProps) => {
       >
         <AppAlert
           variant="warning"
-          title="A variation can be submitted only once"
-          description="It cannot be changed or removed afterwards."
+          title="A variation cannot be changed or removed"
+          description="Check it carefully before you submit."
         />
         <FormInputField
           control={control}
@@ -125,7 +125,7 @@ const VariationDialog = ({ visitId, onClose }: VariationDialogProps) => {
           open
           title="Confirm variation"
           description="Check the details before you submit."
-          message="A variation can be submitted only once. It cannot be changed or removed afterwards."
+          message="A variation cannot be changed or removed after it is submitted."
           confirmLabel="Confirm and submit"
           variant="warning"
           onConfirm={handleConfirm}

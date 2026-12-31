@@ -78,6 +78,7 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   methodStatements: "Method step",
   riskAssessments: "Question",
   leaderNotes: "Leader note",
+  variations: "Variation",
   sorLines: "SOR line",
   materialsUsed: "Material",
   visitTimeSheet: "Time sheet",

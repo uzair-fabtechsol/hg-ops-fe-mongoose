@@ -57,11 +57,9 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
     Boolean(me?.isGangLeader) &&
     isVisitOpen(visit) &&
     !visit?.scaffoldingRequired;
-  // NOTE: the server takes one variation per visit, from the leader, while it is planned or ongoing. It needs no timer or arrival
+  // NOTE: the server takes any number of variations from the leader, while the visit is planned or ongoing. It needs no timer or arrival
   const canShowSubmitVariation =
-    Boolean(me?.isGangLeader) &&
-    isVisitOpen(visit) &&
-    !visit?.variation.required;
+    Boolean(me?.isGangLeader) && isVisitOpen(visit);
   // NOTE: the server completes a visit only for the leader, while it is ongoing and every required step is done
   const canShowComplete =
     Boolean(me?.isGangLeader) && visit?.status === "ongoing";
@@ -183,9 +181,9 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
         )}
       </SectionCard>
 
-      {visit?.variation.required && (
-        <VisitVariationCard variation={visit.variation} />
-      )}
+      {visit?.variations.map((variation) => (
+        <VisitVariationCard key={variation._id} variation={variation} />
+      ))}
 
       {isSubmittingVariation && (
         <VariationDialog
