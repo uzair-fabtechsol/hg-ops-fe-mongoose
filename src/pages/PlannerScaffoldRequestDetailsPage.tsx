@@ -1,8 +1,9 @@
 // IMPORTS
 import { useParams } from "react-router";
 
-import ScaffoldRequestDetails from "@/features/planner/ScaffoldRequestDetails";
+import JobVisitRecordDetails from "@/features/planner/JobVisitRecordDetails";
 
+// NOTE: it shows the same as the job visit page, so a change there shows here too
 // CMP
 const PlannerScaffoldRequestDetailsPage = () => {
   // VARS
@@ -11,7 +12,7 @@ const PlannerScaffoldRequestDetailsPage = () => {
   // FUNCTIONS
 
   // JSX
-  return <ScaffoldRequestDetails key={visitId} visitId={visitId} />;
+  return <JobVisitRecordDetails key={visitId} visitId={visitId} />;
 };
 
 export default PlannerScaffoldRequestDetailsPage;
