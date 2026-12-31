@@ -172,7 +172,7 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
         open={isRequestingScaffolding}
         title="Request scaffolding"
         description="Ask for scaffolding on this visit."
-        message="Every running timer is paused. The request can be sent only once and cannot be undone."
+        message="The request can be sent only once and cannot be undone."
         errorMessage={getApiErrorMessage(scaffolding.error)}
         confirmLabel="Send request"
         variant="warning"

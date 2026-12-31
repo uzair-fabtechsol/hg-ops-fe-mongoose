@@ -1512,18 +1512,11 @@ Success is `200 Time sheet approved successfully` with `data.jobVisit`. The pers
 
 The visit must be `planned` or `ongoing`. The timers do not need to be started, and the arrival, safety questions and photos are not needed. A blocked visit can also send the request.
 
-Success is `200 Scaffolding requested successfully` with `data.jobVisit`, where:
+Success is `200 Scaffolding requested successfully` with `data.jobVisit`, where `scaffoldingRequired` is `true`.
 
-- `scaffoldingRequired` is `true`. The `status` of the visit does not change.
-- Every running timer is paused, with a `pause` event whose reason is `Scaffolding requested`.
-- Everyone working with the gang today who has no timer on the visit gets one with `startedAt: null` and that same `pause` event.
-- A timer that is already paused or stopped is not changed.
-
-**A timer with `startedAt: null` is not started.** Show it as not started. It cannot be paused, resumed, stopped or approved. Start everyone's timer (section 9) starts it: it sets `startedAt` and adds a `start` event. It does not count as a started timer for changing, deleting, cancelling, postponing or planning the visit again, and it is not in the time sheet stats.
-
-**Once only.** A second request is refused, and no API sets `scaffoldingRequired` back to `false`.
-
-The request does not lock the visit: the leader can still start or resume the timers (sections 9 and 10) and complete the visit (section 21).
+- **Nothing else changes.** The timers are not paused, stopped or started, and the `status` stays the same.
+- **Once only.** A second request is refused, and no API sets `scaffoldingRequired` back to `false`.
+- **The visit is not locked.** The leader can carry on and complete it (section 21).
 
 | Status | Message                                                                            | When                                                         |
 | ------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |

@@ -201,8 +201,7 @@ export interface JobVisitTimeCorrection {
 }
 
 // The time of one person on the visit. Empty on a new visit: the leader starts
-// the timers later. An entry with startedAt null is not started: it holds only
-// the pause of a scaffolding request (API 57)
+// the timers later
 export interface JobVisitTimeSheet {
   // The person who worked the visit. userId is not sent. null if the user no
   // longer exists
@@ -1385,8 +1384,7 @@ export type ApproveJobVisitTimeSheetResponse =
 // ============================================================================
 
 // No request body. Only the leader of the visit's gang, on a planned or ongoing
-// visit, once. It sets scaffoldingRequired to true, pauses every running timer
-// and gives everyone without a timer one that holds only the pause
+// visit, once. It only sets scaffoldingRequired to true: no timer changes
 export type RequestJobVisitScaffoldingResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },

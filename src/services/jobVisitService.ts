@@ -222,7 +222,7 @@ export const submitJobVisitFieldArrival = async (jobVisitId: string) => {
   return response.data;
 };
 
-// NOTE: POST /job-visits/:id/scaffolding-request. Allowed once, on a planned or ongoing visit. Pauses every running timer.
+// NOTE: POST /job-visits/:id/scaffolding-request. Allowed once, on a planned or ongoing visit. No timer changes.
 // FUNCTION
 export const requestJobVisitScaffolding = async (jobVisitId: string) => {
   const response = await axiosClient.post<
