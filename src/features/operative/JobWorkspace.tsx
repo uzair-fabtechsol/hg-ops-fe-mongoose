@@ -23,12 +23,13 @@ import JobBeforePhotosTab from "./JobBeforePhotosTab";
 import JobLeaderNotesTab from "./JobLeaderNotesTab";
 import JobRamsTab from "./JobRamsTab";
 import JobSorTab from "./JobSorTab";
+import JobVariationsTab from "./JobVariationsTab";
 import Clock from "./Clock";
 import OperativeJobInfo from "./OperativeJobInfo";
 import OperativeJobVisitDetail from "./OperativeJobVisitDetail";
 import VisitSummaryCard from "./VisitSummaryCard";
 
-// One job of the day: its header and the tabs for the summary, photos, notes, materials, SOR codes and RAMS
+// One job of the day: its header and the tabs for the summary, photos, notes, variations, materials, SOR codes and RAMS
 // CMP
 const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
   // VARS
@@ -45,9 +46,10 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
       ((value !== "summary" && value !== "materials") || isLeader),
   );
 
-  // NOTE: the Clock tab, where the arrival is submitted, has its own note
+  // NOTE: the Clock tab, where the arrival is submitted, has its own note. A variation needs no arrival
   const showsArrivalAlert =
     view !== "clock" &&
+    view !== "variations" &&
     visit?.status === "ongoing" &&
     !hasArrivedAtField(visit);
 
@@ -93,6 +95,7 @@ const JobWorkspace = ({ jobId, visitId }: JobWorkspaceProps) => {
 
       {view === "summary" && <VisitSummaryCard visitId={visitId} />}
       {view === "leaderNotes" && <JobLeaderNotesTab visitId={visitId} />}
+      {view === "variations" && <JobVariationsTab visitId={visitId} />}
       {view === "beforePhotos" && <JobBeforePhotosTab visitId={visitId} />}
       {view === "afterPhotos" && <JobAfterPhotosTab visitId={visitId} />}
       {view === "materials" && isLeader && (

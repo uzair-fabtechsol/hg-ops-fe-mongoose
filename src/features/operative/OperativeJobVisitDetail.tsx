@@ -1,10 +1,5 @@
 // IMPORTS
-import {
-  CalendarDays,
-  CircleCheck,
-  Construction,
-  FilePlus2,
-} from "lucide-react";
+import { CalendarDays, CircleCheck, Construction } from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
@@ -14,7 +9,6 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import VisitReportButton from "@/components/common/VisitReportButton";
-import VisitVariationCard from "@/components/common/VisitVariationCard";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetMe } from "@/hooks/useAuthHook";
@@ -39,7 +33,6 @@ import {
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
 import SaveVisitReportButton from "./SaveVisitReportButton";
-import VariationDialog from "./VariationDialog";
 
 // One visit read from the API: its status, date, gang, job, notes and outcome
 // CMP
@@ -51,15 +44,11 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const [isCompleting, setIsCompleting] = useState(false);
   const [isRequestingScaffolding, setIsRequestingScaffolding] = useState(false);
   const scaffolding = useRequestJobVisitScaffolding();
-  const [isSubmittingVariation, setIsSubmittingVariation] = useState(false);
   // NOTE: the server takes one request per visit, from the leader, while it is planned or ongoing. It needs no timer or arrival
   const canShowRequestScaffolding =
     Boolean(me?.isGangLeader) &&
     isVisitOpen(visit) &&
     !visit?.scaffoldingRequired;
-  // NOTE: the server takes any number of variations from the leader, while the visit is planned or ongoing. It needs no timer or arrival
-  const canShowSubmitVariation =
-    Boolean(me?.isGangLeader) && isVisitOpen(visit);
   // NOTE: the server completes a visit only for the leader, while it is ongoing and every required step is done
   const canShowComplete =
     Boolean(me?.isGangLeader) && visit?.status === "ongoing";
@@ -139,15 +128,6 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
                   Request scaffolding
                 </AppButton>
               )}
-              {canShowSubmitVariation && (
-                <AppButton
-                  variant="outline"
-                  leftIcon={<AppIcon icon={FilePlus2} inheritColor />}
-                  onClick={() => setIsSubmittingVariation(true)}
-                >
-                  Submit variation
-                </AppButton>
-              )}
               {canShowComplete && (
                 <AppButton
                   disabled={missingStep !== null}
@@ -180,17 +160,6 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
           </dl>
         )}
       </SectionCard>
-
-      {visit?.variations.map((variation) => (
-        <VisitVariationCard key={variation._id} variation={variation} />
-      ))}
-
-      {isSubmittingVariation && (
-        <VariationDialog
-          visitId={visitId}
-          onClose={() => setIsSubmittingVariation(false)}
-        />
-      )}
 
       {isCompleting && (
         <CompleteVisitDialog

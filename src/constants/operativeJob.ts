@@ -42,6 +42,7 @@ export const JOB_WORKSPACE_TABS = [
   { value: "afterPhotos", label: "After photos" },
   { value: "summary", label: "Summary" },
   { value: "leaderNotes", label: "Leader notes" },
+  { value: "variations", label: "Variations" },
   { value: "sor", label: "SOR" },
   { value: "materials", label: "Materials" },
 ];

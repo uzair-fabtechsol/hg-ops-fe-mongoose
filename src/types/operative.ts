@@ -44,6 +44,10 @@ export type LeaderNoteValues = {
   images: File[];
 };
 
+export type JobVariationsTabProps = {
+  visitId: string;
+};
+
 export type JobLeaderNotesTabProps = {
   visitId: string;
 };
