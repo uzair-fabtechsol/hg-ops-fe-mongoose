@@ -39,8 +39,10 @@ import type {
   UpdateJobVisitVariationRequestBody,
   UpdateJobVisitVariationResponse,
   DeleteJobVisitVariationResponse,
-  UpdateJobVisitVariationStatusRequestBody,
-  UpdateJobVisitVariationStatusResponse,
+  CreateJobVisitVariationRejectionProofUploadUrlsRequestBody,
+  CreateJobVisitVariationRejectionProofUploadUrlsResponse,
+  RejectJobVisitVariationRequestBody,
+  RejectJobVisitVariationResponse,
   DeleteJobVisitBeforePhotosRequestBody,
   DeleteJobVisitBeforePhotosResponse,
   DeleteJobVisitResponse,
@@ -614,24 +616,69 @@ export const deleteJobVisitVariation = async ({
   return response.data;
 };
 
-// NOTE: PATCH /job-visits/:id/variations/:variationId/status. Planner only. A rejection is final.
+// NOTE: POST /job-visits/:id/variations/:variationId/rejection-proofs/image-upload-urls. Planner only. One upload URL and key per image, in the order asked.
+// FUNCTION
+export const createJobVisitVariationRejectionProofUploadUrls = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: CreateJobVisitVariationRejectionProofUploadUrlsRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitVariationRejectionProofUploadUrlsResponse>
+  >(
+    `/job-visits/${jobVisitId}/variations/${variationId}/rejection-proofs/image-upload-urls`,
+    body,
+  );
+
+  return response.data;
+};
+
+// Gets the upload URLs, uploads every proof image, and returns their keys in the order of the files. The keys are what the reject API takes.
+// FUNCTION
+export const uploadJobVisitVariationRejectionProofs = async ({
+  jobVisitId,
+  variationId,
+  images,
+}: {
+  jobVisitId: string;
+  variationId: string;
+  images: File[];
+}) => {
+  const response = await createJobVisitVariationRejectionProofUploadUrls({
+    jobVisitId,
+    variationId,
+    // NOTE: the reject form already refused any type other than JPEG and PNG
+    images: images.map((image) => ({
+      contentType: image.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { imageUploadUrls } = response.data;
+
+  await Promise.all(
+    imageUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, images[index]),
+    ),
+  );
+
+  return imageUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/variations/:variationId/reject. Planner only. A rejection is final. The proofs are keys from the upload step.
 // FUNCTION
 export const rejectJobVisitVariation = async ({
   jobVisitId,
   variationId,
-  reason,
-}: {
+  ...body
+}: RejectJobVisitVariationRequestBody & {
   jobVisitId: string;
   variationId: string;
-  reason: string;
 }) => {
-  const body: UpdateJobVisitVariationStatusRequestBody = {
-    status: "rejected",
-    reason,
-  };
-  const response = await axiosClient.patch<
-    Success<UpdateJobVisitVariationStatusResponse>
-  >(`/job-visits/${jobVisitId}/variations/${variationId}/status`, body);
+  const response = await axiosClient.post<
+    Success<RejectJobVisitVariationResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/reject`, body);
 
   return response.data;
 };

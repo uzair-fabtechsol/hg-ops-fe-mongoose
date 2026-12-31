@@ -83,6 +83,7 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   leaderNotes: "Leader note",
   variations: "Variation",
   rejectionReason: "Rejection reason",
+  rejectionProofs: "Rejection proof",
   sorLines: "SOR line",
   materialsUsed: "Material",
   visitTimeSheet: "Time sheet",
@@ -120,6 +121,7 @@ export const VISIT_HISTORY_ITEM_KEYS = [
   "reason",
   "photos",
   "images",
+  "rejectionProofs",
 ];
 
 export const VISIT_HISTORY_PHOTO_FIELDS = [
@@ -127,6 +129,7 @@ export const VISIT_HISTORY_PHOTO_FIELDS = [
   "afterPhotos",
   "photos",
   "images",
+  "rejectionProofs",
 ];
 // Values that are codes, such as "noAccess", and are shown as words
 export const VISIT_HISTORY_CODE_KEYS = ["type", "status", "answer"];

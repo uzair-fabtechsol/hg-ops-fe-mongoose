@@ -6,6 +6,8 @@ import {
   VISIT_TIMER_EVENT_CLASSES,
   VISIT_TIMER_EVENT_LABELS,
   VISIT_OUTCOME_OPTIONS,
+  VARIATION_IMAGE_TYPES,
+  VARIATION_MAX_IMAGES,
 } from "@/constants/operativeJob";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { ALL_FILTER } from "@/constants/user";
@@ -211,6 +213,16 @@ export const VARIATION_REJECT_SCHEMA = z.object({
     .trim()
     .min(1, "Give the reason")
     .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
+  // The proof of the rejection, uploaded before the variation is rejected
+  proofs: z
+    .array(z.instanceof(File))
+    .min(1, "Add at least one proof image")
+    .max(VARIATION_MAX_IMAGES, `Add at most ${VARIATION_MAX_IMAGES} images`)
+    .refine(
+      (files) =>
+        files.every((file) => VARIATION_IMAGE_TYPES.includes(file.type)),
+      "Only JPEG or PNG images can be uploaded",
+    ),
 });
 
 // The planner corrects a person's times. A time that keeps its saved value is not sent, so one of them must differ.

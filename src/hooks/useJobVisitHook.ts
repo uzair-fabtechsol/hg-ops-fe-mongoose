@@ -41,6 +41,7 @@ import {
   updateJobVisitVariation,
   deleteJobVisitVariation,
   rejectJobVisitVariation,
+  uploadJobVisitVariationRejectionProofs,
   uploadJobVisitVariationImages,
   deleteJobVisit,
   deleteJobVisitBeforePhotos,
@@ -143,6 +144,10 @@ export const JOB_VISIT_KEYS = {
   createVariation: ["jobVisits", "createVariation"],
   updateVariation: ["jobVisits", "updateVariation"],
   deleteVariation: ["jobVisits", "deleteVariation"],
+  uploadVariationRejectionProofs: [
+    "jobVisits",
+    "uploadVariationRejectionProofs",
+  ],
   rejectVariation: ["jobVisits", "rejectVariation"],
   createLeaderNote: ["jobVisits", "createLeaderNote"],
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
@@ -449,6 +454,22 @@ export const useDeleteJobVisitVariation = () => {
     // NOTE: read again after a failure too, as the variation may have been changed or deleted elsewhere
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// NOTE: no success toast, because this is only the first step of rejecting a variation. The result is the list of proof keys for the reject call.
+// FUNCTION
+export const useUploadJobVisitVariationRejectionProofs = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadVariationRejectionProofs,
+    mutationFn: uploadJobVisitVariationRejectionProofs,
+    onError: (error) => {
+      handleApiError(error);
+      // NOTE: the server refuses a variation that was changed elsewhere, so it is read again
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all });
+    },
   });
 };
 

@@ -19,10 +19,32 @@ const VisitVariationCard = ({
   onReject,
 }: VisitVariationCardProps) => {
   // VARS
-  const { status, title, description, images, rejectionReason, createdAt } =
-    variation;
+  const {
+    status,
+    title,
+    description,
+    images,
+    rejectionReason,
+    rejectionProofs,
+    createdAt,
+  } = variation;
 
   // FUNCTIONS
+  // NOTE: the images are presigned URLs that expire after 5 minutes, so they are only shown, never stored
+  const renderThumbnails = (urls: string[], label: string) => (
+    <div className="flex flex-wrap gap-2">
+      {urls.map((url, index) => (
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+          <img
+            src={url}
+            alt={`${title} ${label} ${index + 1}`}
+            loading="lazy"
+            className="size-20 rounded-md object-cover"
+          />
+        </a>
+      ))}
+    </div>
+  );
 
   // JSX
   return (
@@ -68,28 +90,15 @@ const VisitVariationCard = ({
             description={rejectionReason}
           />
         )}
-        {/* Keeps the line breaks the user typed, and wraps a very long word */}
-        <p className="wrap-anywhere whitespace-pre-line">{description}</p>
-        {/* NOTE: the images are presigned URLs that expire after 5 minutes, so they are only shown, never stored */}
-        {images.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {images.map((image, index) => (
-              <a
-                key={image}
-                href={image}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  src={image}
-                  alt={`${title} image ${index + 1}`}
-                  loading="lazy"
-                  className="size-20 rounded-md object-cover"
-                />
-              </a>
-            ))}
+        {rejectionProofs.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <p className="text-muted-foreground">Rejection proof</p>
+            {renderThumbnails(rejectionProofs, "rejection proof")}
           </div>
         )}
+        {/* Keeps the line breaks the user typed, and wraps a very long word */}
+        <p className="wrap-anywhere whitespace-pre-line">{description}</p>
+        {images.length > 0 && renderThumbnails(images, "image")}
         <p className="text-muted-foreground">
           Submitted {formatDateTime(createdAt)}
         </p>

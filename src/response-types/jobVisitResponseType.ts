@@ -72,8 +72,10 @@ export interface JobVisitVariation {
   title: string;
   description: string;
   images: string[];
-  // Why the client rejected it (API 62). null unless status is "rejected"
+  // Why the client rejected it (API 64). null unless status is "rejected"
   rejectionReason: string | null;
+  // The proof of the rejection, as signed URLs. Empty unless rejected
+  rejectionProofs: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -1486,20 +1488,35 @@ export type DeleteJobVisitVariationResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// API 62: PATCH /api/v1/job-visits/:id/variations/:variationId/status
-// (200 Job visit variation rejected successfully)
+// APIS 62 AND 64: rejection of one variation, with its proof
 // ============================================================================
 
 // Only a roofing planner, on a "draft" or "submittedInConnect" variation of a
 // visit with any status. A rejection is final
-export interface UpdateJobVisitVariationStatusRequestBody {
-  // Only a rejection can be recorded so far
-  status: "rejected";
-  // Required, at most 2000 characters
-  reason: string;
+
+// API 62: POST /api/v1/job-visits/:id/variations/:variationId/rejection-proofs/image-upload-urls (200 Image upload URLs created successfully)
+export interface CreateJobVisitVariationRejectionProofUploadUrlsRequestBody {
+  // From 1 to 10, one entry per image
+  images: { contentType: "image/jpeg" | "image/png" }[];
 }
 
-export type UpdateJobVisitVariationStatusResponse =
+// Upload each file with PUT to its uploadUrl, then send the keys to API 64
+export type CreateJobVisitVariationRejectionProofUploadUrlsResponse =
+  | SuccessApiResponse<
+      { imageUploadUrls: JobVisitRiskAssessmentPhotoUploadUrl[] },
+      "Image upload URLs created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 64: POST /api/v1/job-visits/:id/variations/:variationId/reject (200 Job visit variation rejected successfully)
+export interface RejectJobVisitVariationRequestBody {
+  // Required, at most 2000 characters
+  reason: string;
+  // From 1 to 10 keys returned by API 62 for this variation (not URLs), each once
+  proofs: string[];
+}
+
+export type RejectJobVisitVariationResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Job visit variation rejected successfully"

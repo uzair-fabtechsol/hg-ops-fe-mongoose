@@ -536,6 +536,8 @@ export type VisitStatusValues = z.infer<typeof JOB_VISIT_STATUS_REASON_SCHEMA>;
 export type VariationRejectValues = {
   // Why the client rejected the variation
   reason: string;
+  // Images that prove the rejection
+  proofs: File[];
 };
 
 export type RejectVariationDialogProps = {
