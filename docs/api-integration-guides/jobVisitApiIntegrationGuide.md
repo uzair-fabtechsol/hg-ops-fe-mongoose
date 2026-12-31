@@ -74,6 +74,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `POST`   | `/api/v1/job-visits/:id/scaffolding-request`                                  | `200 Scaffolding requested successfully`, `data.jobVisit`                                    |
 | `POST`   | `/api/v1/job-visits/:id/variations/image-upload-urls`                         | `200 Image upload URLs created successfully`, `data.imageUploadUrls`                         |
 | `POST`   | `/api/v1/job-visits/:id/variations`                                           | `201 Job visit variation submitted successfully`, `data.jobVisit`                            |
+| `GET`    | `/api/v1/job-visits/:id/variations`                                           | `200 Job visit variations retrieved successfully`, `data.variations`, `data.pagination`      |
 | `PATCH`  | `/api/v1/job-visits/:id/variations/:variationId`                              | `200 Job visit variation changed successfully`, `data.jobVisit`                              |
 | `DELETE` | `/api/v1/job-visits/:id/variations/:variationId`                              | `200 Job visit variation deleted successfully`, `data.jobVisit`                              |
 | `PATCH`  | `/api/v1/job-visits/:id/variations/:variationId/status`                       | `200 Job visit variation rejected successfully`, `data.jobVisit`                             |
@@ -1541,7 +1542,7 @@ Success is `200 Scaffolding requested successfully` with `data.jobVisit`, where 
 
 ## 31. Variations
 
-A variation is extra work found on site that is not part of the original job. Only the roofing operative who leads the visit's gang today can use the endpoints of 31.1 to 31.4, on a `planned` or `ongoing` visit. The timers, the arrival and the safety questions are not needed. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (APIs 58 to 62).
+A variation is extra work found on site that is not part of the original job. Only the roofing operative who leads the visit's gang today can use the endpoints of 31.1 to 31.4, on a `planned` or `ongoing` visit. The timers, the arrival and the safety questions are not needed. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (APIs 58 to 63).
 
 A visit can have several variations. Submitting one adds it to `variations` and changes nothing else: no timer is paused and the visit can be worked and completed as before.
 
@@ -1603,7 +1604,18 @@ Send at least one of `title`, `description` and `images`. Only the sent fields c
 
 `status` must be `rejected`: no other status can be set yet. `reason` is required, at most 2000 characters. The variation must be `draft` or `submittedInConnect`, and the visit can have any status. Success is `200 Job visit variation rejected successfully` with `data.jobVisit`, where the variation has `status` `rejected` and its `rejectionReason`. A rejection is final: the variation cannot be changed or deleted. The leader can submit a new one.
 
-### 31.6 Errors
+### 31.6 List the variations
+
+`GET /api/v1/job-visits/:id/variations`, for a roofing planner or operative, on a visit with any status. It returns the variations of one visit, newest first, in `data.variations`, each with the shape of section 3 (`images` are signed URLs). A visit without variations returns `[]`.
+
+| Parameter | Value     | Default |
+| --------- | --------- | ------- |
+| `page`    | 1 or more | `1`     |
+| `limit`   | 1 to 100  | `10`    |
+
+`data.pagination` is `{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`. An unknown parameter returns `400 Validation failed`.
+
+### 31.7 Errors
 
 | Status | Message                                                                                                                                                              | When                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -1505,3 +1505,28 @@ export type UpdateJobVisitVariationStatusResponse =
       "Job visit variation rejected successfully"
     >
   | ApiErrorResponse;
+
+// ============================================================================
+// API 63: GET /api/v1/job-visits/:id/variations
+// (200 Job visit variations retrieved successfully)
+// ============================================================================
+
+// For a roofing planner or operative. Newest first
+export interface GetJobVisitVariationsQuery {
+  // 1 or more, default 1
+  page?: number;
+  // 1 to 100, default 10
+  limit?: number;
+}
+
+export interface GetJobVisitVariationsResponseData {
+  variations: JobVisitVariation[];
+  pagination: Pagination;
+}
+
+export type GetJobVisitVariationsResponse =
+  | SuccessApiResponse<
+      GetJobVisitVariationsResponseData,
+      "Job visit variations retrieved successfully"
+    >
+  | ApiErrorResponse;

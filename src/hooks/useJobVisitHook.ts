@@ -14,6 +14,7 @@ import {
 import { JOB_KEYS } from "@/hooks/useJobHook";
 import type {
   GetJobVisitHistoriesQueryParams,
+  GetJobVisitVariationsQuery,
   GetJobVisitResponse,
   JobVisitResponseData,
   ListJobVisitsQuery,
@@ -50,6 +51,7 @@ import {
   createJobVisitBrandedPdfUploadUrl,
   getJobVisitBrandedPdf,
   getJobVisitHistories,
+  getJobVisitVariations,
   unblockJobVisit,
   getJobVisitDetails,
   getJobVisits,
@@ -96,6 +98,7 @@ type GetJobVisitSuccess = Extract<GetJobVisitResponse, { status: "success" }>;
 export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
   histories: ["jobVisits", "histories"],
+  variations: ["jobVisits", "variations"],
   sorLines: ["jobVisits", "sorLines"],
   availableSorLines: ["jobVisits", "availableSorLines"],
   updateSorLine: ["jobVisits", "updateSorLine"],
@@ -1223,6 +1226,21 @@ export const useGetJobVisitHistories = (
     // NOTE: other people change the visit too, so it is read again every time it is shown
     staleTime: 0,
     // The current entries stay on screen while another page loads
+    placeholderData: keepPreviousData,
+  });
+
+// FUNCTION
+export const useGetJobVisitVariations = (
+  jobVisitId: string,
+  query: GetJobVisitVariationsQuery,
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.variations, jobVisitId, query],
+    queryFn: () => getJobVisitVariations(jobVisitId, query),
+    enabled: Boolean(jobVisitId),
+    // NOTE: the gang changes them too and the image URLs expire, so they are read again every time they are shown
+    staleTime: 0,
+    // The current variations stay on screen while another page loads
     placeholderData: keepPreviousData,
   });
 

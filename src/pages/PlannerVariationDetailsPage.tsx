@@ -1,9 +1,9 @@
 // IMPORTS
 import { useParams } from "react-router";
 
-import JobVisitRecordDetails from "@/features/planner/JobVisitRecordDetails";
+import VisitVariations from "@/features/planner/VisitVariations";
 
-// NOTE: it shows the job visit page with its variation, without the header buttons
+// NOTE: it shows only the variations of the visit
 // CMP
 const PlannerVariationDetailsPage = () => {
   // VARS
@@ -12,13 +12,7 @@ const PlannerVariationDetailsPage = () => {
   // FUNCTIONS
 
   // JSX
-  return (
-    <JobVisitRecordDetails
-      key={visitId}
-      visitId={visitId}
-      requestType="variation"
-    />
-  );
+  return <VisitVariations key={visitId} visitId={visitId} />;
 };
 
 export default PlannerVariationDetailsPage;

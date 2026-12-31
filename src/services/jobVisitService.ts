@@ -48,6 +48,8 @@ import type {
   GetJobVisitResponse,
   GetJobVisitHistoriesQueryParams,
   GetJobVisitHistoriesResponse,
+  GetJobVisitVariationsQuery,
+  GetJobVisitVariationsResponse,
   GetJobVisitsStatsOverviewResponse,
   GetJobVisitStatsOverviewResponse,
   GetJobVisitBrandedPdfResponse,
@@ -1063,6 +1065,19 @@ export const getJobVisitHistories = async (
     `/job-visits/${jobVisitId}/history`,
     { params: query },
   );
+
+  return response.data;
+};
+
+// NOTE: GET /job-visits/:id/variations. A planner or an operative, newest first
+// FUNCTION
+export const getJobVisitVariations = async (
+  jobVisitId: string,
+  query: GetJobVisitVariationsQuery,
+) => {
+  const response = await axiosClient.get<
+    Success<GetJobVisitVariationsResponse>
+  >(`/job-visits/${jobVisitId}/variations`, { params: query });
 
   return response.data;
 };

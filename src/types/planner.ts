@@ -522,7 +522,7 @@ export type JobVisitFilters = {
 export type JobVisitRecordDetailsProps = {
   visitId: string;
   // Set on the scaffold request and variation pages, which have none of the actions of the visit
-  requestType?: "scaffolding" | "variation";
+  requestType?: "scaffolding";
 };
 
 export type VisitTimeSheetRecordProps = {
@@ -625,5 +625,9 @@ export type VisitTimeApproveDialogProps = {
 };
 
 export type VisitSorLinesProps = {
+  visitId: string;
+};
+
+export type VisitVariationsProps = {
   visitId: string;
 };

@@ -114,6 +114,7 @@ export const getVisitDateWarning = (
 };
 
 export const JOB_VISITS_PER_PAGE = 10;
+export const VARIATIONS_PER_PAGE = 10;
 
 export const JOB_VISIT_STATUS_TONES: Record<JobVisitStatus, StatusTone> = {
   planned: "neutral",
