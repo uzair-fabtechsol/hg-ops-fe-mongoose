@@ -226,26 +226,34 @@ export const VARIATION_MAX_IMAGES = 10;
 
 export const VARIATION_IMAGE_TYPES = ["image/jpeg", "image/png"];
 
-export const VARIATION_SCHEMA = z.object({
-  title: z.string().trim().min(1, "Enter a title"),
-  description: z.string().trim().min(1, "Describe the extra work"),
-  // The new files, uploaded when the variation is submitted
-  images: z
-    .array(z.instanceof(File))
-    .max(
-      VARIATION_MAX_IMAGES,
-      `A variation can have at most ${VARIATION_MAX_IMAGES} images`,
-    )
-    .refine(
-      (files) =>
-        files.every((file) => VARIATION_IMAGE_TYPES.includes(file.type)),
-      "Only JPEG or PNG images can be uploaded",
-    ),
-});
+export const VARIATION_SCHEMA = z
+  .object({
+    title: z.string().trim().min(1, "Enter a title"),
+    description: z.string().trim().min(1, "Describe the extra work"),
+    // The URLs of the saved images that stay on the variation
+    keptImages: z.array(z.string().min(1)),
+    // The new files, uploaded when the variation is saved
+    images: z
+      .array(z.instanceof(File))
+      .refine(
+        (files) =>
+          files.every((file) => VARIATION_IMAGE_TYPES.includes(file.type)),
+        "Only JPEG or PNG images can be uploaded",
+      ),
+  })
+  .refine(
+    (values) =>
+      values.keptImages.length + values.images.length <= VARIATION_MAX_IMAGES,
+    {
+      path: ["images"],
+      message: `A variation can have at most ${VARIATION_MAX_IMAGES} images`,
+    },
+  );
 
 export const VARIATION_DEFAULTS: VariationValues = {
   title: "",
   description: "",
+  keptImages: [],
   images: [],
 };
 

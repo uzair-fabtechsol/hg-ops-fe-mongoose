@@ -1,32 +1,54 @@
 // IMPORTS
-import { CloudOff, FilePlus2 } from "lucide-react";
+import { CloudOff, FilePlus2, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
 import AppLoader from "@/components/common/AppLoader";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import EmptyState from "@/components/common/EmptyState";
 import VisitVariationCard from "@/components/common/VisitVariationCard";
 import { useGetMe } from "@/hooks/useAuthHook";
-import { useGetJobVisitDetails } from "@/hooks/useJobVisitHook";
+import {
+  useDeleteJobVisitVariation,
+  useGetJobVisitDetails,
+} from "@/hooks/useJobVisitHook";
+import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
 import type { JobVariationsTabProps } from "@/types/operative";
 import { isVisitOpen } from "@/utils/visitTimer";
 
 import VariationDialog from "./VariationDialog";
 
-// The extra work found on site during this visit. Everyone on the gang reads it, only the leader submits it.
+// The extra work found on site during this visit. Everyone on the gang reads it, only the leader submits, changes or deletes it.
 // CMP
 const JobVariationsTab = ({ visitId }: JobVariationsTabProps) => {
   // VARS
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editing, setEditing] = useState<JobVisitVariation | null>(null);
+  const [deleting, setDeleting] = useState<JobVisitVariation | null>(null);
+  const { mutate: deleteVariation, isPending: isDeleting } =
+    useDeleteJobVisitVariation();
   const me = useGetMe().data?.data;
   const { data, isPending, isError, refetch } = useGetJobVisitDetails(visitId);
   const visit = data?.data.jobVisit;
   const variations = visit?.variations ?? [];
-  // NOTE: the server takes any number of variations from the leader, while the visit is planned or ongoing. It needs no timer or arrival
-  const canShowSubmit = Boolean(me?.isGangLeader) && isVisitOpen(visit);
+  // NOTE: the server takes variation changes from the leader, while the visit is planned or ongoing. It needs no timer or arrival
+  const canManage = Boolean(me?.isGangLeader) && isVisitOpen(visit);
 
   // FUNCTIONS
+  const handleCloseDialog = () => {
+    setIsAddOpen(false);
+    setEditing(null);
+  };
+
+  const handleDelete = () => {
+    if (!deleting) return;
+
+    deleteVariation(
+      { jobVisitId: visitId, variationId: deleting._id },
+      { onSuccess: () => setDeleting(null) },
+    );
+  };
 
   // JSX
   if (isPending) return <AppLoader />;
@@ -43,11 +65,11 @@ const JobVariationsTab = ({ visitId }: JobVariationsTabProps) => {
 
   return (
     <>
-      {canShowSubmit && (
+      {canManage && (
         <div className="flex justify-start">
           <AppButton
             leftIcon={<AppIcon icon={FilePlus2} inheritColor />}
-            onClick={() => setIsSubmitting(true)}
+            onClick={() => setIsAddOpen(true)}
           >
             Submit variation
           </AppButton>
@@ -61,17 +83,41 @@ const JobVariationsTab = ({ visitId }: JobVariationsTabProps) => {
           description="No extra work has been submitted on this visit."
         />
       ) : (
-        variations.map((variation) => (
-          <VisitVariationCard key={variation._id} variation={variation} />
-        ))
+        variations.map((variation) => {
+          // NOTE: only a draft can be changed or deleted
+          const canChange = canManage && variation.status === "draft";
+
+          return (
+            <VisitVariationCard
+              key={variation._id}
+              variation={variation}
+              onEdit={canChange ? setEditing : undefined}
+              onDelete={canChange ? setDeleting : undefined}
+            />
+          );
+        })
       )}
 
-      {isSubmitting && (
+      {(isAddOpen || editing) && (
         <VariationDialog
           visitId={visitId}
-          onClose={() => setIsSubmitting(false)}
+          variation={editing ?? undefined}
+          onClose={handleCloseDialog}
         />
       )}
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete variation"
+        description="This variation is removed from this visit."
+        message="The visit history keeps what was deleted."
+        confirmLabel="Delete"
+        variant="danger"
+        icon={Trash2}
+        onConfirm={handleDelete}
+        onClose={() => setDeleting(null)}
+        isPending={isDeleting}
+      />
     </>
   );
 };

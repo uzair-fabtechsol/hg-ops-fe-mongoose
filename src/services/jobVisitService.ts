@@ -36,6 +36,9 @@ import type {
   CreateJobVisitVariationImageUploadUrlsResponse,
   CreateJobVisitVariationRequestBody,
   CreateJobVisitVariationResponse,
+  UpdateJobVisitVariationRequestBody,
+  UpdateJobVisitVariationResponse,
+  DeleteJobVisitVariationResponse,
   DeleteJobVisitBeforePhotosRequestBody,
   DeleteJobVisitBeforePhotosResponse,
   DeleteJobVisitResponse,
@@ -561,7 +564,7 @@ export const uploadJobVisitVariationImages = async ({
   return imageUploadUrls.map(({ key }) => key);
 };
 
-// NOTE: POST /job-visits/:id/variations. Adds one more variation, which cannot be changed or removed. The images are keys from the upload step.
+// NOTE: POST /job-visits/:id/variations. Adds one more variation, as a draft. The images are keys from the upload step.
 // FUNCTION
 export const createJobVisitVariation = async ({
   jobVisitId,
@@ -570,6 +573,39 @@ export const createJobVisitVariation = async ({
   const response = await axiosClient.post<
     Success<CreateJobVisitVariationResponse>
   >(`/job-visits/${jobVisitId}/variations`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/variations/:variationId. Draft only. images is the complete list the variation has afterwards.
+// FUNCTION
+export const updateJobVisitVariation = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: UpdateJobVisitVariationRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.patch<
+    Success<UpdateJobVisitVariationResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}`, body);
+
+  return response.data;
+};
+
+// NOTE: DELETE /job-visits/:id/variations/:variationId. Draft only. The visit history keeps what was deleted.
+// FUNCTION
+export const deleteJobVisitVariation = async ({
+  jobVisitId,
+  variationId,
+}: {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.delete<
+    Success<DeleteJobVisitVariationResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}`);
 
   return response.data;
 };

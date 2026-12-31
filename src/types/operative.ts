@@ -7,6 +7,7 @@ import type {
   JobVisitSorLine,
   JobVisitGangSnapshot,
   JobVisitLeaderNote,
+  JobVisitVariation,
   JobVisitMaterialUsed,
   JobVisitMethodStatement,
   JobVisitResponseData,
@@ -71,12 +72,16 @@ export type LeaderNoteDialogProps = {
 export type VariationValues = {
   title: string;
   description: string;
-  // The new files chosen on the device. They are uploaded when the variation is submitted
+  // The URLs of the images already on the variation that are kept
+  keptImages: string[];
+  // The new files chosen on the device. They are uploaded when the variation is saved
   images: File[];
 };
 
 export type VariationDialogProps = {
   visitId: string;
+  // Set to change a variation: the dialog opens with its values
+  variation?: JobVisitVariation;
   onClose: () => void;
 };
 

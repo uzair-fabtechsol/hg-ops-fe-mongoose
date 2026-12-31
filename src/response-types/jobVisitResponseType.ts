@@ -1260,6 +1260,8 @@ export type JobVisitHistoryAction =
   | "arrivedAtField"
   | "scaffoldingRequested"
   | "variationSubmitted"
+  | "variationChanged"
+  | "variationDeleted"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"
@@ -1444,5 +1446,38 @@ export type CreateJobVisitVariationResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Job visit variation submitted successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// APIS 60 AND 61: change and delete one variation
+// ============================================================================
+
+// Only the leader of the visit's gang, on a variation with status "draft" of a
+// planned or ongoing visit. variationId is the _id in jobVisit.variations
+
+// API 60: PATCH /api/v1/job-visits/:id/variations/:variationId (200 Job visit variation changed successfully)
+// Send at least one field. Only the sent fields change
+export interface UpdateJobVisitVariationRequestBody {
+  title?: string;
+  description?: string;
+  // The complete list the variation will have, up to 10: the signed URLs (or
+  // keys) of the images to keep and the keys of new uploads from API 58.
+  // [] removes every image
+  images?: string[];
+}
+
+export type UpdateJobVisitVariationResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation changed successfully"
+    >
+  | ApiErrorResponse;
+
+// API 61: DELETE /api/v1/job-visits/:id/variations/:variationId (200 Job visit variation deleted successfully)
+export type DeleteJobVisitVariationResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation deleted successfully"
     >
   | ApiErrorResponse;

@@ -37,6 +37,8 @@ import {
   createJobVisitCustomRiskAssessment,
   createJobVisitLeaderNote,
   createJobVisitVariation,
+  updateJobVisitVariation,
+  deleteJobVisitVariation,
   uploadJobVisitVariationImages,
   deleteJobVisit,
   deleteJobVisitBeforePhotos,
@@ -135,6 +137,8 @@ export const JOB_VISIT_KEYS = {
   uploadLeaderNoteImages: ["jobVisits", "uploadLeaderNoteImages"],
   uploadVariationImages: ["jobVisits", "uploadVariationImages"],
   createVariation: ["jobVisits", "createVariation"],
+  updateVariation: ["jobVisits", "updateVariation"],
+  deleteVariation: ["jobVisits", "deleteVariation"],
   createLeaderNote: ["jobVisits", "createLeaderNote"],
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
@@ -400,6 +404,44 @@ export const useCreateJobVisitVariation = () => {
       handleApiError(error);
     },
     // NOTE: read again after a failure too, as the visit may have been changed elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// FUNCTION
+export const useUpdateJobVisitVariation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.updateVariation,
+    mutationFn: updateJobVisitVariation,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been changed or deleted elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// FUNCTION
+export const useDeleteJobVisitVariation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.deleteVariation,
+    mutationFn: deleteJobVisitVariation,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been changed or deleted elsewhere
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });

@@ -1,6 +1,8 @@
 // IMPORTS
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, Trash2 } from "lucide-react";
 
+import AppButton from "@/components/common/AppButton";
+import AppIcon from "@/components/common/AppIcon";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import type { VisitVariationCardProps } from "@/types/shared";
@@ -8,7 +10,11 @@ import { camelToTitleCase, formatDateTime } from "@/utils/format";
 
 // One variation submitted on a visit: its title, status, description, images and date
 // CMP
-const VisitVariationCard = ({ variation }: VisitVariationCardProps) => {
+const VisitVariationCard = ({
+  variation,
+  onEdit,
+  onDelete,
+}: VisitVariationCardProps) => {
   // VARS
   const { status, title, description, images, createdAt } = variation;
 
@@ -20,6 +26,26 @@ const VisitVariationCard = ({ variation }: VisitVariationCardProps) => {
       title={title}
       icon={FilePlus2}
       action={<StatusBadge label={camelToTitleCase(status)} tone="warning" />}
+      footer={
+        (onEdit || onDelete) && (
+          <div className="flex flex-wrap gap-2">
+            {onEdit && (
+              <AppButton variant="outline" onClick={() => onEdit(variation)}>
+                Edit
+              </AppButton>
+            )}
+            {onDelete && (
+              <AppButton
+                variant="outline"
+                leftIcon={<AppIcon icon={Trash2} inheritColor />}
+                onClick={() => onDelete(variation)}
+              >
+                Delete
+              </AppButton>
+            )}
+          </div>
+        )
+      }
     >
       <div className="flex flex-col gap-3">
         {/* Keeps the line breaks the user typed, and wraps a very long word */}

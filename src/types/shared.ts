@@ -134,4 +134,7 @@ export type VisitHistoryValueProps = {
 
 export type VisitVariationCardProps = {
   variation: JobVisitVariation;
+  // Each button shows only when its handler is given
+  onEdit?: (variation: JobVisitVariation) => void;
+  onDelete?: (variation: JobVisitVariation) => void;
 };
