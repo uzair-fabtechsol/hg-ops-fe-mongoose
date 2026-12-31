@@ -36,6 +36,8 @@ import {
   createJobVisitCustomMethodStatement,
   createJobVisitCustomRiskAssessment,
   createJobVisitLeaderNote,
+  createJobVisitVariation,
+  uploadJobVisitVariationImages,
   deleteJobVisit,
   deleteJobVisitBeforePhotos,
   deleteJobVisitCustomMethodStatement,
@@ -131,6 +133,8 @@ export const JOB_VISIT_KEYS = {
   updateCustomMethodStatement: ["jobVisits", "updateCustomMethodStatement"],
   deleteCustomMethodStatement: ["jobVisits", "deleteCustomMethodStatement"],
   uploadLeaderNoteImages: ["jobVisits", "uploadLeaderNoteImages"],
+  uploadVariationImages: ["jobVisits", "uploadVariationImages"],
+  createVariation: ["jobVisits", "createVariation"],
   createLeaderNote: ["jobVisits", "createLeaderNote"],
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
@@ -366,6 +370,36 @@ export const useRequestJobVisitScaffolding = () => {
       handleApiError(error);
     },
     // NOTE: read again after a failure too, as the request may have been sent elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// NOTE: no success toast, because this is only the first step of submitting a variation. The result is the list of image keys for the variation call.
+// FUNCTION
+export const useUploadJobVisitVariationImages = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadVariationImages,
+    mutationFn: uploadJobVisitVariationImages,
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// FUNCTION
+export const useCreateJobVisitVariation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.createVariation,
+    mutationFn: createJobVisitVariation,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been submitted elsewhere
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });

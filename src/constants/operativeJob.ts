@@ -11,6 +11,7 @@ import type {
   BeforePhotosValues,
   VisitSummaryValues,
   LeaderNoteValues,
+  VariationValues,
   VisitTimerStatus,
   OperativeVisitHighlight,
 } from "@/types/operative";
@@ -216,6 +217,34 @@ export const LEADER_NOTE_DEFAULTS: LeaderNoteValues = {
   title: "",
   description: "",
   keptImages: [],
+  images: [],
+};
+
+// NOTE: the API accepts up to 10 variation images, and only these two file types
+export const VARIATION_MAX_IMAGES = 10;
+
+export const VARIATION_IMAGE_TYPES = ["image/jpeg", "image/png"];
+
+export const VARIATION_SCHEMA = z.object({
+  title: z.string().trim().min(1, "Enter a title"),
+  description: z.string().trim().min(1, "Describe the extra work"),
+  // The new files, uploaded when the variation is submitted
+  images: z
+    .array(z.instanceof(File))
+    .max(
+      VARIATION_MAX_IMAGES,
+      `A variation can have at most ${VARIATION_MAX_IMAGES} images`,
+    )
+    .refine(
+      (files) =>
+        files.every((file) => VARIATION_IMAGE_TYPES.includes(file.type)),
+      "Only JPEG or PNG images can be uploaded",
+    ),
+});
+
+export const VARIATION_DEFAULTS: VariationValues = {
+  title: "",
+  description: "",
   images: [],
 };
 

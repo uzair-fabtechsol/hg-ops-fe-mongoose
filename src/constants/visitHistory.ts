@@ -29,6 +29,7 @@ export const VISIT_HISTORY_ACTIONS: Record<
     tone: "success",
   },
   scaffoldingRequested: { label: "requested scaffolding", tone: "warning" },
+  variationSubmitted: { label: "submitted a variation", tone: "warning" },
   riskAssessmentAnswered: {
     label: "answered a risk question",
     tone: "neutral",

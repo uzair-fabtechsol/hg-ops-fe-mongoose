@@ -32,6 +32,10 @@ import type {
   CreateJobVisitResponse,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse,
+  CreateJobVisitVariationImageUploadUrlsRequestBody,
+  CreateJobVisitVariationImageUploadUrlsResponse,
+  CreateJobVisitVariationRequestBody,
+  CreateJobVisitVariationResponse,
   DeleteJobVisitBeforePhotosRequestBody,
   DeleteJobVisitBeforePhotosResponse,
   DeleteJobVisitResponse,
@@ -513,6 +517,61 @@ export const uploadJobVisitLeaderNoteImages = async ({
   );
 
   return imageUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/variation/image-upload-urls. One upload URL and key per image, in the order asked.
+// FUNCTION
+export const createJobVisitVariationImageUploadUrls = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitVariationImageUploadUrlsRequestBody & {
+  jobVisitId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitVariationImageUploadUrlsResponse>
+  >(`/job-visits/${jobVisitId}/variation/image-upload-urls`, body);
+
+  return response.data;
+};
+
+// Gets the upload URLs, uploads every image, and returns their keys in the order of the files. The keys are what the variation API takes.
+// FUNCTION
+export const uploadJobVisitVariationImages = async ({
+  jobVisitId,
+  images,
+}: {
+  jobVisitId: string;
+  images: File[];
+}) => {
+  const response = await createJobVisitVariationImageUploadUrls({
+    jobVisitId,
+    // NOTE: the variation form already refused any type other than JPEG and PNG
+    images: images.map((image) => ({
+      contentType: image.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { imageUploadUrls } = response.data;
+
+  await Promise.all(
+    imageUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, images[index]),
+    ),
+  );
+
+  return imageUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/variation. Allowed once, and it cannot be changed or removed. The images are keys from the upload step.
+// FUNCTION
+export const createJobVisitVariation = async ({
+  jobVisitId,
+  ...body
+}: CreateJobVisitVariationRequestBody & { jobVisitId: string }) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitVariationResponse>
+  >(`/job-visits/${jobVisitId}/variation`, body);
+
+  return response.data;
 };
 
 // NOTE: POST /job-visits/:id/leader-notes. The images are keys from the upload step, never URLs.

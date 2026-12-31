@@ -72,6 +72,8 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `GET`    | `/api/v1/job-visits/:id/stats/overview`                                       | `200 Job visit stats retrieved successfully`, `data`                                         |
 | `POST`   | `/api/v1/job-visits/:id/timers/:userId/approve`                               | `200 Time sheet approved successfully`, `data.jobVisit`                                      |
 | `POST`   | `/api/v1/job-visits/:id/scaffolding-request`                                  | `200 Scaffolding requested successfully`, `data.jobVisit`                                    |
+| `POST`   | `/api/v1/job-visits/:id/variation/image-upload-urls`                          | `200 Image upload URLs created successfully`, `data.imageUploadUrls`                         |
+| `POST`   | `/api/v1/job-visits/:id/variation`                                            | `201 Job visit variation submitted successfully`, `data.jobVisit`                            |
 
 ## 3. Create
 
@@ -116,6 +118,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `status`              | `string`                     | `planned` on a new visit; `ongoing` once its timers are started, and it stays so while they are paused. `completed` once the leader completes it (section 21); `cancelled` and `postponed` are set by the planner (section 22), who can move a postponed visit back to `planned` (section 23)                                                                                                                                           |
 | `ramsCompleted`       | `boolean`                    | `false` on a new visit. `true` once every risk assessment question has an answer (set by the answer API, section 11)                                                                                                                                                                                                                                                                                                                    |
 | `scaffoldingRequired` | `boolean`                    | `true` once the gang leader requested scaffolding (section 30). It never goes back to `false`                                                                                                                                                                                                                                                                                                                                           |
+| `variation`           | `object`                     | `{ required, status, title, description, images }` for extra work found on site, submitted by the gang leader (section 31). Until then `required` is `false`, the others are `null` and `images` is empty. `images` are signed URLs                                                                                                                                                                                                     |
 | `methodStatements`    | `array`                      | A copy of the active method statement steps of the visit's type (roofing or scaffolding) when it was created, in step order. Each has `methodStatementId`, `activityType` (scaffolding only, else `null`), `stepOrder`, `title`, `description`, `isCustom` (`true` for a step the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the step is edited                                        |
 | `riskAssessments`     | `array`                      | A copy of the active risk assessment checks of the visit's type when it was created, oldest first. Each has `riskAssessmentId`, `activityTypes` (scaffolding only, else `[]`), `hazardTitle`, `questionText`, `helpText`, `isCritical`, `isPhotoRequired`, `isCustom` (`true` for a question the gang leader added to this visit only, section 14). A copy never changes afterwards, even if the check is edited                        |
 | `leaderNotes`         | `array`                      | The notes of the gang leader, oldest first. Empty until one is added (section 15). Each has `_id`, `title`, `description`, `images` (signed URLs, empty for a note without images), `createdByUserDetails` (`_id`, `fullName`, `employeeId`, `role`; `null` if the user no longer exists), `createdAt` and `updatedAt`                                                                                                                  |
@@ -1365,6 +1368,7 @@ Every change of a visit adds one entry: who did it, when, the old value and the 
 | `timerPaused`, `timerResumed`, `timerStoppedEarly`                                   | Leader  | One person's timer (section 10)              |
 | `arrivedAtField`                                                                     | Leader  | Section 24                                   |
 | `scaffoldingRequested`                                                               | Leader  | Section 30                                   |
+| `variationSubmitted`                                                                 | Leader  | Section 31                                   |
 | `riskAssessmentAnswered`, `riskAssessmentAnswerChanged`                              | Leader  | An answer or its photos (sections 11 and 13) |
 | `riskAssessmentAdded`, `riskAssessmentChanged`, `riskAssessmentDeleted`              | Leader  | A question of this visit only (section 14)   |
 | `methodStatementAdded`, `methodStatementChanged`, `methodStatementDeleted`           | Leader  | A step of this visit only (section 14)       |
@@ -1381,13 +1385,13 @@ One request is one entry, even when it changes several things. For example, an a
 
 Each item of `changes` is `{ field, itemId, itemLabel, from, to }`. `from` is `null` when there was no value before, and `to` is `null` when the value was removed.
 
-| What changed               | `field`                                                                                                                                                                                                  | `itemId` and `itemLabel` | `from` and `to`                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------- |
-| A value of the visit       | `title`, `visitDate`, `visitNumber`, `isOutOfRange`, `notes`, `status`, `outcome`, `plannerBlock`, `ramsCompleted`, `scaffoldingRequired`, `arrivedAtFieldAt`, `summary`, `brandedPdf`, `isPdfGenerated` | Both `null`              | The old and the new value                 |
-| A photo added or removed   | `beforePhotos` or `afterPhotos`                                                                                                                                                                          | Both `null`              | One change per photo                      |
-| An item added or removed   | `methodStatements`, `riskAssessments`, `leaderNotes`, `sorLines`, `materialsUsed` or `visitTimeSheet`                                                                                                    | The item's id and name   | The whole item                            |
-| A value inside an item     | The list and the value, e.g. `riskAssessments.answer`, `sorLines.quantity`, `visitTimeSheet.startedAt`, `visitTimeSheet.totalMinutesWorked`                                                              | The item's id and name   | The old and the new value                 |
-| A new pause, resume or end | `visitTimeSheet.events`                                                                                                                                                                                  | The person's id and name | `from: null`, `to` is the new timer event |
+| What changed               | `field`                                                                                                                                                                                                               | `itemId` and `itemLabel` | `from` and `to`                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------- |
+| A value of the visit       | `title`, `visitDate`, `visitNumber`, `isOutOfRange`, `notes`, `status`, `outcome`, `plannerBlock`, `ramsCompleted`, `scaffoldingRequired`, `variation`, `arrivedAtFieldAt`, `summary`, `brandedPdf`, `isPdfGenerated` | Both `null`              | The old and the new value                 |
+| A photo added or removed   | `beforePhotos` or `afterPhotos`                                                                                                                                                                                       | Both `null`              | One change per photo                      |
+| An item added or removed   | `methodStatements`, `riskAssessments`, `leaderNotes`, `sorLines`, `materialsUsed` or `visitTimeSheet`                                                                                                                 | The item's id and name   | The whole item                            |
+| A value inside an item     | The list and the value, e.g. `riskAssessments.answer`, `sorLines.quantity`, `visitTimeSheet.startedAt`, `visitTimeSheet.totalMinutesWorked`                                                                           | The item's id and name   | The old and the new value                 |
+| A new pause, resume or end | `visitTimeSheet.events`                                                                                                                                                                                               | The person's id and name | `from: null`, `to` is the new timer event |
 
 - The name of an item is kept on the entry, so it stays readable after the item is deleted: a question's text, a step's or note's title, an SOR line's code, a material's title, or the person's full name.
 - A `created` or `deleted` entry lists only `title`, `visitDate`, `visitNumber`, `status` and `notes`.
@@ -1527,3 +1531,52 @@ Success is `200 Scaffolding requested successfully` with `data.jobVisit`, where 
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                         |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`       | The visit's gang no longer exists                            |
 | `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment                                   |
+
+## 31. Variation
+
+A variation is extra work found on site that is not part of the original job. Only the roofing operative who leads the visit's gang today can use both endpoints, on a `planned` or `ongoing` visit. The timers, the arrival and the safety questions are not needed. Types are in [`jobVisitResponseType.ts`](../../src/response-types/jobVisitResponseType.ts) (APIs 58 and 59).
+
+Submitting a variation saves it on the visit and changes nothing else: no timer is paused and the visit can be worked and completed as before.
+
+### 31.1 Get image upload URLs
+
+`POST /api/v1/job-visits/:id/variation/image-upload-urls`
+
+```json
+{ "images": [{ "contentType": "image/jpeg" }] }
+```
+
+From 1 to 10 images, `image/jpeg` or `image/png`. Success is `200 Image upload URLs created successfully` with `data.imageUploadUrls`, one `{ key, uploadUrl }` entry per image in the order sent, like the leader note images (section 15.1). Upload each file with `PUT` to its `uploadUrl`, then send the keys.
+
+### 31.2 Submit the variation
+
+`POST /api/v1/job-visits/:id/variation`
+
+```json
+{
+  "title": "Rotten battens at the valley",
+  "description": "About 4 m2 beyond the agreed area needs new battens.",
+  "images": ["job-visits/<visitId>/variation/<uuid>.jpg"]
+}
+```
+
+`title` and `description` are required. `images` is optional, up to 10 keys from 31.1.
+
+Success is `201 Job visit variation submitted successfully` with `data.jobVisit`, where `variation.required` is `true` and `variation.status` is `draft`.
+
+**Once per visit.** A submitted variation cannot be changed or removed.
+
+### 31.3 Errors
+
+| Status | Message                                                                                                                       | When                                                                                                                                                                                                                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `400`  | `Validation failed`, with `data.errors`                                                                                       | A wrong id, `Images are required`, `Send at least one image`, `A maximum of 10 images can be requested at once`, `Content type must be image/jpeg or image/png`, `Title is required`, `Description is required`, `An image cannot be empty`, `A maximum of 10 images can be sent`, or an unknown field |
+| `400`  | `Variation images can only be uploaded for a planned or ongoing visit`                                                        | 31.1: the visit is completed, cancelled or postponed                                                                                                                                                                                                                                                   |
+| `400`  | `A variation can only be submitted on a planned or ongoing visit`                                                             | 31.2: the visit is completed, cancelled or postponed                                                                                                                                                                                                                                                   |
+| `400`  | `A variation is already submitted for this visit`                                                                             | Submitted before                                                                                                                                                                                                                                                                                       |
+| `400`  | `The images must be the ones uploaded for this visit's variation. Request upload URLs, upload the images and send their keys` | 31.2: an image is not a key given for this visit, or is sent twice                                                                                                                                                                                                                                     |
+| `403`  | `Only the leader of this gang can upload variation images for its visits`                                                     | 31.1: not the leader of the visit's gang                                                                                                                                                                                                                                                               |
+| `403`  | `Only the leader of this gang can submit variations for its visits`                                                           | 31.2: not the leader of the visit's gang                                                                                                                                                                                                                                                               |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`                                            | No visit has this id                                                                                                                                                                                                                                                                                   |
+| `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                                  | The visit's gang no longer exists                                                                                                                                                                                                                                                                      |
+| `409`  | `The job visit was changed by another request. Please try again`                                                              | 31.2: submitted by another request at the same moment                                                                                                                                                                                                                                                  |

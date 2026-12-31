@@ -1,5 +1,10 @@
 // IMPORTS
-import { CalendarDays, CircleCheck, Construction } from "lucide-react";
+import {
+  CalendarDays,
+  CircleCheck,
+  Construction,
+  FilePlus2,
+} from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
@@ -33,6 +38,8 @@ import {
 
 import CompleteVisitDialog from "./CompleteVisitDialog";
 import SaveVisitReportButton from "./SaveVisitReportButton";
+import VariationDialog from "./VariationDialog";
+import VisitVariationCard from "./VisitVariationCard";
 
 // One visit read from the API: its status, date, gang, job, notes and outcome
 // CMP
@@ -44,11 +51,17 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
   const [isCompleting, setIsCompleting] = useState(false);
   const [isRequestingScaffolding, setIsRequestingScaffolding] = useState(false);
   const scaffolding = useRequestJobVisitScaffolding();
+  const [isSubmittingVariation, setIsSubmittingVariation] = useState(false);
   // NOTE: the server takes one request per visit, from the leader, while it is planned or ongoing. It needs no timer or arrival
   const canShowRequestScaffolding =
     Boolean(me?.isGangLeader) &&
     isVisitOpen(visit) &&
     !visit?.scaffoldingRequired;
+  // NOTE: the server takes one variation per visit, from the leader, while it is planned or ongoing. It needs no timer or arrival
+  const canShowSubmitVariation =
+    Boolean(me?.isGangLeader) &&
+    isVisitOpen(visit) &&
+    !visit?.variation.required;
   // NOTE: the server completes a visit only for the leader, while it is ongoing and every required step is done
   const canShowComplete =
     Boolean(me?.isGangLeader) && visit?.status === "ongoing";
@@ -128,6 +141,15 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
                   Request scaffolding
                 </AppButton>
               )}
+              {canShowSubmitVariation && (
+                <AppButton
+                  variant="outline"
+                  leftIcon={<AppIcon icon={FilePlus2} inheritColor />}
+                  onClick={() => setIsSubmittingVariation(true)}
+                >
+                  Submit variation
+                </AppButton>
+              )}
               {canShowComplete && (
                 <AppButton
                   disabled={missingStep !== null}
@@ -160,6 +182,17 @@ const OperativeJobVisitDetail = ({ visitId }: OperativeJobVisitDetailProps) => {
           </dl>
         )}
       </SectionCard>
+
+      {visit?.variation.required && (
+        <VisitVariationCard variation={visit.variation} />
+      )}
+
+      {isSubmittingVariation && (
+        <VariationDialog
+          visitId={visitId}
+          onClose={() => setIsSubmittingVariation(false)}
+        />
+      )}
 
       {isCompleting && (
         <CompleteVisitDialog

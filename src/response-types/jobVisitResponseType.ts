@@ -66,6 +66,16 @@ export type JobVisitOutcomeType =
   | "postponed";
 
 // How a visit ended, or why it was cancelled or postponed
+// Extra work found on site that needs the client's approval
+export interface JobVisitVariation {
+  required: boolean;
+  // null until a variation is raised
+  status: "draft" | "submittedInConnect" | "approved" | null;
+  title: string | null;
+  description: string | null;
+  images: string[];
+}
+
 export interface JobVisitOutcome {
   type: JobVisitOutcomeType;
   description: string | null;
@@ -291,6 +301,8 @@ export interface JobVisitResponseData {
   // timers cannot be started or resumed and no work can be recorded or
   // completed. The planner removes it (API 50)
   plannerBlock: JobVisitPlannerBlock;
+  // Set once by the gang leader (API 59). required is false until then
+  variation: JobVisitVariation;
   // When the gang arrived at the field, set by API 47. null until then: no work
   // (RAMS, notes, photos, summary, SOR, material, completion) can be recorded.
   // After arrival, every riskAssessments answer must be given before notes,
@@ -1244,6 +1256,7 @@ export type JobVisitHistoryAction =
   | "timeSheetApproved"
   | "arrivedAtField"
   | "scaffoldingRequested"
+  | "variationSubmitted"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"
@@ -1389,5 +1402,44 @@ export type RequestJobVisitScaffoldingResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Scaffolding requested successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// APIS 58 AND 59: variation (extra work found on site) of one visit
+// ============================================================================
+
+// Only the leader of the visit's gang, on a planned or ongoing visit, once per
+// visit. Nothing else on the visit changes
+
+// API 58: POST /api/v1/job-visits/:id/variation/image-upload-urls (200 Image upload URLs created successfully)
+export interface CreateJobVisitVariationImageUploadUrlsRequestBody {
+  // From 1 to 10, one entry per image
+  images: { contentType: "image/jpeg" | "image/png" }[];
+}
+
+// Send each file to its uploadUrl with PUT (the Content-Type header must be the
+// contentType you asked for, and no cookie is sent), then keep the key of every
+// image that uploaded. The entries are in the order of the request
+export type CreateJobVisitVariationImageUploadUrlsResponse =
+  | SuccessApiResponse<
+      { imageUploadUrls: JobVisitRiskAssessmentPhotoUploadUrl[] },
+      "Image upload URLs created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 59: POST /api/v1/job-visits/:id/variation (201 Job visit variation submitted successfully)
+export interface CreateJobVisitVariationRequestBody {
+  title: string;
+  description: string;
+  // Up to 10 keys returned by API 58 for this visit (not URLs), each once
+  images?: string[];
+}
+
+// The visit then has variation.required true and variation.status "draft"
+export type CreateJobVisitVariationResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation submitted successfully"
     >
   | ApiErrorResponse;
