@@ -68,10 +68,12 @@ export type JobVisitOutcomeType =
 // Extra work found on site that needs the client's approval
 export interface JobVisitVariation {
   _id: string;
-  status: "draft" | "submittedInConnect" | "approved";
+  status: "draft" | "submittedInConnect" | "approved" | "rejected";
   title: string;
   description: string;
   images: string[];
+  // Why the client rejected it (API 62). null unless status is "rejected"
+  rejectionReason: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1262,6 +1264,7 @@ export type JobVisitHistoryAction =
   | "variationSubmitted"
   | "variationChanged"
   | "variationDeleted"
+  | "variationRejected"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"
@@ -1479,5 +1482,26 @@ export type DeleteJobVisitVariationResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Job visit variation deleted successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 62: PATCH /api/v1/job-visits/:id/variations/:variationId/status
+// (200 Job visit variation rejected successfully)
+// ============================================================================
+
+// Only a roofing planner, on a "draft" or "submittedInConnect" variation of a
+// visit with any status. A rejection is final
+export interface UpdateJobVisitVariationStatusRequestBody {
+  // Only a rejection can be recorded so far
+  status: "rejected";
+  // Required, at most 2000 characters
+  reason: string;
+}
+
+export type UpdateJobVisitVariationStatusResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation rejected successfully"
     >
   | ApiErrorResponse;

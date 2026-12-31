@@ -39,6 +39,8 @@ import type {
   UpdateJobVisitVariationRequestBody,
   UpdateJobVisitVariationResponse,
   DeleteJobVisitVariationResponse,
+  UpdateJobVisitVariationStatusRequestBody,
+  UpdateJobVisitVariationStatusResponse,
   DeleteJobVisitBeforePhotosRequestBody,
   DeleteJobVisitBeforePhotosResponse,
   DeleteJobVisitResponse,
@@ -606,6 +608,28 @@ export const deleteJobVisitVariation = async ({
   const response = await axiosClient.delete<
     Success<DeleteJobVisitVariationResponse>
   >(`/job-visits/${jobVisitId}/variations/${variationId}`);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/variations/:variationId/status. Planner only. A rejection is final.
+// FUNCTION
+export const rejectJobVisitVariation = async ({
+  jobVisitId,
+  variationId,
+  reason,
+}: {
+  jobVisitId: string;
+  variationId: string;
+  reason: string;
+}) => {
+  const body: UpdateJobVisitVariationStatusRequestBody = {
+    status: "rejected",
+    reason,
+  };
+  const response = await axiosClient.patch<
+    Success<UpdateJobVisitVariationStatusResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/status`, body);
 
   return response.data;
 };

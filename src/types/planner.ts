@@ -4,6 +4,7 @@ import type {
   JobVisitMethodStatement,
   JobVisitRiskAssessment,
   JobVisitTimeSheet,
+  JobVisitVariation,
 } from "@/response-types/jobVisitResponseType";
 import type { z } from "zod";
 import type {
@@ -531,6 +532,17 @@ export type VisitTimeSheetRecordProps = {
 export type VisitStatusAction = "cancelled" | "postponed";
 
 export type VisitStatusValues = z.infer<typeof JOB_VISIT_STATUS_REASON_SCHEMA>;
+
+export type VariationRejectValues = {
+  // Why the client rejected the variation
+  reason: string;
+};
+
+export type RejectVariationDialogProps = {
+  visitId: string;
+  variation: JobVisitVariation;
+  onClose: () => void;
+};
 
 export type VisitStatusDialogProps = {
   visitId: string;

@@ -14,8 +14,14 @@ import type {
   JobVisitResponseData,
   JobVisitStatus,
   JobVisitTimerEvent,
+  JobVisitVariation,
 } from "@/response-types/jobVisitResponseType";
-import type { AppFilterItem, AppTableColumn, StatusTone } from "@/types/ui";
+import type {
+  AppFilterItem,
+  AppTableColumn,
+  StatusBadgeItem,
+  StatusTone,
+} from "@/types/ui";
 import { formatDuration, getUtcToday, toInputDate } from "@/utils/date";
 import {
   camelToTitleCase,
@@ -182,6 +188,24 @@ export const JOB_VISIT_DESCRIPTION_MAX_LENGTH = 2000;
 
 export const JOB_VISIT_STATUS_REASON_SCHEMA = z.object({
   description: z
+    .string()
+    .trim()
+    .min(1, "Give the reason")
+    .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
+});
+
+export const VARIATION_STATUS_BADGES: Record<
+  JobVisitVariation["status"],
+  StatusBadgeItem
+> = {
+  draft: { label: "Draft", tone: "neutral" },
+  submittedInConnect: { label: "Submitted in Connect", tone: "warning" },
+  approved: { label: "Approved", tone: "success" },
+  rejected: { label: "Rejected", tone: "danger" },
+};
+
+export const VARIATION_REJECT_SCHEMA = z.object({
+  reason: z
     .string()
     .trim()
     .min(1, "Give the reason")

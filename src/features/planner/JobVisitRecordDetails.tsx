@@ -33,6 +33,7 @@ import {
   useGetJobVisitDetails,
   useUnblockJobVisit,
 } from "@/hooks/useJobVisitHook";
+import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
 import type {
   JobVisitRecordDetailsProps,
   VisitStatusAction,
@@ -54,6 +55,7 @@ import {
 } from "@/utils/visitTimer";
 
 import JobVisitDialog from "./JobVisitDialog";
+import RejectVariationDialog from "./RejectVariationDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
 import VisitLeaderNotes from "./VisitLeaderNotes";
 import VisitMaterialsUsed from "./VisitMaterialsUsed";
@@ -86,6 +88,7 @@ const JobVisitRecordDetails = ({
     null,
   );
   const { mutate: deleteVisit, isPending: isDeleting } = useDeleteJobVisit();
+  const [rejecting, setRejecting] = useState<JobVisitVariation | null>(null);
   const [isUnblocking, setIsUnblocking] = useState(false);
   const { mutate: unblockVisit, isPending: isRemovingBlock } =
     useUnblockJobVisit();
@@ -361,7 +364,17 @@ const JobVisitRecordDetails = ({
 
       {requestType === "variation" &&
         visit.variations.map((variation) => (
-          <VisitVariationCard key={variation._id} variation={variation} />
+          <VisitVariationCard
+            key={variation._id}
+            variation={variation}
+            // NOTE: the server rejects only a variation that is not approved or rejected yet
+            onReject={
+              variation.status === "draft" ||
+              variation.status === "submittedInConnect"
+                ? setRejecting
+                : undefined
+            }
+          />
         ))}
 
       {sections.map(({ title, content }, index) => (
@@ -370,6 +383,13 @@ const JobVisitRecordDetails = ({
         </FormSection>
       ))}
 
+      {rejecting && (
+        <RejectVariationDialog
+          visitId={visitId}
+          variation={rejecting}
+          onClose={() => setRejecting(null)}
+        />
+      )}
       {isEditing && (
         <JobVisitDialog
           job={jobResponse?.data.job}

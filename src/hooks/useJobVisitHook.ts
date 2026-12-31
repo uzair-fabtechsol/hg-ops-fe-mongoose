@@ -39,6 +39,7 @@ import {
   createJobVisitVariation,
   updateJobVisitVariation,
   deleteJobVisitVariation,
+  rejectJobVisitVariation,
   uploadJobVisitVariationImages,
   deleteJobVisit,
   deleteJobVisitBeforePhotos,
@@ -139,6 +140,7 @@ export const JOB_VISIT_KEYS = {
   createVariation: ["jobVisits", "createVariation"],
   updateVariation: ["jobVisits", "updateVariation"],
   deleteVariation: ["jobVisits", "deleteVariation"],
+  rejectVariation: ["jobVisits", "rejectVariation"],
   createLeaderNote: ["jobVisits", "createLeaderNote"],
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
@@ -442,6 +444,25 @@ export const useDeleteJobVisitVariation = () => {
       handleApiError(error);
     },
     // NOTE: read again after a failure too, as the variation may have been changed or deleted elsewhere
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// FUNCTION
+export const useRejectJobVisitVariation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.rejectVariation,
+    mutationFn: rejectJobVisitVariation,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been changed or deleted by the leader
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });

@@ -32,6 +32,7 @@ export const VISIT_HISTORY_ACTIONS: Record<
   variationSubmitted: { label: "submitted a variation", tone: "warning" },
   variationChanged: { label: "changed a variation", tone: "neutral" },
   variationDeleted: { label: "deleted a variation", tone: "danger" },
+  variationRejected: { label: "rejected a variation", tone: "danger" },
   riskAssessmentAnswered: {
     label: "answered a risk question",
     tone: "neutral",
@@ -81,6 +82,7 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   riskAssessments: "Question",
   leaderNotes: "Leader note",
   variations: "Variation",
+  rejectionReason: "Rejection reason",
   sorLines: "SOR line",
   materialsUsed: "Material",
   visitTimeSheet: "Time sheet",
