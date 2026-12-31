@@ -564,14 +564,6 @@ export type RescheduleVisitDialogProps = {
 
 // DIVIDER Visit details
 
-export type VisitPhotoGridProps = {
-  photos: string[];
-  // Names the photos, for example "Before photo"
-  title: string;
-  // Shown when there is no photo
-  emptyText: string;
-};
-
 export type VisitMaterialsUsedProps = {
   materialsUsed: JobVisitMaterialUsed[];
   // The cost the server saved for all of it, in whole pence
@@ -632,4 +624,10 @@ export type VisitSorLinesProps = {
 
 export type VisitVariationsProps = {
   visitId: string;
+};
+
+export type VariationListItemProps = {
+  variation: JobVisitVariation;
+  isSelected: boolean;
+  onSelect: (variationId: string) => void;
 };

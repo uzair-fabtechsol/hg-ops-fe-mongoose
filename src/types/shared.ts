@@ -139,3 +139,11 @@ export type VisitVariationCardProps = {
   onDelete?: (variation: JobVisitVariation) => void;
   onReject?: (variation: JobVisitVariation) => void;
 };
+
+export type VisitPhotoGridProps = {
+  photos: string[];
+  // Names the photos, for example "Before photo"
+  title: string;
+  // Shown when there is no photo
+  emptyText: string;
+};

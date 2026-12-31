@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import ImageLightbox from "@/components/common/ImageLightbox";
-import type { VisitPhotoGridProps } from "@/types/planner";
+import type { VisitPhotoGridProps } from "@/types/shared";
 
 // Thumbnails of a visit's photos, each enlarged on click
 // NOTE: the photos are presigned URLs that expire after 5 minutes, so they are only shown, never stored

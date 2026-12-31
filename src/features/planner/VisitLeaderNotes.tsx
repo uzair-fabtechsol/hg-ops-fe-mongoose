@@ -1,8 +1,7 @@
 // IMPORTS
+import VisitPhotoGrid from "@/components/common/VisitPhotoGrid";
 import type { VisitLeaderNotesProps } from "@/types/planner";
 import { formatDateTime } from "@/utils/format";
-
-import VisitPhotoGrid from "./VisitPhotoGrid";
 
 // The notes the gang leader wrote on the visit, oldest first
 // CMP

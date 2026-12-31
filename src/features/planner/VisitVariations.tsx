@@ -15,17 +15,22 @@ import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
 import type { VisitVariationsProps } from "@/types/planner";
 
 import RejectVariationDialog from "./RejectVariationDialog";
+import VariationListItem from "./VariationListItem";
 
-// The variations of one visit, newest first, page by page
+// The variations of one visit, newest first: the list on the left, the chosen one on the right
 // CMP
 const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   // VARS
   const [page, setPage] = useState(1);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<JobVisitVariation | null>(null);
   const { data, isPending, isPlaceholderData, refetch } =
     useGetJobVisitVariations(visitId, { page, limit: VARIATIONS_PER_PAGE });
   const variations = data?.data.variations;
   const pageCount = data?.data.pagination.totalPages ?? 1;
+  // NOTE: with nothing chosen, or after a page change, the first one shows
+  const selected =
+    variations?.find(({ _id }) => _id === selectedId) ?? variations?.[0];
 
   // FUNCTIONS
   const renderVariations = () => {
@@ -42,7 +47,7 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
       );
     }
 
-    if (variations.length === 0) {
+    if (!selected) {
       return (
         <EmptyState
           icon={FilePlus2}
@@ -52,19 +57,39 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
       );
     }
 
-    return variations.map((variation) => (
-      <VisitVariationCard
-        key={variation._id}
-        variation={variation}
-        // NOTE: the server rejects only a variation that is not approved or rejected yet
-        onReject={
-          variation.status === "draft" ||
-          variation.status === "submittedInConnect"
-            ? setRejecting
-            : undefined
-        }
-      />
-    ));
+    return (
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="flex flex-col gap-3">
+          {variations.map((variation) => (
+            <VariationListItem
+              key={variation._id}
+              variation={variation}
+              isSelected={variation._id === selected._id}
+              onSelect={setSelectedId}
+            />
+          ))}
+          {pageCount > 1 && (
+            <AppPagination
+              page={page}
+              pageCount={pageCount}
+              onPageChange={setPage}
+              isDisabled={isPlaceholderData}
+            />
+          )}
+        </div>
+        <VisitVariationCard
+          key={selected._id}
+          variation={selected}
+          // NOTE: the server rejects only a variation that is not approved or rejected yet
+          onReject={
+            selected.status === "draft" ||
+            selected.status === "submittedInConnect"
+              ? setRejecting
+              : undefined
+          }
+        />
+      </div>
+    );
   };
 
   // JSX
@@ -76,15 +101,6 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
       />
 
       {renderVariations()}
-
-      {pageCount > 1 && (
-        <AppPagination
-          page={page}
-          pageCount={pageCount}
-          onPageChange={setPage}
-          isDisabled={isPlaceholderData}
-        />
-      )}
 
       {rejecting && (
         <RejectVariationDialog

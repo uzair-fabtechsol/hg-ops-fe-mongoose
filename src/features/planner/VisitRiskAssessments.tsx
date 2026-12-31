@@ -1,9 +1,8 @@
 // IMPORTS
 import StatusBadge from "@/components/common/StatusBadge";
+import VisitPhotoGrid from "@/components/common/VisitPhotoGrid";
 import type { VisitRiskAssessmentsProps } from "@/types/planner";
 import { camelToTitleCase } from "@/utils/format";
-
-import VisitPhotoGrid from "./VisitPhotoGrid";
 
 // Every risk assessment question of the visit, with the gang leader's answer and photos
 // CMP
