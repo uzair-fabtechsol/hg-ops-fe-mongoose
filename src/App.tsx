@@ -22,6 +22,7 @@ import PlannerLayout from "@/layouts/PlannerLayout";
 import PlannerPlanningBoardPage from "@/pages/PlannerPlanningBoardPage";
 import PlannerJobsPage from "@/pages/PlannerJobsPage";
 import PlannerVariationsPage from "@/pages/PlannerVariationsPage";
+import PlannerVariationDetailsPage from "@/pages/PlannerVariationDetailsPage";
 import PlannerScaffoldRequestsPage from "@/pages/PlannerScaffoldRequestsPage";
 import PlannerScaffoldRequestDetailsPage from "@/pages/PlannerScaffoldRequestDetailsPage";
 import PlannerCompletionReviewPage from "@/pages/PlannerCompletionReviewPage";
@@ -178,6 +179,10 @@ const App = () => {
               <Route
                 path="/planner/variations"
                 element={<PlannerVariationsPage />}
+              />
+              <Route
+                path="/planner/variations/:visitId"
+                element={<PlannerVariationDetailsPage />}
               />
               <Route
                 path="/planner/scaffold-requests"

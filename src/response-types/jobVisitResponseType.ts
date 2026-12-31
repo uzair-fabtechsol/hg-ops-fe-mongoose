@@ -389,6 +389,8 @@ export interface ListJobVisitsQuery {
   status?: JobVisitStatus;
   // Whether the leader requested scaffolding (API 57)
   scaffoldingRequired?: boolean;
+  // Whether the leader submitted a variation (API 59)
+  variationRequired?: boolean;
   // "blocked": waiting for the planner after a critical safety question was
   // answered no
   plannerBlockStatus?: JobVisitPlannerBlock["status"];

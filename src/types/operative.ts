@@ -7,7 +7,6 @@ import type {
   JobVisitSorLine,
   JobVisitGangSnapshot,
   JobVisitLeaderNote,
-  JobVisitVariation,
   JobVisitMaterialUsed,
   JobVisitMethodStatement,
   JobVisitResponseData,
@@ -75,10 +74,6 @@ export type VariationValues = {
 export type VariationDialogProps = {
   visitId: string;
   onClose: () => void;
-};
-
-export type VisitVariationCardProps = {
-  variation: JobVisitVariation;
 };
 
 export type BeforePhotosValues = {

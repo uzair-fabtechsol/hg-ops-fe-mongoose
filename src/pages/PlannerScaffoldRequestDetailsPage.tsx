@@ -13,7 +13,11 @@ const PlannerScaffoldRequestDetailsPage = () => {
 
   // JSX
   return (
-    <JobVisitRecordDetails key={visitId} visitId={visitId} isScaffoldRequest />
+    <JobVisitRecordDetails
+      key={visitId}
+      visitId={visitId}
+      requestType="scaffolding"
+    />
   );
 };
 

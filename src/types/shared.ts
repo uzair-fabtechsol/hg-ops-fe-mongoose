@@ -1,5 +1,6 @@
 import type {
   JobVisitHistoryEntry,
+  JobVisitVariation,
   JobVisitTimeCorrection,
 } from "@/response-types/jobVisitResponseType";
 import type { LucideIcon } from "lucide-react";
@@ -129,4 +130,8 @@ export type VisitHistoryLine = {
 export type VisitHistoryValueProps = {
   value: VisitHistoryValueData;
   title: string;
+};
+
+export type VisitVariationCardProps = {
+  variation: JobVisitVariation;
 };

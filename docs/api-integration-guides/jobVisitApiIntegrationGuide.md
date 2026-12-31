@@ -146,6 +146,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `jobVisitType`        | `roofing`, `scaffolding`                                                                                                         |             |                                                               |
 | `status`              | `planned`, `ongoing`, `completed`, `cancelled`, `postponed`                                                                      |             |                                                               |
 | `scaffoldingRequired` | `true`, `false`                                                                                                                  |             | Whether the leader requested scaffolding                      |
+| `variationRequired`   | `true`, `false`                                                                                                                  |             | Whether the leader submitted a variation                      |
 | `plannerBlockStatus`  | `blocked`, `unblocked`                                                                                                           |             | `blocked`: waiting for the planner after a critical No answer |
 | `outcomeType`         | `completed`, `temporaryFix`, `variationRequired`, `scaffoldingRequired`, `noAccess`, `unsafe`, `other`, `cancelled`, `postponed` |             | How the visit ended, or why it was cancelled or postponed     |
 | `timeSheetStatus`     | `pending`, `approved`                                                                                                            |             | Completed visits by the approval of their time                |
@@ -159,6 +160,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 All filters can be combined, and a visit must match every one that is sent.
 
 - `scaffoldingRequired` is the request of section 30. It is not the same as `outcomeType=scaffoldingRequired`, which is how a visit was ended (section 21).
+- `variationRequired` is `variation.required`, set by the submission of section 31. It is not the same as `outcomeType=variationRequired`, which is how a visit was ended (section 21).
 - `timeSheetStatus` returns completed visits only. `pending`: at least one person's time is not approved yet (section 29), also when the branded PDF is not saved. `approved`: everyone's time is approved.
 
 Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `{ page, limit, totalDocuments, totalPages, hasNextPage, hasPrevPage }`. An unknown parameter returns `400 Validation failed`. The messages are `Invalid job ID format`, `Invalid gang ID format`, `Visit date from must be a date in YYYY-MM-DD format`, `Visit date to must be a date in YYYY-MM-DD format` and `Visit date to cannot be before visit date from`.

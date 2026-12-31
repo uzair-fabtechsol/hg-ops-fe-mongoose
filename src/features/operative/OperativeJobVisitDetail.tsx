@@ -14,6 +14,7 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import VisitReportButton from "@/components/common/VisitReportButton";
+import VisitVariationCard from "@/components/common/VisitVariationCard";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { EMPTY_VALUE } from "@/constants/ui";
 import { useGetMe } from "@/hooks/useAuthHook";
@@ -39,7 +40,6 @@ import {
 import CompleteVisitDialog from "./CompleteVisitDialog";
 import SaveVisitReportButton from "./SaveVisitReportButton";
 import VariationDialog from "./VariationDialog";
-import VisitVariationCard from "./VisitVariationCard";
 
 // One visit read from the API: its status, date, gang, job, notes and outcome
 // CMP

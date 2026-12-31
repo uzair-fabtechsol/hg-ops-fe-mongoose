@@ -4,7 +4,7 @@ import { FilePlus2 } from "lucide-react";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import { EMPTY_VALUE } from "@/constants/ui";
-import type { VisitVariationCardProps } from "@/types/operative";
+import type { VisitVariationCardProps } from "@/types/shared";
 import { camelToTitleCase } from "@/utils/format";
 
 // The variation submitted on this visit: its status, title, description and images

@@ -25,6 +25,7 @@ import PageHeader from "@/components/common/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import VisitHistory from "@/components/common/VisitHistory";
 import VisitReportButton from "@/components/common/VisitReportButton";
+import VisitVariationCard from "@/components/common/VisitVariationCard";
 import { JOB_VISIT_STATUS_TONES } from "@/constants/jobVisit";
 import { useGetJobDetails } from "@/hooks/useJobHook";
 import {
@@ -68,7 +69,7 @@ import VisitStatusDialog from "./VisitStatusDialog";
 // CMP
 const JobVisitRecordDetails = ({
   visitId,
-  isScaffoldRequest,
+  requestType,
 }: JobVisitRecordDetailsProps) => {
   // VARS
   const navigate = useNavigate();
@@ -264,14 +265,15 @@ const JobVisitRecordDetails = ({
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
             {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
-            {isScaffoldRequest ? (
-              // TODO: connect this button to an API. It does nothing for now
+            {/* TODO: connect this button to an API. It does nothing for now */}
+            {requestType === "scaffolding" && (
               <AppButton
                 leftIcon={<AppIcon icon={Construction} inheritColor />}
               >
                 Request scaffolding
               </AppButton>
-            ) : (
+            )}
+            {!requestType && (
               <>
                 {!isTimeLocked && (
                   <AppButton
@@ -348,13 +350,17 @@ const JobVisitRecordDetails = ({
         />
       )}
 
-      {/* NOTE: the alert is about the Edit time button, which the scaffold request page does not have */}
-      {isTimerOpen && !isScaffoldRequest && (
+      {/* NOTE: the alert is about the Edit time button, which the request pages do not have */}
+      {isTimerOpen && !requestType && (
         <AppAlert
           variant="info"
           title="Times cannot be edited while a timer is running or paused"
           description="Every timer stops when the visit is completed."
         />
+      )}
+
+      {requestType === "variation" && visit.variation.required && (
+        <VisitVariationCard variation={visit.variation} />
       )}
 
       {sections.map(({ title, content }, index) => (
