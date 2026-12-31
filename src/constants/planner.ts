@@ -137,12 +137,6 @@ export const FOLLOW_UP_VISIT_SCHEMA = z.object({
   note: z.string().trim().min(1, "A note is mandatory."),
 });
 
-export const SCAFFOLD_APPROVAL_SCHEMA = z.object({
-  source: z.string(),
-  // The client name is required, because the approval is audited
-  approvedBy: z.string().trim().min(1, "Enter who approved it."),
-});
-
 export const VISIT_CORRECTION_SCHEMA = z.object({
   field: z.string(),
   value: z.string().trim(),

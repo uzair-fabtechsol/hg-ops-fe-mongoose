@@ -363,7 +363,7 @@ export const GANG_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] =
       : column,
   );
 
-// NOTE: the timesheets list covers every job and gang, so it shows both
+// NOTE: the timesheets and scaffold requests lists cover every job and gang, so they show both
 export const TIMESHEET_VISIT_COLUMNS: AppTableColumn<JobVisitResponseData>[] =
   JOB_VISIT_COLUMNS.flatMap((column, index) =>
     column.key === "gangDetails" ? [GANG_VISIT_COLUMNS[index], column] : column,

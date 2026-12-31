@@ -370,42 +370,6 @@ export type VisitDetailData = {
   audit: TimelineItem[];
 };
 
-// DIVIDER Scaffold request ------------------------------------------
-
-export type ScaffoldStage =
-  "planner" | "client" | "approved" | "erecting" | "ready" | "declined";
-
-export type ScaffoldRequestValues = {
-  job: string;
-  location: string;
-  height: string;
-  width: string;
-  depth: string;
-  neededBy: string;
-  requirements: string[];
-  notes: string;
-  // Names of the attached photos
-  photos: string[];
-};
-
-export type ScaffoldRequestDetail = {
-  ref: string;
-  job: string;
-  client: string;
-  address: string;
-  raisedBy: string;
-  location: string;
-  height: string;
-  width: string;
-  depth?: string;
-  neededBy: string;
-  requirements: string[];
-  notes: string;
-  photos: number;
-  status: ScaffoldStage;
-  history: TimelineItem[];
-};
-
 // DIVIDER Timesheets and invoices ------------------------------------------
 
 export type TimesheetCorrection = {
@@ -496,7 +460,9 @@ export type FollowUpVisitValues = {
   note: string;
 };
 
-export type ScaffoldApprovalValues = { source: string; approvedBy: string };
+export type JobDetailScaffoldTabProps = {
+  job: JobDetailData;
+};
 
 export type VisitCorrectionValues = {
   field: string;
