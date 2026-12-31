@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CalendarPlus,
   Clock,
+  Construction,
   LockOpen,
   PencilLine,
   Trash2,
@@ -65,7 +66,10 @@ import VisitStatusDialog from "./VisitStatusDialog";
 
 // Everything about the job visit with this ID
 // CMP
-const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
+const JobVisitRecordDetails = ({
+  visitId,
+  isScaffoldRequest,
+}: JobVisitRecordDetailsProps) => {
   // VARS
   const navigate = useNavigate();
   const { data, isPending } = useGetJobVisitDetails(visitId);
@@ -260,65 +264,76 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
               tone={JOB_VISIT_STATUS_TONES[visit.status]}
             />
             {visit.isPdfGenerated && <VisitReportButton visitId={visitId} />}
-            {!isTimeLocked && (
+            {isScaffoldRequest ? (
+              // TODO: connect this button to an API. It does nothing for now
               <AppButton
-                variant="outline"
-                disabled={isTimerOpen}
-                leftIcon={<AppIcon icon={Clock} inheritColor />}
-                onClick={() => setIsTimeOpen(true)}
+                leftIcon={<AppIcon icon={Construction} inheritColor />}
               >
-                Edit time
+                Request scaffolding
               </AppButton>
-            )}
-            {isBlocked && (
-              <AppButton
-                leftIcon={<AppIcon icon={LockOpen} inheritColor />}
-                onClick={() => setIsUnblocking(true)}
-              >
-                Remove block
-              </AppButton>
-            )}
-            {canReschedule && (
-              <AppButton
-                leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}
-                onClick={() => setIsRescheduling(true)}
-              >
-                Plan again
-              </AppButton>
-            )}
-            {canPostpone && (
-              <AppButton
-                variant="outline"
-                leftIcon={<AppIcon icon={CalendarClock} inheritColor />}
-                onClick={() => setStatusAction("postponed")}
-              >
-                Postpone
-              </AppButton>
-            )}
-            {canCancel && (
-              <AppButton
-                variant="outline"
-                leftIcon={<AppIcon icon={Ban} inheritColor />}
-                onClick={() => setStatusAction("cancelled")}
-              >
-                Cancel visit
-              </AppButton>
-            )}
-            {isPlanned && (
+            ) : (
               <>
-                <AppButton
-                  variant="outline"
-                  leftIcon={<AppIcon icon={Trash2} inheritColor />}
-                  onClick={() => setIsDeleteOpen(true)}
-                >
-                  Delete
-                </AppButton>
-                <AppButton
-                  leftIcon={<AppIcon icon={PencilLine} inheritColor />}
-                  onClick={() => setIsEditing(true)}
-                >
-                  Update
-                </AppButton>
+                {!isTimeLocked && (
+                  <AppButton
+                    variant="outline"
+                    disabled={isTimerOpen}
+                    leftIcon={<AppIcon icon={Clock} inheritColor />}
+                    onClick={() => setIsTimeOpen(true)}
+                  >
+                    Edit time
+                  </AppButton>
+                )}
+                {isBlocked && (
+                  <AppButton
+                    leftIcon={<AppIcon icon={LockOpen} inheritColor />}
+                    onClick={() => setIsUnblocking(true)}
+                  >
+                    Remove block
+                  </AppButton>
+                )}
+                {canReschedule && (
+                  <AppButton
+                    leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}
+                    onClick={() => setIsRescheduling(true)}
+                  >
+                    Plan again
+                  </AppButton>
+                )}
+                {canPostpone && (
+                  <AppButton
+                    variant="outline"
+                    leftIcon={<AppIcon icon={CalendarClock} inheritColor />}
+                    onClick={() => setStatusAction("postponed")}
+                  >
+                    Postpone
+                  </AppButton>
+                )}
+                {canCancel && (
+                  <AppButton
+                    variant="outline"
+                    leftIcon={<AppIcon icon={Ban} inheritColor />}
+                    onClick={() => setStatusAction("cancelled")}
+                  >
+                    Cancel visit
+                  </AppButton>
+                )}
+                {isPlanned && (
+                  <>
+                    <AppButton
+                      variant="outline"
+                      leftIcon={<AppIcon icon={Trash2} inheritColor />}
+                      onClick={() => setIsDeleteOpen(true)}
+                    >
+                      Delete
+                    </AppButton>
+                    <AppButton
+                      leftIcon={<AppIcon icon={PencilLine} inheritColor />}
+                      onClick={() => setIsEditing(true)}
+                    >
+                      Update
+                    </AppButton>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -333,7 +348,8 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
         />
       )}
 
-      {isTimerOpen && (
+      {/* NOTE: the alert is about the Edit time button, which the scaffold request page does not have */}
+      {isTimerOpen && !isScaffoldRequest && (
         <AppAlert
           variant="info"
           title="Times cannot be edited while a timer is running or paused"

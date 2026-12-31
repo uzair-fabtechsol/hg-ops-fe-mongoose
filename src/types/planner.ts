@@ -520,6 +520,8 @@ export type JobVisitFilters = {
 
 export type JobVisitRecordDetailsProps = {
   visitId: string;
+  // On the scaffold request page, one button replaces the actions of the visit
+  isScaffoldRequest?: boolean;
 };
 
 export type VisitTimeSheetRecordProps = {
