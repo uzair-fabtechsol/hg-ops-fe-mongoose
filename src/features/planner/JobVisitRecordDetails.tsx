@@ -17,7 +17,6 @@ import AppIcon from "@/components/common/AppIcon";
 import AppPageLoader from "@/components/common/AppPageLoader";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormSection from "@/components/common/FormSection";
-import GangRoster from "@/components/common/GangRoster";
 import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
@@ -40,11 +39,7 @@ import {
   formatDateTime,
   formatUtcDate,
 } from "@/utils/format";
-import {
-  getVisitGangItems,
-  getVisitItems,
-  getVisitJobItems,
-} from "@/utils/jobVisitDetails";
+import { getVisitItems, getVisitJobItems } from "@/utils/jobVisitDetails";
 import {
   isVisitBlocked,
   hasApprovedTimeSheet,
@@ -53,6 +48,7 @@ import {
 
 import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
+import VisitGangDetails from "./VisitGangDetails";
 import VisitLeaderNotes from "./VisitLeaderNotes";
 import VisitMaterialsUsed from "./VisitMaterialsUsed";
 import VisitMethodStatements from "./VisitMethodStatements";
@@ -138,8 +134,6 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
   ];
   // NOTE: the API sends null when the job or gang no longer exists, and on an old visit no copy of the gang
   const jobItems = getVisitJobItems(visit);
-  const gangItems = getVisitGangItems(visit);
-  const gang = visit.gangSnapshot;
 
   const sections = [
     {
@@ -150,37 +144,13 @@ const JobVisitRecordDetails = ({ visitId }: JobVisitRecordDetailsProps) => {
       title: "Job",
       content: <KeyValueBoxes items={jobItems} />,
     },
-    (gangItems.length > 0 || gang) && {
+    (visit.gangDetails || visit.gangSnapshot) && {
       title: "Gang",
       content: (
-        <div className="flex flex-col gap-3">
-          <KeyValueBoxes
-            items={[
-              ...gangItems,
-              ...(gang
-                ? [
-                    { label: "People", value: gang.totalMembers },
-                    {
-                      label: "Understaffed",
-                      value: gang.isUnderstaffed ? "Yes" : "No",
-                    },
-                  ]
-                : []),
-            ]}
-          />
-          {gang && (
-            <>
-              <p className="text-muted-foreground">
-                The gang as it was when the visit was created.
-              </p>
-              <GangRoster
-                leader={gang.gangLeader}
-                members={gang.gangMembers}
-                showsCoverDetails
-              />
-            </>
-          )}
-        </div>
+        <VisitGangDetails
+          gangDetails={visit.gangDetails}
+          gangSnapshot={visit.gangSnapshot}
+        />
       ),
     },
     {

@@ -526,6 +526,15 @@ export type VisitTimeSheetRecordProps = {
   visitId: string;
 };
 
+export type ScaffoldRequestDetailsProps = {
+  visitId: string;
+};
+
+export type VisitGangDetailsProps = Pick<
+  JobVisitResponseData,
+  "gangDetails" | "gangSnapshot"
+>;
+
 export type VisitStatusAction = "cancelled" | "postponed";
 
 export type VisitStatusValues = z.infer<typeof JOB_VISIT_STATUS_REASON_SCHEMA>;

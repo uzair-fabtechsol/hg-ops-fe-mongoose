@@ -23,6 +23,7 @@ import PlannerPlanningBoardPage from "@/pages/PlannerPlanningBoardPage";
 import PlannerJobsPage from "@/pages/PlannerJobsPage";
 import PlannerVariationsPage from "@/pages/PlannerVariationsPage";
 import PlannerScaffoldRequestsPage from "@/pages/PlannerScaffoldRequestsPage";
+import PlannerScaffoldRequestDetailsPage from "@/pages/PlannerScaffoldRequestDetailsPage";
 import PlannerCompletionReviewPage from "@/pages/PlannerCompletionReviewPage";
 import PlannerTimesheetsPage from "@/pages/PlannerTimesheetsPage";
 import PlannerInvoicesAndStockPage from "@/pages/PlannerInvoicesAndStockPage";
@@ -181,6 +182,10 @@ const App = () => {
               <Route
                 path="/planner/scaffold-requests"
                 element={<PlannerScaffoldRequestsPage />}
+              />
+              <Route
+                path="/planner/scaffold-requests/:visitId"
+                element={<PlannerScaffoldRequestDetailsPage />}
               />
               <Route
                 path="/planner/completion-review"

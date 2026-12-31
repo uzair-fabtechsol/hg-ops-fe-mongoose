@@ -38,18 +38,14 @@ const ScaffoldRequests = () => {
     {
       key: "actions",
       label: "Actions",
-      render: ({ _id, title, jobDetails }) => (
+      render: ({ _id, title }) => (
         <AppDropDownMenu
           label={`Actions for ${title}`}
           items={[
             {
               label: "View visit",
               icon: Eye,
-              // NOTE: the visit page reads the visit by its own id, so it also opens when the job no longer exists
-              onSelect: () =>
-                navigate(
-                  `/planner/jobs/${jobDetails?._id ?? "unknown"}/visits/${_id}`,
-                ),
+              onSelect: () => navigate(`/planner/scaffold-requests/${_id}`),
             },
           ]}
         />
