@@ -208,6 +208,20 @@ export const VARIATION_STATUS_BADGES: Record<
   rejected: { label: "Rejected", tone: "danger" },
 };
 
+export const VARIATION_STEPS = [
+  "Raised",
+  "PDF",
+  "Submitted in Connect",
+  "Approved",
+];
+
+// What the planner does next, by the index of the step happening now
+export const VARIATION_NEXT_STEP_HINTS: Record<number, string> = {
+  1: "Next: generate the PDF for the client.",
+  2: "Next: send the PDF to the client in Connect, then record it here.",
+  3: "Waiting for the client. Record their approval or rejection.",
+};
+
 // The images that prove the client's decision, uploaded before it is recorded
 const VARIATION_PROOFS_SCHEMA = z
   .array(z.instanceof(File))

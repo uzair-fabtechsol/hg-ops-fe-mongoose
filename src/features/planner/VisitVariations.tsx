@@ -2,7 +2,6 @@
 import { CloudOff, FilePlus2, Send } from "lucide-react";
 import { useState } from "react";
 
-import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppLoader from "@/components/common/AppLoader";
 import AppPagination from "@/components/common/AppPagination";
@@ -22,6 +21,7 @@ import type { VisitVariationsProps } from "@/types/planner";
 import ApproveVariationDialog from "./ApproveVariationDialog";
 import RejectVariationDialog from "./RejectVariationDialog";
 import VariationPdfActions from "./VariationPdfActions";
+import VariationProgress from "./VariationProgress";
 import VariationListItem from "./VariationListItem";
 
 // The variations of one visit, newest first: the list on the left, the chosen one on the right
@@ -119,13 +119,9 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
           }
           onApprove={isSubmitted ? setApproving : undefined}
           onReject={isDraft || isSubmitted ? setRejecting : undefined}
-          notice={
-            isDraft &&
-            !selected.pdf && (
-              <AppAlert
-                variant="info"
-                title="Generate the PDF to submit this variation in Connect"
-              />
+          progress={
+            selected.status !== "rejected" && (
+              <VariationProgress variation={selected} />
             )
           }
           actions={

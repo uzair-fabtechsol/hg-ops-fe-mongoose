@@ -307,6 +307,13 @@ export type AppIconProps = LucideProps & {
   inheritColor?: boolean;
 };
 
+export type StepTrackProps = {
+  // The names of the steps, in order
+  steps: string[];
+  // Index of the step happening now. Steps before it are done
+  currentStep: number;
+};
+
 export type AppStepperProps = {
   // The names of the steps, in order
   steps: string[];

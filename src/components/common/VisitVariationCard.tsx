@@ -4,6 +4,7 @@ import { Ban, CircleCheck, FilePlus2, Send, Trash2 } from "lucide-react";
 import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppIcon from "@/components/common/AppIcon";
+import KeyValueBoxes from "@/components/common/KeyValueBoxes";
 import SectionCard from "@/components/common/SectionCard";
 import StatusBadge from "@/components/common/StatusBadge";
 import VisitPhotoGrid from "@/components/common/VisitPhotoGrid";
@@ -15,7 +16,7 @@ import {
   penceToPounds,
 } from "@/utils/format";
 
-// One variation submitted on a visit: its title, status, description, images and date
+// One variation submitted on a visit: its title, status, dates, description and images
 // CMP
 const VisitVariationCard = ({
   variation,
@@ -24,7 +25,7 @@ const VisitVariationCard = ({
   onReject,
   onSubmitInConnect,
   onApprove,
-  notice,
+  progress,
   actions,
 }: VisitVariationCardProps) => {
   // VARS
@@ -38,7 +39,25 @@ const VisitVariationCard = ({
     approvedProofs,
     totalPriceInPence,
     createdAt,
+    updatedAt,
+    pdf,
   } = variation;
+  // NOTE: the price is sent to a planner only, once the variation is approved
+  const hasPrice = typeof totalPriceInPence === "number";
+  const facts = [
+    { label: "Raised", value: formatDateTime(createdAt) },
+    { label: "Last updated", value: formatDateTime(updatedAt) },
+    hasPrice
+      ? {
+          label: "Total price",
+          value: formatExactMoney(penceToPounds(totalPriceInPence)),
+        }
+      : { label: "PDF", value: pdf ? "Saved" : "Not generated" },
+  ];
+  const proof =
+    status === "approved"
+      ? { title: "Approval proof", photos: approvedProofs }
+      : { title: "Rejection proof", photos: rejectionProofs };
 
   // FUNCTIONS
 
@@ -55,116 +74,101 @@ const VisitVariationCard = ({
           onSubmitInConnect ||
           onApprove ||
           onReject) && (
-          <div className="flex flex-wrap gap-2">
-            {actions}
-            {onEdit && (
-              <AppButton variant="outline" onClick={() => onEdit(variation)}>
-                Edit
-              </AppButton>
-            )}
-            {onDelete && (
-              <AppButton
-                variant="outline"
-                leftIcon={<AppIcon icon={Trash2} inheritColor />}
-                onClick={() => onDelete(variation)}
-              >
-                Delete
-              </AppButton>
-            )}
-            {onSubmitInConnect && (
-              <AppButton
-                leftIcon={<AppIcon icon={Send} inheritColor />}
-                onClick={() => onSubmitInConnect(variation)}
-              >
-                Submit in Connect
-              </AppButton>
-            )}
-            {onApprove && (
-              <AppButton
-                leftIcon={<AppIcon icon={CircleCheck} inheritColor />}
-                onClick={() => onApprove(variation)}
-              >
-                Approve
-              </AppButton>
-            )}
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
             {onReject && (
               <AppButton
-                variant="outline"
+                variant="destructive"
                 leftIcon={<AppIcon icon={Ban} inheritColor />}
                 onClick={() => onReject(variation)}
               >
                 Reject
               </AppButton>
             )}
+            {/* The way forward is on the right, with the main step last */}
+            <div className="ml-auto flex flex-wrap justify-end gap-2">
+              {onEdit && (
+                <AppButton variant="outline" onClick={() => onEdit(variation)}>
+                  Edit
+                </AppButton>
+              )}
+              {onDelete && (
+                <AppButton
+                  variant="outline"
+                  leftIcon={<AppIcon icon={Trash2} inheritColor />}
+                  onClick={() => onDelete(variation)}
+                >
+                  Delete
+                </AppButton>
+              )}
+              {actions}
+              {onSubmitInConnect && (
+                <AppButton
+                  leftIcon={<AppIcon icon={Send} inheritColor />}
+                  onClick={() => onSubmitInConnect(variation)}
+                >
+                  Submit in Connect
+                </AppButton>
+              )}
+              {onApprove && (
+                <AppButton
+                  leftIcon={<AppIcon icon={CircleCheck} inheritColor />}
+                  onClick={() => onApprove(variation)}
+                >
+                  Approve
+                </AppButton>
+              )}
+            </div>
           </div>
         )
       }
     >
       <div className="flex flex-col gap-5">
-        {notice}
-        {status === "approved" && (
+        {progress}
+
+        {(status === "approved" || status === "rejected") && (
           <div className="flex flex-col gap-3">
             <AppAlert
-              variant="success"
-              title="Approved by the client"
-              // NOTE: the price is sent to a planner only
-              description={
-                typeof totalPriceInPence === "number"
-                  ? `Total price: ${formatExactMoney(penceToPounds(totalPriceInPence))}`
-                  : undefined
+              variant={status === "approved" ? "success" : "danger"}
+              title={
+                status === "approved"
+                  ? "Approved by the client"
+                  : "Rejected by the client"
               }
+              description={status === "rejected" ? rejectionReason : undefined}
             />
-            {approvedProofs.length > 0 && (
+            {proof.photos.length > 0 && (
               <div className="flex flex-col gap-2">
-                <p className="text-muted-foreground">
-                  Approval proof ({approvedProofs.length})
-                </p>
+                <h3 className="text-sm font-semibold">
+                  {proof.title} ({proof.photos.length})
+                </h3>
                 <VisitPhotoGrid
-                  photos={approvedProofs}
-                  title="Approval proof"
+                  photos={proof.photos}
+                  title={proof.title}
                   emptyText=""
                 />
               </div>
             )}
           </div>
         )}
-        {status === "rejected" && (
-          <div className="flex flex-col gap-3">
-            <AppAlert
-              variant="danger"
-              title="Rejected by the client"
-              description={rejectionReason}
-            />
-            {rejectionProofs.length > 0 && (
-              <div className="flex flex-col gap-2">
-                <p className="text-muted-foreground">
-                  Rejection proof ({rejectionProofs.length})
-                </p>
-                <VisitPhotoGrid
-                  photos={rejectionProofs}
-                  title="Rejection proof"
-                  emptyText=""
-                />
-              </div>
-            )}
-          </div>
-        )}
-        <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground">Description</p>
-          {/* Keeps the line breaks the user typed, and wraps a very long word */}
-          <p className="wrap-anywhere whitespace-pre-line">{description}</p>
-        </div>
+
+        <KeyValueBoxes items={facts} />
+
         <div className="flex flex-col gap-2">
-          <p className="text-muted-foreground">Images ({images.length})</p>
+          <h3 className="text-sm font-semibold">Description</h3>
+          {/* Keeps the line breaks the user typed, and wraps a very long word */}
+          <p className="rounded-sm border bg-muted/40 p-4 wrap-anywhere whitespace-pre-line">
+            {description}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Images ({images.length})</h3>
           <VisitPhotoGrid
             photos={images}
             title="Variation image"
             emptyText="No images were added."
           />
         </div>
-        <p className="text-muted-foreground">
-          Submitted {formatDateTime(createdAt)}
-        </p>
       </div>
     </SectionCard>
   );

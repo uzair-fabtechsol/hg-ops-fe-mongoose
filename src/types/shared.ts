@@ -140,8 +140,8 @@ export type VisitVariationCardProps = {
   onReject?: (variation: JobVisitVariation) => void;
   onSubmitInConnect?: (variation: JobVisitVariation) => void;
   onApprove?: (variation: JobVisitVariation) => void;
-  // A hint about what can be done next
-  notice?: React.ReactNode;
+  // How far the variation has got, shown above its details
+  progress?: React.ReactNode;
   // More buttons, shown before the ones above
   actions?: React.ReactNode;
 };

@@ -648,6 +648,10 @@ export type VariationPdfActionsProps = {
   getPdfUrl: (variationId: string) => Promise<string | null>;
 };
 
+export type VariationProgressProps = {
+  variation: JobVisitVariation;
+};
+
 export type VariationListItemProps = {
   variation: JobVisitVariation;
   isSelected: boolean;

@@ -1,0 +1,34 @@
+// IMPORTS
+import StepTrack from "@/components/common/StepTrack";
+import {
+  VARIATION_NEXT_STEP_HINTS,
+  VARIATION_STEPS,
+} from "@/constants/jobVisit";
+import type { VariationProgressProps } from "@/types/planner";
+
+// How far a variation has got, with what the planner does next
+// NOTE: not for a rejected variation, which has left these steps
+// CMP
+const VariationProgress = ({ variation }: VariationProgressProps) => {
+  // VARS
+  const { status, pdf } = variation;
+  // The leader has raised it, so the first step is always done
+  let currentStep = pdf ? 2 : 1;
+
+  if (status === "submittedInConnect") currentStep = 3;
+  if (status === "approved") currentStep = VARIATION_STEPS.length;
+
+  const hint = VARIATION_NEXT_STEP_HINTS[currentStep];
+
+  // FUNCTIONS
+
+  // JSX
+  return (
+    <div className="flex flex-col gap-3 rounded-sm border bg-muted/40 p-4">
+      <StepTrack steps={VARIATION_STEPS} currentStep={currentStep} />
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+    </div>
+  );
+};
+
+export default VariationProgress;
