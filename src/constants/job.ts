@@ -163,7 +163,7 @@ export const JOB_FORM_DEFAULT_VALUES: JobValues = {
   reason: "",
 };
 
-const isPrice = (value: string) =>
+export const isPrice = (value: string) =>
   /^\d+(\.\d{1,2})?$/.test(value) && Number(value) > 0;
 
 // FUNCTION

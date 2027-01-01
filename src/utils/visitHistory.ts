@@ -11,6 +11,8 @@ import { formatDuration } from "@/utils/date";
 import {
   camelToTitleCase,
   formatDateTime,
+  formatExactMoney,
+  penceToPounds,
   formatUtcDate,
 } from "@/utils/format";
 
@@ -24,6 +26,8 @@ const formatScalar = (key: string, value: unknown) => {
   const text = String(value);
 
   if (key === "visitDate") return formatUtcDate(text);
+  if (key === "totalPriceInPence")
+    return formatExactMoney(penceToPounds(Number(value)));
   if (key.endsWith("At")) return formatDateTime(text);
   if (key === "totalMinutesWorked" || key === "totalMinutesApproved")
     return formatDuration(Number(value) * 60_000);

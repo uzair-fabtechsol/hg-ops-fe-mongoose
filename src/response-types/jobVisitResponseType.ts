@@ -79,6 +79,11 @@ export interface JobVisitVariation {
   // The PDF of the variation, as a signed URL. null until the planner saves one
   // (API 66). While it is set, the variation cannot be edited, only deleted
   pdf: string | null;
+  // Signed image URLs, empty until approved
+  approvedProofs: string[];
+  // Whole pence. Sent to a planner only (never to an operative, and not in the
+  // visit list): by APIs 3, 63 and 69. Absent or null until approved
+  totalPriceInPence?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1271,6 +1276,8 @@ export type JobVisitHistoryAction =
   | "variationDeleted"
   | "variationRejected"
   | "variationPdfSaved"
+  | "variationSubmittedInConnect"
+  | "variationApproved"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"
@@ -1424,7 +1431,7 @@ export type RequestJobVisitScaffoldingResponse =
 // ============================================================================
 
 // Only the leader of the visit's gang, on a planned or ongoing visit. A visit
-// can have several variations. Nothing else on the visit changes
+// can have up to 10 variations. Nothing else on the visit changes
 
 // API 58: POST /api/v1/job-visits/:id/variations/image-upload-urls (200 Image upload URLs created successfully)
 export interface CreateJobVisitVariationImageUploadUrlsRequestBody {
@@ -1532,8 +1539,8 @@ export type RejectJobVisitVariationResponse =
 // APIS 65 AND 66: the PDF of one variation
 // ============================================================================
 
-// Only a roofing planner, on a "draft" or "submittedInConnect" variation of a
-// visit with any status. The PDF can be replaced until the variation is decided
+// Only a roofing planner, on a "draft" variation of a visit with any status. The
+// PDF can be replaced until the variation is submitted in Connect
 
 // API 65: POST /api/v1/job-visits/:id/variations/:variationId/pdf/upload-url (200 Variation PDF upload URL created successfully)
 // No request body. PUT the file to uploadUrl with the header
@@ -1589,5 +1596,59 @@ export type GetJobVisitVariationsResponse =
   | SuccessApiResponse<
       GetJobVisitVariationsResponseData,
       "Job visit variations retrieved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 67: one variation submitted in Connect
+// ============================================================================
+
+// Only a roofing planner, on a "draft" variation that has a pdf, of a visit with
+// any status. It records that the planner sent it in Connect by hand: nothing is
+// sent to Connect. Afterwards the variation and its pdf cannot be changed, and
+// the leader cannot delete it
+
+// API 67: POST /api/v1/job-visits/:id/variations/:variationId/submit-in-connect (200 Variation submitted in Connect successfully)
+// No request body
+export type SubmitJobVisitVariationInConnectResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Variation submitted in Connect successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// APIS 68 AND 69: approval of one variation, with its price and proof
+// ============================================================================
+
+// Only a roofing planner, on a "submittedInConnect" variation of a visit with
+// any status. An approval is final
+
+// API 68: POST /api/v1/job-visits/:id/variations/:variationId/approval-proofs/image-upload-urls (200 Image upload URLs created successfully)
+export interface CreateJobVisitVariationApprovalProofUploadUrlsRequestBody {
+  // From 1 to 10, one entry per image
+  images: { contentType: "image/jpeg" | "image/png" }[];
+}
+
+// Upload each file with PUT to its uploadUrl, then send the keys to API 69
+export type CreateJobVisitVariationApprovalProofUploadUrlsResponse =
+  | SuccessApiResponse<
+      { imageUploadUrls: JobVisitRiskAssessmentPhotoUploadUrl[] },
+      "Image upload URLs created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 69: POST /api/v1/job-visits/:id/variations/:variationId/approve (200 Job visit variation approved successfully)
+export interface ApproveJobVisitVariationRequestBody {
+  // Required. The agreed price of the whole variation in whole pence, above 0
+  totalPriceInPence: number;
+  // From 1 to 10 keys returned by API 68 for this variation (not URLs), each once
+  approvedProofs: string[];
+}
+
+export type ApproveJobVisitVariationResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation approved successfully"
     >
   | ApiErrorResponse;

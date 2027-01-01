@@ -43,6 +43,11 @@ import type {
   CreateJobVisitVariationRejectionProofUploadUrlsResponse,
   RejectJobVisitVariationRequestBody,
   RejectJobVisitVariationResponse,
+  SubmitJobVisitVariationInConnectResponse,
+  CreateJobVisitVariationApprovalProofUploadUrlsRequestBody,
+  CreateJobVisitVariationApprovalProofUploadUrlsResponse,
+  ApproveJobVisitVariationRequestBody,
+  ApproveJobVisitVariationResponse,
   CreateJobVisitVariationPdfUploadUrlResponse,
   SubmitJobVisitVariationPdfRequestBody,
   SubmitJobVisitVariationPdfResponse,
@@ -1085,6 +1090,89 @@ export const submitJobVisitVariationPdf = async ({
   const response = await axiosClient.post<
     Success<SubmitJobVisitVariationPdfResponse>
   >(`/job-visits/${jobVisitId}/variations/${variationId}/pdf`, body);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/variations/:variationId/submit-in-connect. Planner only, on a draft with a PDF. It only records it: nothing is sent to Connect
+// FUNCTION
+export const submitJobVisitVariationInConnect = async ({
+  jobVisitId,
+  variationId,
+}: {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<SubmitJobVisitVariationInConnectResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/submit-in-connect`);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/variations/:variationId/approval-proofs/image-upload-urls. Planner only, on a variation submitted in Connect
+// FUNCTION
+export const createJobVisitVariationApprovalProofUploadUrls = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: CreateJobVisitVariationApprovalProofUploadUrlsRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitVariationApprovalProofUploadUrlsResponse>
+  >(
+    `/job-visits/${jobVisitId}/variations/${variationId}/approval-proofs/image-upload-urls`,
+    body,
+  );
+
+  return response.data;
+};
+
+// Gets the upload URLs, uploads every proof image, and returns their keys in the order of the files. The keys are what the approve API takes.
+// FUNCTION
+export const uploadJobVisitVariationApprovalProofs = async ({
+  jobVisitId,
+  variationId,
+  images,
+}: {
+  jobVisitId: string;
+  variationId: string;
+  images: File[];
+}) => {
+  const response = await createJobVisitVariationApprovalProofUploadUrls({
+    jobVisitId,
+    variationId,
+    // NOTE: the approve form already refused any type other than JPEG and PNG
+    images: images.map((image) => ({
+      contentType: image.type as "image/jpeg" | "image/png",
+    })),
+  });
+  const { imageUploadUrls } = response.data;
+
+  await Promise.all(
+    imageUploadUrls.map(({ uploadUrl }, index) =>
+      uploadPhotoToS3(uploadUrl, images[index]),
+    ),
+  );
+
+  return imageUploadUrls.map(({ key }) => key);
+};
+
+// NOTE: POST /job-visits/:id/variations/:variationId/approve. Planner only. An approval is final. The proofs are keys from the upload step.
+// FUNCTION
+export const approveJobVisitVariation = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: ApproveJobVisitVariationRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<ApproveJobVisitVariationResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/approve`, body);
 
   return response.data;
 };

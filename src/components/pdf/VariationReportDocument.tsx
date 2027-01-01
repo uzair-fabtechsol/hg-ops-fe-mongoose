@@ -1,7 +1,6 @@
 // IMPORTS
 import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 
-import { VARIATION_STATUS_BADGES } from "@/constants/jobVisit";
 import {
   REPORT_BRAND_NAME,
   REPORT_LOGO_URL,
@@ -63,10 +62,6 @@ const VariationReportDocument = ({
           <View>
             <ReportFields
               fields={[
-                {
-                  label: "Status",
-                  value: VARIATION_STATUS_BADGES[variation.status].label,
-                },
                 {
                   label: "Submitted",
                   value: formatDateTime(variation.createdAt),

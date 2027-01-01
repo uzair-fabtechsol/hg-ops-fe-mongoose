@@ -84,6 +84,9 @@ import {
   updateJobVisitSorLine,
   submitJobVisitBrandedPdf,
   uploadJobVisitBrandedPdfToS3,
+  submitJobVisitVariationInConnect,
+  uploadJobVisitVariationApprovalProofs,
+  approveJobVisitVariation,
   createJobVisitVariationPdfUploadUrl,
   uploadJobVisitVariationPdfToS3,
   submitJobVisitVariationPdf,
@@ -152,6 +155,9 @@ export const JOB_VISIT_KEYS = {
     "uploadVariationRejectionProofs",
   ],
   rejectVariation: ["jobVisits", "rejectVariation"],
+  submitVariationInConnect: ["jobVisits", "submitVariationInConnect"],
+  uploadVariationApprovalProofs: ["jobVisits", "uploadVariationApprovalProofs"],
+  approveVariation: ["jobVisits", "approveVariation"],
   createVariationPdf: ["jobVisits", "createVariationPdf"],
   createVariationPdfUploadUrl: ["jobVisits", "createVariationPdfUploadUrl"],
   uploadVariationPdf: ["jobVisits", "uploadVariationPdf"],
@@ -494,6 +500,60 @@ export const useRejectJobVisitVariation = () => {
       handleApiError(error);
     },
     // NOTE: read again after a failure too, as the variation may have been changed or deleted by the leader
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// FUNCTION
+export const useSubmitJobVisitVariationInConnect = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.submitVariationInConnect,
+    mutationFn: submitJobVisitVariationInConnect,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been changed or deleted by the leader
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// NOTE: no success toast, because the approve call that follows shows one
+// FUNCTION
+export const useUploadJobVisitVariationApprovalProofs = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadVariationApprovalProofs,
+    mutationFn: uploadJobVisitVariationApprovalProofs,
+    onError: (error) => {
+      handleApiError(error);
+      // NOTE: the server refuses a variation that was changed elsewhere, so it is read again
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all });
+    },
+  });
+};
+
+// FUNCTION
+export const useApproveJobVisitVariation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.approveVariation,
+    mutationFn: approveJobVisitVariation,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been changed elsewhere
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
   });

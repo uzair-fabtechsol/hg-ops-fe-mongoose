@@ -1,5 +1,6 @@
 // IMPORTS
 import { z } from "zod";
+import { isPrice } from "@/constants/job";
 
 import StatusBadge from "@/components/common/StatusBadge";
 import {
@@ -207,22 +208,32 @@ export const VARIATION_STATUS_BADGES: Record<
   rejected: { label: "Rejected", tone: "danger" },
 };
 
+// The images that prove the client's decision, uploaded before it is recorded
+const VARIATION_PROOFS_SCHEMA = z
+  .array(z.instanceof(File))
+  .min(1, "Add at least one proof image")
+  .max(VARIATION_MAX_IMAGES, `Add at most ${VARIATION_MAX_IMAGES} images`)
+  .refine(
+    (files) => files.every((file) => VARIATION_IMAGE_TYPES.includes(file.type)),
+    "Only JPEG or PNG images can be uploaded",
+  );
+
+export const VARIATION_APPROVE_SCHEMA = z.object({
+  // The agreed price of the whole variation, typed in pounds
+  price: z
+    .string()
+    .trim()
+    .refine(isPrice, "Enter pounds above 0, with at most 2 decimals"),
+  proofs: VARIATION_PROOFS_SCHEMA,
+});
+
 export const VARIATION_REJECT_SCHEMA = z.object({
   reason: z
     .string()
     .trim()
     .min(1, "Give the reason")
     .max(JOB_VISIT_DESCRIPTION_MAX_LENGTH, "Use at most 2000 characters"),
-  // The proof of the rejection, uploaded before the variation is rejected
-  proofs: z
-    .array(z.instanceof(File))
-    .min(1, "Add at least one proof image")
-    .max(VARIATION_MAX_IMAGES, `Add at most ${VARIATION_MAX_IMAGES} images`)
-    .refine(
-      (files) =>
-        files.every((file) => VARIATION_IMAGE_TYPES.includes(file.type)),
-      "Only JPEG or PNG images can be uploaded",
-    ),
+  proofs: VARIATION_PROOFS_SCHEMA,
 });
 
 // The planner corrects a person's times. A time that keeps its saved value is not sent, so one of them must differ.

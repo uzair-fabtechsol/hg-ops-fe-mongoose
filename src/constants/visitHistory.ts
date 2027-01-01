@@ -34,6 +34,11 @@ export const VISIT_HISTORY_ACTIONS: Record<
   variationDeleted: { label: "deleted a variation", tone: "danger" },
   variationRejected: { label: "rejected a variation", tone: "danger" },
   variationPdfSaved: { label: "saved a variation PDF", tone: "success" },
+  variationSubmittedInConnect: {
+    label: "submitted a variation in Connect",
+    tone: "warning",
+  },
+  variationApproved: { label: "approved a variation", tone: "success" },
   riskAssessmentAnswered: {
     label: "answered a risk question",
     tone: "neutral",
@@ -86,6 +91,8 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   rejectionReason: "Rejection reason",
   rejectionProofs: "Rejection proof",
   pdf: "PDF",
+  approvedProofs: "Approval proof",
+  totalPriceInPence: "Total price",
   sorLines: "SOR line",
   materialsUsed: "Material",
   visitTimeSheet: "Time sheet",
@@ -125,6 +132,8 @@ export const VISIT_HISTORY_ITEM_KEYS = [
   "images",
   "rejectionProofs",
   "pdf",
+  "approvedProofs",
+  "totalPriceInPence",
 ];
 
 export const VISIT_HISTORY_PHOTO_FIELDS = [
@@ -133,6 +142,7 @@ export const VISIT_HISTORY_PHOTO_FIELDS = [
   "photos",
   "images",
   "rejectionProofs",
+  "approvedProofs",
 ];
 // Values that are codes, such as "noAccess", and are shown as words
 export const VISIT_HISTORY_CODE_KEYS = ["type", "status", "answer"];

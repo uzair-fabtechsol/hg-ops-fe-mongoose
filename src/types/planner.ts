@@ -546,6 +546,19 @@ export type RejectVariationDialogProps = {
   onClose: () => void;
 };
 
+export type VariationApprovalValues = {
+  // The agreed price in pounds, as typed
+  price: string;
+  // Images that prove the approval
+  proofs: File[];
+};
+
+export type ApproveVariationDialogProps = {
+  visitId: string;
+  variation: JobVisitVariation;
+  onClose: () => void;
+};
+
 export type VisitStatusDialogProps = {
   visitId: string;
   status: VisitStatusAction;
@@ -629,7 +642,7 @@ export type VisitVariationsProps = {
 export type VariationPdfActionsProps = {
   visitId: string;
   variation: JobVisitVariation;
-  // false once the variation is approved or rejected
+  // true only while the variation is a draft
   canGenerate: boolean;
   // A fresh link to the saved PDF, null when it cannot be read
   getPdfUrl: (variationId: string) => Promise<string | null>;

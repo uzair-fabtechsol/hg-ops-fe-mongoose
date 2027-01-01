@@ -1,19 +1,25 @@
 // IMPORTS
-import { CloudOff, FilePlus2 } from "lucide-react";
+import { CloudOff, FilePlus2, Send } from "lucide-react";
 import { useState } from "react";
 
+import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
 import AppLoader from "@/components/common/AppLoader";
 import AppPagination from "@/components/common/AppPagination";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import EmptyState from "@/components/common/EmptyState";
 import PageFlexCol from "@/components/common/PageFlexCol";
 import PageHeader from "@/components/common/PageHeader";
 import VisitVariationCard from "@/components/common/VisitVariationCard";
 import { VARIATIONS_PER_PAGE } from "@/constants/jobVisit";
-import { useGetJobVisitVariations } from "@/hooks/useJobVisitHook";
+import {
+  useGetJobVisitVariations,
+  useSubmitJobVisitVariationInConnect,
+} from "@/hooks/useJobVisitHook";
 import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
 import type { VisitVariationsProps } from "@/types/planner";
 
+import ApproveVariationDialog from "./ApproveVariationDialog";
 import RejectVariationDialog from "./RejectVariationDialog";
 import VariationPdfActions from "./VariationPdfActions";
 import VariationListItem from "./VariationListItem";
@@ -25,6 +31,10 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<JobVisitVariation | null>(null);
+  const [approving, setApproving] = useState<JobVisitVariation | null>(null);
+  const [submitting, setSubmitting] = useState<JobVisitVariation | null>(null);
+  const { mutate: submitInConnect, isPending: isSubmitting } =
+    useSubmitJobVisitVariationInConnect();
   const { data, isPending, isPlaceholderData, refetch } =
     useGetJobVisitVariations(visitId, { page, limit: VARIATIONS_PER_PAGE });
   const variations = data?.data.variations;
@@ -32,9 +42,9 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   // NOTE: with nothing chosen, or after a page change, the first one shows
   const selected =
     variations?.find(({ _id }) => _id === selectedId) ?? variations?.[0];
-  // NOTE: the server rejects a variation, and saves its PDF, only while it is not approved or rejected
-  const isUndecided =
-    selected?.status === "draft" || selected?.status === "submittedInConnect";
+  // NOTE: the server saves a PDF, and records the submission in Connect, only on a draft. It approves only a submitted variation, and rejects either
+  const isDraft = selected?.status === "draft";
+  const isSubmitted = selected?.status === "submittedInConnect";
 
   // FUNCTIONS
   // The PDF link expires after 5 minutes, so the list is read again for a new one
@@ -45,6 +55,15 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
 
     return (
       fresh?.data.variations.find(({ _id }) => _id === variationId)?.pdf ?? null
+    );
+  };
+
+  const handleSubmitInConnect = () => {
+    if (!submitting) return;
+
+    submitInConnect(
+      { jobVisitId: visitId, variationId: submitting._id },
+      { onSuccess: () => setSubmitting(null) },
     );
   };
 
@@ -95,13 +114,26 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
         <VisitVariationCard
           key={selected._id}
           variation={selected}
-          onReject={isUndecided ? setRejecting : undefined}
+          onSubmitInConnect={
+            isDraft && selected.pdf ? setSubmitting : undefined
+          }
+          onApprove={isSubmitted ? setApproving : undefined}
+          onReject={isDraft || isSubmitted ? setRejecting : undefined}
+          notice={
+            isDraft &&
+            !selected.pdf && (
+              <AppAlert
+                variant="info"
+                title="Generate the PDF to submit this variation in Connect"
+              />
+            )
+          }
           actions={
-            (isUndecided || selected.pdf) && (
+            (isDraft || selected.pdf) && (
               <VariationPdfActions
                 visitId={visitId}
                 variation={selected}
-                canGenerate={isUndecided}
+                canGenerate={isDraft}
                 getPdfUrl={getPdfUrl}
               />
             )
@@ -121,6 +153,25 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
 
       {renderVariations()}
 
+      <ConfirmDialog
+        open={submitting !== null}
+        title="Submit in Connect"
+        description="This cannot be undone."
+        message="Send the PDF to the client in Connect yourself first: nothing is sent from here. Afterwards the variation and its PDF cannot be changed or deleted."
+        confirmLabel="Mark as submitted"
+        variant="warning"
+        icon={Send}
+        onConfirm={handleSubmitInConnect}
+        onClose={() => setSubmitting(null)}
+        isPending={isSubmitting}
+      />
+      {approving && (
+        <ApproveVariationDialog
+          visitId={visitId}
+          variation={approving}
+          onClose={() => setApproving(null)}
+        />
+      )}
       {rejecting && (
         <RejectVariationDialog
           visitId={visitId}
