@@ -76,6 +76,9 @@ export interface JobVisitVariation {
   rejectionReason: string | null;
   // The proof of the rejection, as signed URLs. Empty unless rejected
   rejectionProofs: string[];
+  // The PDF of the variation, as a signed URL. null until the planner saves one
+  // (API 66). While it is set, the variation cannot be edited, only deleted
+  pdf: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1267,6 +1270,7 @@ export type JobVisitHistoryAction =
   | "variationChanged"
   | "variationDeleted"
   | "variationRejected"
+  | "variationPdfSaved"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"
@@ -1459,7 +1463,8 @@ export type CreateJobVisitVariationResponse =
 // ============================================================================
 
 // Only the leader of the visit's gang, on a variation with status "draft" of a
-// planned or ongoing visit. variationId is the _id in jobVisit.variations
+// planned or ongoing visit. variationId is the _id in jobVisit.variations.
+// A variation with a pdf cannot be changed (API 60), but can be deleted
 
 // API 60: PATCH /api/v1/job-visits/:id/variations/:variationId (200 Job visit variation changed successfully)
 // Send at least one field. Only the sent fields change
@@ -1520,6 +1525,45 @@ export type RejectJobVisitVariationResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Job visit variation rejected successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// APIS 65 AND 66: the PDF of one variation
+// ============================================================================
+
+// Only a roofing planner, on a "draft" or "submittedInConnect" variation of a
+// visit with any status. The PDF can be replaced until the variation is decided
+
+// API 65: POST /api/v1/job-visits/:id/variations/:variationId/pdf/upload-url (200 Variation PDF upload URL created successfully)
+// No request body. PUT the file to uploadUrl with the header
+// Content-Type: application/pdf within expiresInSeconds, then send the key to
+// API 66
+export interface CreateJobVisitVariationPdfUploadUrlResponseData {
+  pdfUploadUrl: {
+    key: string;
+    uploadUrl: string;
+    expiresInSeconds: number;
+  };
+}
+
+export type CreateJobVisitVariationPdfUploadUrlResponse =
+  | SuccessApiResponse<
+      CreateJobVisitVariationPdfUploadUrlResponseData,
+      "Variation PDF upload URL created successfully"
+    >
+  | ApiErrorResponse;
+
+// API 66: POST /api/v1/job-visits/:id/variations/:variationId/pdf (200 Variation PDF saved successfully)
+export interface SubmitJobVisitVariationPdfRequestBody {
+  // The key returned by API 65 for this variation (not a URL)
+  key: string;
+}
+
+export type SubmitJobVisitVariationPdfResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Variation PDF saved successfully"
     >
   | ApiErrorResponse;
 

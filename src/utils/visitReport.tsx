@@ -9,6 +9,7 @@ import regular from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin
 import semiBold from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff?url";
 import { Font, pdf } from "@react-pdf/renderer";
 
+import VariationReportDocument from "@/components/pdf/VariationReportDocument";
 import VisitReportDocument from "@/components/pdf/VisitReportDocument";
 import {
   REPORT_FONT_FAMILIES,
@@ -18,7 +19,11 @@ import {
   REPORT_PHOTO_QUALITY,
   REPORT_PHOTO_TIMEOUT_MS,
 } from "@/constants/visitReport";
-import type { VisitReportData, VisitReportImages } from "@/types/visitReport";
+import type {
+  VariationReportData,
+  VisitReportData,
+  VisitReportImages,
+} from "@/types/visitReport";
 
 // NOTE: import this file with import() only, so the PDF library is loaded when a report is made and not with the app
 
@@ -68,16 +73,8 @@ const loadImage = async (url: string, type: "image/jpeg" | "image/png") => {
   return canvas.toDataURL(type, REPORT_PHOTO_QUALITY);
 };
 
-// FUNCTION
-// NOTE: a photo that cannot be read fails the whole report. It is saved only once, so it must not be saved with photos missing
-export const createVisitReportPdf = async (data: VisitReportData) => {
-  const { visit } = data;
-  const photos = [
-    ...visit.riskAssessments.flatMap((check) => check.photos),
-    ...visit.beforePhotos,
-    ...visit.afterPhotos,
-    ...visit.leaderNotes.flatMap((note) => note.images),
-  ];
+// The logo and the photos, ready to go into a PDF
+const loadReportImages = async (photos: string[]) => {
   const images: VisitReportImages = {
     // The logo stays a PNG, to keep its transparent background
     [REPORT_LOGO_URL]: await loadImage(REPORT_LOGO_URL, "image/png"),
@@ -92,5 +89,27 @@ export const createVisitReportPdf = async (data: VisitReportData) => {
     );
   }
 
+  return images;
+};
+
+// FUNCTION
+// NOTE: a photo that cannot be read fails the whole report. It is saved only once, so it must not be saved with photos missing
+export const createVisitReportPdf = async (data: VisitReportData) => {
+  const { visit } = data;
+  const images = await loadReportImages([
+    ...visit.riskAssessments.flatMap((check) => check.photos),
+    ...visit.beforePhotos,
+    ...visit.afterPhotos,
+    ...visit.leaderNotes.flatMap((note) => note.images),
+  ]);
+
   return pdf(<VisitReportDocument {...data} images={images} />).toBlob();
+};
+
+// FUNCTION
+// NOTE: it goes to the client, so a photo that cannot be read fails it too
+export const createVariationReportPdf = async (data: VariationReportData) => {
+  const images = await loadReportImages(data.variation.images);
+
+  return pdf(<VariationReportDocument {...data} images={images} />).toBlob();
 };

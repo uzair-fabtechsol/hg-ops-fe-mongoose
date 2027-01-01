@@ -42,7 +42,7 @@ const addValue = (
 
   if (VISIT_HISTORY_PHOTO_FIELDS.includes(key)) {
     result.photos.push(...[value].flat().map(String));
-  } else if (key === "brandedPdf") {
+  } else if (key === "brandedPdf" || key === "pdf") {
     result.fileUrl = String(value);
   } else if (typeof value === "object") {
     // A whole item, an outcome, a block or a timer event

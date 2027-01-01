@@ -626,6 +626,15 @@ export type VisitVariationsProps = {
   visitId: string;
 };
 
+export type VariationPdfActionsProps = {
+  visitId: string;
+  variation: JobVisitVariation;
+  // false once the variation is approved or rejected
+  canGenerate: boolean;
+  // A fresh link to the saved PDF, null when it cannot be read
+  getPdfUrl: (variationId: string) => Promise<string | null>;
+};
+
 export type VariationListItemProps = {
   variation: JobVisitVariation;
   isSelected: boolean;

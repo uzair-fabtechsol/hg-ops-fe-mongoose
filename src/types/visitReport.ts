@@ -2,6 +2,7 @@ import type { Job } from "@/response-types/jobResponseType";
 import type {
   JobVisitResponseData,
   JobVisitSorLine,
+  JobVisitVariation,
 } from "@/response-types/jobVisitResponseType";
 
 // TYPES
@@ -20,6 +21,20 @@ export type VisitReportImages = Record<string, string>;
 export type VisitReportDocumentProps = VisitReportData & {
   images: VisitReportImages;
 };
+
+// Everything the PDF of one variation is made from
+export type VariationReportData = {
+  visit: JobVisitResponseData;
+  // null if the job no longer exists
+  job: Job | null;
+  variation: JobVisitVariation;
+};
+
+export type VariationReportDocumentProps = VariationReportData & {
+  images: VisitReportImages;
+};
+
+export type ReportJobSectionsProps = Pick<VisitReportData, "visit" | "job">;
 
 export type ReportSectionProps = {
   title: string;

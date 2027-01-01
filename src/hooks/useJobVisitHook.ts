@@ -84,6 +84,9 @@ import {
   updateJobVisitSorLine,
   submitJobVisitBrandedPdf,
   uploadJobVisitBrandedPdfToS3,
+  createJobVisitVariationPdfUploadUrl,
+  uploadJobVisitVariationPdfToS3,
+  submitJobVisitVariationPdf,
 } from "@/services/jobVisitService";
 import { getJobDetails } from "@/services/jobService";
 import { handleApiError } from "@/utils/apiError";
@@ -149,6 +152,10 @@ export const JOB_VISIT_KEYS = {
     "uploadVariationRejectionProofs",
   ],
   rejectVariation: ["jobVisits", "rejectVariation"],
+  createVariationPdf: ["jobVisits", "createVariationPdf"],
+  createVariationPdfUploadUrl: ["jobVisits", "createVariationPdfUploadUrl"],
+  uploadVariationPdf: ["jobVisits", "uploadVariationPdf"],
+  submitVariationPdf: ["jobVisits", "submitVariationPdf"],
   createLeaderNote: ["jobVisits", "createLeaderNote"],
   updateLeaderNote: ["jobVisits", "updateLeaderNote"],
   deleteLeaderNote: ["jobVisits", "deleteLeaderNote"],
@@ -1195,6 +1202,116 @@ export const useCreateJobVisitReport = () => {
     createReport,
     isPending: viewPdf.isPending || steps.some((step) => step.isPending),
     hasFailed: steps.some((step) => step.isError),
+  };
+};
+
+// Reads the visit and makes the PDF of one of its variations
+// NOTE: the visit is read here, so the variation is the current one and its image links are fresh
+// FUNCTION
+export const useCreateJobVisitVariationReportPdf = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.createVariationPdf,
+    mutationFn: async ({
+      jobVisitId,
+      variationId,
+    }: {
+      jobVisitId: string;
+      variationId: string;
+    }) => {
+      const { jobVisit: visit } = (await getJobVisitDetails(jobVisitId)).data;
+      const variation = visit.variations.find(({ _id }) => _id === variationId);
+
+      if (!variation)
+        throw new Error("The variation is no longer on the visit");
+
+      const [job, { createVariationReportPdf }] = await Promise.all([
+        visit.jobDetails
+          ? getJobDetails(visit.jobDetails._id).then(({ data }) => data.job)
+          : null,
+        import("@/utils/visitReport"),
+      ]);
+
+      return createVariationReportPdf({ visit, job, variation });
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// NOTE: no success toast, because saving the key is the last step
+// FUNCTION
+export const useCreateJobVisitVariationPdfUploadUrl = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.createVariationPdfUploadUrl,
+    mutationFn: createJobVisitVariationPdfUploadUrl,
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// NOTE: no success toast, because saving the key is the last step
+// FUNCTION
+export const useUploadJobVisitVariationPdf = () =>
+  useMutation({
+    mutationKey: JOB_VISIT_KEYS.uploadVariationPdf,
+    mutationFn: ({ uploadUrl, file }: { uploadUrl: string; file: Blob }) =>
+      uploadJobVisitVariationPdfToS3(uploadUrl, file),
+    onError: (error) => {
+      handleApiError(error);
+    },
+  });
+
+// FUNCTION
+export const useSubmitJobVisitVariationPdf = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: JOB_VISIT_KEYS.submitVariationPdf,
+    mutationFn: submitJobVisitVariationPdf,
+    onSuccess: (response) => {
+      handleApiSuccess(response);
+    },
+    onError: (error) => {
+      handleApiError(error);
+    },
+    // NOTE: read again after a failure too, as the variation may have been changed or deleted by the leader
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: JOB_VISIT_KEYS.all }),
+  });
+};
+
+// The whole PDF of a variation: make it, get an upload link, upload, then save the key
+// NOTE: awaited calls, not mutate callbacks, so the PDF is still saved if the planner chooses another variation
+// FUNCTION
+export const useCreateJobVisitVariationReport = () => {
+  const createPdf = useCreateJobVisitVariationReportPdf();
+  const createUploadUrl = useCreateJobVisitVariationPdfUploadUrl();
+  const uploadPdf = useUploadJobVisitVariationPdf();
+  const savePdf = useSubmitJobVisitVariationPdf();
+  const steps = [createPdf, createUploadUrl, uploadPdf, savePdf];
+
+  // false when the PDF was not saved. The hooks show the error
+  const createReport = async (ids: {
+    jobVisitId: string;
+    variationId: string;
+  }) => {
+    try {
+      const file = await createPdf.mutateAsync(ids);
+      const { data } = await createUploadUrl.mutateAsync(ids);
+      const { key, uploadUrl } = data.pdfUploadUrl;
+
+      await uploadPdf.mutateAsync({ uploadUrl, file });
+      await savePdf.mutateAsync({ ...ids, key });
+    } catch {
+      return false;
+    }
+
+    return true;
+  };
+
+  return {
+    createReport,
+    isPending: steps.some((step) => step.isPending),
   };
 };
 

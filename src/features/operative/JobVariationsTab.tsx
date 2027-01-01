@@ -91,7 +91,8 @@ const JobVariationsTab = ({ visitId }: JobVariationsTabProps) => {
             <VisitVariationCard
               key={variation._id}
               variation={variation}
-              onEdit={canChange ? setEditing : undefined}
+              // NOTE: the server changes no variation that has a PDF, but can still delete it
+              onEdit={canChange && !variation.pdf ? setEditing : undefined}
               onDelete={canChange ? setDeleting : undefined}
             />
           );

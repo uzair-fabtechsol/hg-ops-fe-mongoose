@@ -18,6 +18,7 @@ const VisitVariationCard = ({
   onEdit,
   onDelete,
   onReject,
+  actions,
 }: VisitVariationCardProps) => {
   // VARS
   const {
@@ -39,8 +40,9 @@ const VisitVariationCard = ({
       icon={FilePlus2}
       action={<StatusBadge {...VARIATION_STATUS_BADGES[status]} />}
       footer={
-        (onEdit || onDelete || onReject) && (
+        (actions || onEdit || onDelete || onReject) && (
           <div className="flex flex-wrap gap-2">
+            {actions}
             {onEdit && (
               <AppButton variant="outline" onClick={() => onEdit(variation)}>
                 Edit

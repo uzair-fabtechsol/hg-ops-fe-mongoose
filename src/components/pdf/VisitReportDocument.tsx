@@ -8,7 +8,6 @@ import {
   REPORT_KEEP_TOGETHER_ROWS,
   REPORT_LOGO_URL,
   REPORT_NOTE_MAX_LENGTH,
-  REPORT_PHOTOS_PER_ROW,
   REPORT_STYLES,
 } from "@/constants/visitReport";
 import { VISIT_TIMER_EVENT_LABELS } from "@/constants/operativeJob";
@@ -24,23 +23,17 @@ import {
 } from "@/utils/format";
 import { getOutcomeLabel } from "@/utils/jobVisitDetails";
 import { getUnitLabel } from "@/utils/material";
+import { dateTimeOrEmpty, getPhotoRows, orEmpty } from "@/utils/reportFormat";
 import { getSorUnitLabel } from "@/utils/sorLine";
 import { getTimerStatus, getWorkedMilliseconds } from "@/utils/visitTimer";
 
 import ReportFields from "./ReportFields";
+import ReportJobSections from "./ReportJobSections";
 import ReportPhotos from "./ReportPhotos";
 import ReportSection from "./ReportSection";
 import ReportTable from "./ReportTable";
 
 // HELPER FUNCTIONS
-const orEmpty = (value: string | null | undefined) => value || EMPTY_VALUE;
-
-const dateOrEmpty = (value: string | null | undefined) =>
-  value ? formatDate(value) : EMPTY_VALUE;
-
-const dateTimeOrEmpty = (value: string | null | undefined) =>
-  value ? formatDateTime(value) : EMPTY_VALUE;
-
 const getGangRow = (role: string, assignment: JobVisitGangAssignment) => {
   const { userDetails, coverUserDetails, coverStatus } = assignment;
   const period = assignment.coverStartDate
@@ -61,16 +54,6 @@ const getGangRow = (role: string, assignment: JobVisitGangAssignment) => {
   ];
 };
 
-const getPhotoRows = (photos: string[]) =>
-  Array.from(
-    { length: Math.ceil(photos.length / REPORT_PHOTOS_PER_ROW) },
-    (_, row) =>
-      photos.slice(
-        row * REPORT_PHOTOS_PER_ROW,
-        (row + 1) * REPORT_PHOTOS_PER_ROW,
-      ),
-  );
-
 // The branded PDF of a completed visit: everything recorded on it. It holds no prices, as the gang leader never receives them
 // CMP
 const VisitReportDocument = ({
@@ -81,9 +64,6 @@ const VisitReportDocument = ({
 }: VisitReportDocumentProps) => {
   // VARS
   const gang = visit.gangSnapshot;
-  const company = job?.companyDetails;
-  const client = job?.clientDetails;
-  const contract = job?.contractDetails;
   // The timers are stopped when the visit is completed
   const endedAt = Date.parse(visit.outcome?.recordedAt ?? visit.updatedAt);
   const photoSections = [
@@ -159,107 +139,7 @@ const VisitReportDocument = ({
           <Text>{orEmpty(visit.summary)}</Text>
         </ReportSection>
 
-        <ReportSection title="Job" keepTogether>
-          <ReportFields
-            fields={[
-              {
-                label: "Job title",
-                value: orEmpty(job?.title ?? visit.jobDetails?.title),
-              },
-              {
-                label: "Job code",
-                value: orEmpty(job?.code ?? visit.jobDetails?.code),
-              },
-              {
-                label: "Status",
-                value: job ? camelToTitleCase(job.status) : EMPTY_VALUE,
-              },
-              {
-                label: "Job type",
-                value: job ? camelToTitleCase(job.jobType) : EMPTY_VALUE,
-              },
-              {
-                label: "Source",
-                value: job ? camelToTitleCase(job.source) : EMPTY_VALUE,
-              },
-              {
-                label: "Connect reference",
-                value: orEmpty(job?.connectReference),
-              },
-              {
-                label: "Address",
-                value: orEmpty(job?.address ?? visit.jobDetails?.address),
-              },
-              {
-                label: "Location",
-                value: job
-                  ? `${job.location.lat}, ${job.location.lng}`
-                  : EMPTY_VALUE,
-              },
-              {
-                label: "Priority",
-                value: orEmpty(job?.priorityRuleDetails?.title),
-              },
-              {
-                label: "Client due date",
-                value: dateOrEmpty(job?.clientDueDate),
-              },
-              {
-                label: "Planned due date",
-                value: dateOrEmpty(job?.plannedDueDate),
-              },
-            ]}
-          />
-        </ReportSection>
-
-        <ReportSection title="Client" keepTogether>
-          <ReportFields
-            fields={[
-              { label: "Name", value: orEmpty(client?.fullName) },
-              {
-                label: "Business",
-                value: orEmpty(client?.registeredBusinessName),
-              },
-              { label: "Email", value: orEmpty(client?.email) },
-              { label: "Phone", value: orEmpty(client?.phone) },
-              { label: "Address", value: orEmpty(client?.fullAddress) },
-            ]}
-          />
-        </ReportSection>
-
-        <ReportSection title="Company" keepTogether>
-          <ReportFields
-            fields={[
-              {
-                label: "Name",
-                value: orEmpty(company?.registeredBusinessName),
-              },
-              {
-                label: "Company number",
-                value: orEmpty(company?.companyNumber),
-              },
-              { label: "VAT number", value: orEmpty(company?.vatNumber) },
-              { label: "Email", value: orEmpty(company?.email) },
-              { label: "Phone", value: orEmpty(company?.phone) },
-              { label: "Address", value: orEmpty(company?.fullAddress) },
-            ]}
-          />
-        </ReportSection>
-
-        {contract && (
-          <ReportSection title="Contract" keepTogether>
-            <ReportFields
-              fields={[
-                { label: "Title", value: contract.title },
-                { label: "Code", value: contract.code },
-                { label: "Reference", value: contract.reference },
-                { label: "Starts", value: formatDate(contract.startDate) },
-                { label: "Ends", value: formatDate(contract.endDate) },
-                { label: "Description", value: contract.description },
-              ]}
-            />
-          </ReportSection>
-        )}
+        <ReportJobSections visit={visit} job={job} />
 
         <ReportSection title="Gang" keepTogether>
           <ReportFields

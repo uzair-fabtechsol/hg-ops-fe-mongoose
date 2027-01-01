@@ -15,6 +15,7 @@ import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
 import type { VisitVariationsProps } from "@/types/planner";
 
 import RejectVariationDialog from "./RejectVariationDialog";
+import VariationPdfActions from "./VariationPdfActions";
 import VariationListItem from "./VariationListItem";
 
 // The variations of one visit, newest first: the list on the left, the chosen one on the right
@@ -31,8 +32,22 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   // NOTE: with nothing chosen, or after a page change, the first one shows
   const selected =
     variations?.find(({ _id }) => _id === selectedId) ?? variations?.[0];
+  // NOTE: the server rejects a variation, and saves its PDF, only while it is not approved or rejected
+  const isUndecided =
+    selected?.status === "draft" || selected?.status === "submittedInConnect";
 
   // FUNCTIONS
+  // The PDF link expires after 5 minutes, so the list is read again for a new one
+  const getPdfUrl = async (variationId: string) => {
+    const { data: fresh, isError } = await refetch();
+
+    if (isError) return null;
+
+    return (
+      fresh?.data.variations.find(({ _id }) => _id === variationId)?.pdf ?? null
+    );
+  };
+
   const renderVariations = () => {
     if (isPending) return <AppLoader />;
 
@@ -80,12 +95,16 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
         <VisitVariationCard
           key={selected._id}
           variation={selected}
-          // NOTE: the server rejects only a variation that is not approved or rejected yet
-          onReject={
-            selected.status === "draft" ||
-            selected.status === "submittedInConnect"
-              ? setRejecting
-              : undefined
+          onReject={isUndecided ? setRejecting : undefined}
+          actions={
+            (isUndecided || selected.pdf) && (
+              <VariationPdfActions
+                visitId={visitId}
+                variation={selected}
+                canGenerate={isUndecided}
+                getPdfUrl={getPdfUrl}
+              />
+            )
           }
         />
       </div>

@@ -43,6 +43,9 @@ import type {
   CreateJobVisitVariationRejectionProofUploadUrlsResponse,
   RejectJobVisitVariationRequestBody,
   RejectJobVisitVariationResponse,
+  CreateJobVisitVariationPdfUploadUrlResponse,
+  SubmitJobVisitVariationPdfRequestBody,
+  SubmitJobVisitVariationPdfResponse,
   DeleteJobVisitBeforePhotosRequestBody,
   DeleteJobVisitBeforePhotosResponse,
   DeleteJobVisitResponse,
@@ -1037,6 +1040,51 @@ export const submitJobVisitBrandedPdf = async ({
   const response = await axiosClient.post<
     Success<SubmitJobVisitBrandedPdfResponse>
   >(`/job-visits/${jobVisitId}/branded-pdf`, body);
+
+  return response.data;
+};
+
+// NOTE: POST /job-visits/:id/variations/:variationId/pdf/upload-url. Planner only, on a variation that is not approved or rejected
+// FUNCTION
+export const createJobVisitVariationPdfUploadUrl = async ({
+  jobVisitId,
+  variationId,
+}: {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<CreateJobVisitVariationPdfUploadUrlResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/pdf/upload-url`);
+
+  return response.data;
+};
+
+// NOTE: the variation PDF goes straight to S3 with PUT, with plain axios like a photo
+// FUNCTION
+export const uploadJobVisitVariationPdfToS3 = async (
+  uploadUrl: string,
+  file: Blob,
+) => {
+  await axios.put(uploadUrl, file, {
+    headers: { "Content-Type": "application/pdf" },
+    timeout: PHOTO_UPLOAD_TIMEOUT_MS,
+  });
+};
+
+// NOTE: POST /job-visits/:id/variations/:variationId/pdf. Sent after S3 has the file. It replaces an earlier PDF
+// FUNCTION
+export const submitJobVisitVariationPdf = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: SubmitJobVisitVariationPdfRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.post<
+    Success<SubmitJobVisitVariationPdfResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/pdf`, body);
 
   return response.data;
 };

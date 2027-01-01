@@ -138,6 +138,8 @@ export type VisitVariationCardProps = {
   onEdit?: (variation: JobVisitVariation) => void;
   onDelete?: (variation: JobVisitVariation) => void;
   onReject?: (variation: JobVisitVariation) => void;
+  // More buttons, shown before the ones above
+  actions?: React.ReactNode;
 };
 
 export type VisitPhotoGridProps = {
