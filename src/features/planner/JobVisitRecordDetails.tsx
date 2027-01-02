@@ -189,7 +189,17 @@ const JobVisitRecordDetails = ({
     },
     {
       title: "Time sheet",
-      content: <VisitTimeSheet timeSheets={visit.visitTimeSheet} />,
+      content: (
+        <VisitTimeSheet
+          timeSheets={visit.visitTimeSheet}
+          // NOTE: the server works out the labour cost when the visit is completed
+          totalCostInPence={
+            visit.status === "completed"
+              ? visit.totalLabourCostInPence
+              : undefined
+          }
+        />
+      ),
     },
     {
       title: "Material used",

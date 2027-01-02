@@ -13,15 +13,29 @@ import {
 } from "@/constants/operativeJob";
 import type { VisitTimeSheetProps } from "@/types/planner";
 import { formatClockTime, formatDuration } from "@/utils/date";
-import { formatDate, formatDateTime } from "@/utils/format";
+import {
+  formatDate,
+  formatDateTime,
+  formatExactMoney,
+  penceToPounds,
+} from "@/utils/format";
 import { getTimerStatus, getWorkedMilliseconds } from "@/utils/visitTimer";
 
 // Each person's time on the visit, with every timer event
 // CMP
-const VisitTimeSheet = ({ timeSheets, onEdit }: VisitTimeSheetProps) => {
+const VisitTimeSheet = ({
+  timeSheets,
+  onEdit,
+  totalCostInPence,
+}: VisitTimeSheetProps) => {
   // VARS
   // A timer still running is counted up to when the page was opened
   const [now] = useState(() => Date.now());
+  const showsCost = totalCostInPence !== undefined;
+  // NOTE: on a completed visit the server sends no cost only for a person without an hourly rate
+  const hasUncosted = timeSheets.some(
+    ({ labourCostInPence }) => typeof labourCostInPence !== "number",
+  );
 
   // FUNCTIONS
 
@@ -30,10 +44,10 @@ const VisitTimeSheet = ({ timeSheets, onEdit }: VisitTimeSheetProps) => {
     return <p className="text-muted-foreground">No timer has been started.</p>;
   }
 
-  return (
+  const list = (
     <ul className="flex flex-col gap-4">
       {timeSheets.map((timeSheet, index) => {
-        const { userDetails, startedAt, events } = timeSheet;
+        const { userDetails, startedAt, events, labourCostInPence } = timeSheet;
         const badge = VISIT_TIMER_STATUS_BADGES[getTimerStatus(timeSheet)];
         const day = startedAt ? formatDate(startedAt) : null;
         // NOTE: the leader usually records every event, so one name for all is shown once
@@ -61,6 +75,13 @@ const VisitTimeSheet = ({ timeSheets, onEdit }: VisitTimeSheetProps) => {
                 <span className="text-lg font-bold tabular-nums">
                   {formatDuration(getWorkedMilliseconds(timeSheet, now))}
                 </span>
+                {showsCost && (
+                  <span className="text-sm text-muted-foreground tabular-nums">
+                    {typeof labourCostInPence === "number"
+                      ? formatExactMoney(penceToPounds(labourCostInPence))
+                      : "No hourly rate"}
+                  </span>
+                )}
                 {onEdit && userDetails && startedAt && (
                   <AppButton
                     size="sm"
@@ -115,6 +136,18 @@ const VisitTimeSheet = ({ timeSheets, onEdit }: VisitTimeSheetProps) => {
         );
       })}
     </ul>
+  );
+
+  if (!showsCost) return list;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {list}
+      <p className="text-right font-semibold">
+        Total labour cost: {formatExactMoney(penceToPounds(totalCostInPence))}
+        {hasUncosted && " (people without an hourly rate are not included)"}
+      </p>
+    </div>
   );
 };
 

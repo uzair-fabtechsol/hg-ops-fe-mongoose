@@ -608,6 +608,9 @@ export type VisitTimeSheetProps = {
   timeSheets: JobVisitTimeSheet[];
   // Given where the times can be corrected
   onEdit?: (userId: string) => void;
+  // What the labour of a completed visit cost, in whole pence. The costs are
+  // shown only where this is given
+  totalCostInPence?: number;
 };
 
 export type VisitTimeSheetDialogProps = {

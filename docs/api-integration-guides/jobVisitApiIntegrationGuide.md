@@ -189,6 +189,8 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 
 **SOR value.** `totalSorValueInPence` is what the visit's SOR lines are worth to charge the client: `rateInPence` times `quantity` of every line, added up and rounded to whole pence. It is `0` while no quantity is recorded, and on a visit without SOR lines. The server updates it when a quantity is saved (20.2). It is sent to a `roofingPlanner` only, by the same APIs as `totalMaterialCostInPence`, and is not in the list.
 
+**Labour cost.** Each `visitTimeSheet` entry has `labourCostInPence`: the person's `totalMinutesWorked` at their hourly rate on the visit date, rounded to whole pence. `totalLabourCostInPence` on the visit is those costs added up. Both are set when the visit is completed (section 21) and again when a time of a completed visit is corrected (section 25). No break is taken off, and approving a time sheet (section 29) does not change the cost. A person without an hourly rate has `labourCostInPence: null` and counts as `0` in the total. Before completion the entry's cost is `null` and the total `0`; a visit completed before costs were saved may have neither field. Both are sent to a `roofingPlanner` only, by the same APIs as `totalMaterialCostInPence`, and are not in the list.
+
 ## 6. Update
 
 `PATCH /api/v1/job-visits/:id` changes a **planned** visit whose timer has not started. Send at least one field; only the sent fields change.
@@ -1078,7 +1080,7 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
-The status becomes `completed` for every outcome type, `outcome` is saved, and every timer still running or paused is stopped at the same moment. A completed visit cannot be changed again: its SOR quantities, extra SOR lines and material used are locked. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
+The status becomes `completed` for every outcome type, `outcome` is saved, every timer still running or paused is stopped at the same moment, and the labour cost is worked out (section 3; this response does not include it). A completed visit cannot be changed again: its SOR quantities, extra SOR lines and material used are locked. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
 
 | Status | Message                                                                                                             | When                                      |
 | ------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -1280,7 +1282,7 @@ Times can be changed only when **no timer of the visit is running or paused**, f
 }
 ```
 
-Send `startedAt`, `endedAt` or both, each a date and time with its offset. `reason` is required, at most 2000 characters. Only these two times change: `startedAt` with the `occurredAt` of the `start` event, and `endedAt` with the `occurredAt` of the `end` event. Pauses, resumes and the arrival cannot be changed. `totalMinutesWorked` is worked out again from the new times. Success is `200 Job visit times changed successfully` with `data.jobVisit`.
+Send `startedAt`, `endedAt` or both, each a date and time with its offset. `reason` is required, at most 2000 characters. Only these two times change: `startedAt` with the `occurredAt` of the `start` event, and `endedAt` with the `occurredAt` of the `end` event. Pauses, resumes and the arrival cannot be changed. `totalMinutesWorked` is worked out again from the new times, and on a completed visit so is the labour cost (section 3). Success is `200 Job visit times changed successfully` with `data.jobVisit`.
 
 The rules of a new time:
 

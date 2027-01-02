@@ -243,6 +243,10 @@ export interface JobVisitTimeSheet {
   totalMinutesApproved: number | null;
   // Why less than the time worked was approved, null otherwise
   approvalReason: string | null;
+  // What the time worked cost at the person's hourly rate on the visit date, in
+  // whole pence. Set when the visit is completed. null before that, and when the
+  // person had no rate. Sent to a roofingPlanner only, by APIs 3, 69 and 70
+  labourCostInPence?: number | null;
   events: JobVisitTimerEvent[];
   // Oldest first, empty until the planner changes a time
   corrections: JobVisitTimeCorrection[];
@@ -339,6 +343,9 @@ export interface JobVisitResponseData {
   // whole pence. 0 when no quantity is recorded or the visit has no SOR lines.
   // Sent to a roofingPlanner only, by APIs 3, 69 and 70
   totalSorValueInPence?: number;
+  // The labourCostInPence of every time sheet added up, in whole pence. 0 until
+  // the visit is completed. Sent to a roofingPlanner only, by APIs 3, 69 and 70
+  totalLabourCostInPence?: number;
   // Photographs taken before the work, each a complete presigned URL valid for 5
   // minutes (use it in <img src>, do not store it, read the visit again when it
   // expires). Empty until the gang leader adds one
