@@ -113,7 +113,9 @@ const CompleteVisitDialog = ({
       <fieldset disabled={isPending} className="flex flex-col gap-4">
         <p className="text-muted-foreground">
           Every timer still running or paused is stopped. The risk assessment,
-          before and after photos and the summary must be done first.
+          before and after photos and the summary must be done first. For the
+          Completed outcome, also record the material used and, on a contract
+          job, a quantity on at least one SOR line.
         </p>
 
         <FormSelectField

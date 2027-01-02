@@ -1080,19 +1080,23 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
+With `type: "completed"` the visit must also have material used recorded with an amount above 0 and, on a contract job, a quantity above 0 on at least one SOR line. Record both before calling this API. The other outcome types need neither.
+
 The status becomes `completed` for every outcome type, `outcome` is saved, every timer still running or paused is stopped at the same moment, and the labour cost is worked out (section 3; this response does not include it). A completed visit cannot be changed again: its SOR quantities, extra SOR lines and material used are locked. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
 
-| Status | Message                                                                                                             | When                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `403`  | `Only the leader of this gang can complete its visits`                                                              | Not the leader of the visit's gang        |
-| `400`  | `Only an ongoing visit can be completed. Start the timer of a planned visit first`                                  | The visit is not `ongoing`                |
-| `400`  | `This visit is blocked because a critical safety question was answered no. Contact the planner to remove the block` | The visit is blocked                      |
-| `400`  | `Submit the arrival at the field first. Work on a visit can only be recorded after the gang has arrived`            | No arrival submitted                      |
-| `400`  | `The visit cannot be completed until every risk assessment question is answered`                                    | A question has no answer                  |
-| `400`  | `The visit cannot be completed until at least one before photo is added`                                            | No before photo                           |
-| `400`  | `The visit cannot be completed until at least one after photo is added`                                             | No after photo                            |
-| `400`  | `The visit cannot be completed until the summary is added`                                                          | No summary                                |
-| `409`  | `The job visit was changed by another request. Please try again`                                                    | Changed at the same moment: read it again |
+| Status | Message                                                                                                             | When                                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `403`  | `Only the leader of this gang can complete its visits`                                                              | Not the leader of the visit's gang                 |
+| `400`  | `Only an ongoing visit can be completed. Start the timer of a planned visit first`                                  | The visit is not `ongoing`                         |
+| `400`  | `This visit is blocked because a critical safety question was answered no. Contact the planner to remove the block` | The visit is blocked                               |
+| `400`  | `Submit the arrival at the field first. Work on a visit can only be recorded after the gang has arrived`            | No arrival submitted                               |
+| `400`  | `The visit cannot be completed until every risk assessment question is answered`                                    | A question has no answer                           |
+| `400`  | `The visit cannot be completed until at least one before photo is added`                                            | No before photo                                    |
+| `400`  | `The visit cannot be completed until at least one after photo is added`                                             | No after photo                                     |
+| `400`  | `The visit cannot be completed until the summary is added`                                                          | No summary                                         |
+| `400`  | `The visit cannot be completed until the material used is recorded`                                                 | Outcome `completed`, no material                   |
+| `400`  | `The visit cannot be completed until the quantity of at least one SOR line is recorded`                             | Outcome `completed`, contract job, no SOR quantity |
+| `409`  | `The job visit was changed by another request. Please try again`                                                    | Changed at the same moment: read it again          |
 
 A missing visit or gang returns the usual `404` messages.
 
