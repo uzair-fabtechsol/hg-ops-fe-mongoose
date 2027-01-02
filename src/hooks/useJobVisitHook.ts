@@ -53,6 +53,7 @@ import {
   getJobVisitBrandedPdf,
   getJobVisitHistories,
   getJobVisitVariations,
+  getAllJobVisitVariations,
   unblockJobVisit,
   getJobVisitDetails,
   getJobVisits,
@@ -93,6 +94,7 @@ import {
   uploadJobVisitVariationPdfToS3,
   submitJobVisitVariationPdf,
 } from "@/services/jobVisitService";
+import type { ListAllJobVisitVariationsQuery } from "@/types/planner";
 import { getJobDetails } from "@/services/jobService";
 import { handleApiError } from "@/utils/apiError";
 import { handleApiSuccess } from "@/utils/apiSuccess";
@@ -108,6 +110,7 @@ export const JOB_VISIT_KEYS = {
   all: ["jobVisits"],
   histories: ["jobVisits", "histories"],
   variations: ["jobVisits", "variations"],
+  allVariations: ["jobVisits", "allVariations"],
   sorLines: ["jobVisits", "sorLines"],
   availableSorLines: ["jobVisits", "availableSorLines"],
   updateSorLine: ["jobVisits", "updateSorLine"],
@@ -1484,6 +1487,19 @@ export const useGetJobVisitVariations = (
     // NOTE: the gang changes them too and the image URLs expire, so they are read again every time they are shown
     staleTime: 0,
     // The current variations stay on screen while another page loads
+    placeholderData: keepPreviousData,
+  });
+
+// FUNCTION
+export const useGetAllJobVisitVariations = (
+  query: ListAllJobVisitVariationsQuery,
+) =>
+  useQuery({
+    queryKey: [...JOB_VISIT_KEYS.allVariations, query],
+    queryFn: () => getAllJobVisitVariations(query),
+    // NOTE: which variations can take a visit changes, so they are read again every time they are shown
+    staleTime: 0,
+    // The current variations stay on screen while another page or search loads
     placeholderData: keepPreviousData,
   });
 

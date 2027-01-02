@@ -487,10 +487,36 @@ export type JobVisitValues = {
   title: string;
   visitDate: string;
   notes: string;
+  // "" for a normal visit
+  variationId: string;
 };
 
 // What the visit form submits. The job ID is added on create.
-export type JobVisitBody = Omit<CreateJobVisitRequestBody, "jobId">;
+export type JobVisitBody = Omit<CreateJobVisitRequestBody, "jobId"> & {
+  variationId: string;
+};
+
+// TODO: CreateJobVisitRequestBody in src/response-types has no variationDetails yet. Once it does, use it and delete this
+export type CreateVariationVisitRequestBody = CreateJobVisitRequestBody & {
+  variationDetails?: { isVariationVisit: boolean; variationId: string };
+};
+
+// TODO: API 72 has no query type in src/response-types yet. Once it does, use it and delete this
+export type ListAllJobVisitVariationsQuery = {
+  search?: string;
+  jobId?: string;
+  variationId?: string;
+  status?: JobVisitVariation["status"];
+  page?: number;
+  limit?: number;
+};
+
+export type JobVisitVariationFieldProps = {
+  control: Control<JobVisitValues, unknown, JobVisitBody>;
+  // The job the new visit is for
+  jobId: string;
+  error?: string;
+};
 
 export type JobVisitDialogProps = {
   // The job the visit is for. Needed to create; when editing it is still loading or missing, the API checks the dates.

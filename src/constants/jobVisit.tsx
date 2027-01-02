@@ -65,6 +65,13 @@ export const JOB_VISIT_FORM_DEFAULT_VALUES: JobVisitValues = {
   title: "",
   visitDate: "",
   notes: "",
+  variationId: "",
+};
+
+// The choice for a visit that is not for a variation
+export const NO_VARIATION_OPTION = {
+  value: "",
+  label: "No variation (normal visit)",
 };
 
 // NOTE: a visit cannot be planned for a day that has passed. A visit being edited may keep its own date, so its notes can still change.
@@ -82,6 +89,7 @@ export const getJobVisitSchema = (currentDate?: string) =>
       .string()
       .trim()
       .transform((notes) => notes || undefined),
+    variationId: z.string(),
   });
 
 // HELPER FUNCTIONS

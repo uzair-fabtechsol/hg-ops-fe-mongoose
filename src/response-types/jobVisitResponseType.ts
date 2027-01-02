@@ -93,6 +93,30 @@ export interface JobVisitVariation {
   updatedAt: string;
 }
 
+// A variation in the list across visits (API 72), with its job and visit
+export interface JobVisitVariationListItem extends JobVisitVariation {
+  jobDetails: { _id: string; code: string; title: string } | null;
+  visitDetails: {
+    _id: string;
+    code: string;
+    title: string;
+    visitDate: string;
+  } | null;
+}
+
+// API 72: GET /api/v1/job-visit-variations (a roofingPlanner only)
+export interface ListAllJobVisitVariationsResponseData {
+  variations: JobVisitVariationListItem[];
+  pagination: Pagination;
+}
+
+export type ListAllJobVisitVariationsResponse =
+  | SuccessApiResponse<
+      ListAllJobVisitVariationsResponseData,
+      "Job visit variations retrieved successfully"
+    >
+  | ApiErrorResponse;
+
 // How a visit ended, or why it was cancelled or postponed
 export interface JobVisitOutcome {
   type: JobVisitOutcomeType;
@@ -331,6 +355,13 @@ export interface JobVisitResponseData {
   // photos, summary, SOR and material. After the answers, at least one before
   // photo must be added before after photos, notes, summary, SOR and material
   arrivedAtFieldAt: string | null;
+  // Whether this visit does the work of an approved variation (set at creation,
+  // API 1). variationId is null on a normal visit. Absent on an older visit,
+  // which is a normal one
+  variationDetails?: {
+    isVariationVisit: boolean;
+    variationId: string | null;
+  };
   // The active steps of the visit's type when it was created, in step order
   methodStatements: JobVisitMethodStatement[];
   // The active checks of the visit's type when it was created, oldest first

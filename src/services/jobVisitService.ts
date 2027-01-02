@@ -28,7 +28,6 @@ import type {
   CreateJobVisitLeaderNoteImageUploadUrlsRequestBody,
   CreateJobVisitLeaderNoteImageUploadUrlsResponse,
   CreateJobVisitLeaderNoteRequestBody,
-  CreateJobVisitRequestBody,
   CreateJobVisitResponse,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsRequestBody,
   CreateJobVisitRiskAssessmentPhotoUploadUrlsResponse,
@@ -61,6 +60,7 @@ import type {
   GetJobVisitHistoriesQueryParams,
   GetJobVisitHistoriesResponse,
   GetJobVisitVariationsQuery,
+  ListAllJobVisitVariationsResponse,
   GetJobVisitVariationsResponse,
   GetJobVisitsStatsOverviewResponse,
   GetJobVisitStatsOverviewResponse,
@@ -106,6 +106,8 @@ import type {
 } from "@/response-types/jobVisitResponseType";
 
 import type {
+  CreateVariationVisitRequestBody,
+  ListAllJobVisitVariationsQuery,
   VariationRequiresNewVisitRequestBody,
   VariationRequiresNewVisitResponse,
 } from "@/types/planner";
@@ -123,7 +125,7 @@ const PHOTO_UPLOAD_TIMEOUT_MS = 120_000;
 
 // NOTE: POST /job-visits
 // FUNCTION
-export const createJobVisit = async (body: CreateJobVisitRequestBody) => {
+export const createJobVisit = async (body: CreateVariationVisitRequestBody) => {
   const response = await axiosClient.post<Success<CreateJobVisitResponse>>(
     "/job-visits",
     body,
@@ -1305,6 +1307,18 @@ export const getJobVisitVariations = async (
   const response = await axiosClient.get<
     Success<GetJobVisitVariationsResponse>
   >(`/job-visits/${jobVisitId}/variations`, { params: query });
+
+  return response.data;
+};
+
+// NOTE: GET /job-visit-variations. Planner only: the variations of every visit, filtered by the query
+// FUNCTION
+export const getAllJobVisitVariations = async (
+  query: ListAllJobVisitVariationsQuery,
+) => {
+  const response = await axiosClient.get<
+    Success<ListAllJobVisitVariationsResponse>
+  >("/job-visit-variations", { params: query });
 
   return response.data;
 };

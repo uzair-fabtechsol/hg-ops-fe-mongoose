@@ -25,11 +25,15 @@ import type {
   JobVisitValues,
 } from "@/types/planner";
 
+import JobVisitVariationField from "./JobVisitVariationField";
+
 // HELPER FUNCTIONS
 const getFormValues = (visit: JobVisitResponseData): JobVisitValues => ({
   title: visit.title,
   visitDate: visit.visitDate.slice(0, 10),
   notes: visit.notes ?? "",
+  // NOTE: fixed when the visit is created, so it is not edited
+  variationId: "",
 });
 
 // Only the changed fields are sent. Emptying the notes clears them with null.
@@ -83,7 +87,17 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
     }
 
     if (!job) return;
-    createJobVisit({ jobId: job._id, ...body }, { onSuccess: onClose });
+    const { variationId, ...fields } = body;
+    createJobVisit(
+      {
+        jobId: job._id,
+        ...fields,
+        ...(variationId && {
+          variationDetails: { isVariationVisit: true, variationId },
+        }),
+      },
+      { onSuccess: onClose },
+    );
   };
 
   // JSX
@@ -130,6 +144,14 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
           variant="danger"
           title={dateWarning}
           description="You can still save the visit, but it will be marked as out of range."
+        />
+      )}
+
+      {!isEditing && job && (
+        <JobVisitVariationField
+          control={control}
+          jobId={job._id}
+          error={errors.variationId?.message}
         />
       )}
 

@@ -88,12 +88,13 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 
 ## 3. Create
 
-| Field       | Type                                   | Required |
-| ----------- | -------------------------------------- | -------- |
-| `jobId`     | a job that is allocated to a gang      | Yes      |
-| `title`     | `string`, not empty                    | Yes      |
-| `visitDate` | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ssZ` | Yes      |
-| `notes`     | `string`, not empty                    | No       |
+| Field              | Type                                   | Required |
+| ------------------ | -------------------------------------- | -------- |
+| `jobId`            | a job that is allocated to a gang      | Yes      |
+| `title`            | `string`, not empty                    | Yes      |
+| `visitDate`        | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ssZ` | Yes      |
+| `notes`            | `string`, not empty                    | No       |
+| `variationDetails` | `{ isVariationVisit, variationId }`    | No       |
 
 ```json
 {
@@ -104,6 +105,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 }
 ```
 
+- **`variationDetails`** says whether the visit does the work of a variation. Leave it out for a normal visit. For a variation visit send `{ "isVariationVisit": true, "variationId": "<id>" }`. The variation must belong to the same job, be `approved` and have `requiresNewVisit: true` (section 31.11). It can have one such visit at a time: another is allowed only after that visit is cancelled, or completed with an outcome other than `completed`. It cannot be changed after the visit is created. Every visit response returns it, with `variationId: null` on a normal visit; a visit saved before it existed does not have it. The variation's price is not copied onto the new visit.
 - **`visitDate`** is a day (`2026-12-21`, taken as 00:00 UTC) or a day and time (`2026-12-21T08:30:00Z`; an offset such as `+01:00` is accepted). It is returned as an ISO 8601 date-time string.
 - **`code`** is made by the server: `VIS-` and 6 characters from `A`–`Z` and `2`–`9`, without `O` and `I`. It is unique, never changes, and cannot be sent.
 - **The gang** is the job's gang, copied onto the visit when it is created. Moving the job to another gang later does not change an existing visit.
@@ -124,6 +126,7 @@ A job visit is one trip by a gang to a job's address. A job can have several vis
 | `jobVisitType`        | `"roofing" \| "scaffolding"` | Copied from the job's `jobType` when the visit is created. You cannot send it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `visitNumber`         | `number`                     | Set by the server                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `isOutOfRange`        | `boolean`                    | `true` when outside the contract dates or after the due date                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `variationDetails`    | `object`                     | `{ isVariationVisit, variationId }`, see above                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `notes`               | `string \| null`             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `outcome`             | `object \| null`             | `null` until the visit is ended: `{ type, description }`, where `type` is `completed`, `temporaryFix`, `variationRequired`, `scaffoldingRequired`, `noAccess`, `unsafe` or `other` (set by the leader), or `cancelled` or `postponed` (set by the planner). It is set when the visit is completed (section 21), cancelled or postponed (section 22), and has `type`, `description`, `recordedByUserId` and `recordedAt`                                                                                                                                                                                                                                                                                                                                    |
 | `status`              | `string`                     | `planned` on a new visit; `ongoing` once its timers are started, and it stays so while they are paused. `completed` once the leader completes it (section 21); `cancelled` and `postponed` are set by the planner (section 22), who can move a postponed visit back to `planned` (section 23)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -212,14 +215,15 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 - The response is `data.jobVisit`.
 - Validation messages: `Send at least one field to update` (an empty body, error `field` is `""`), `Notes cannot be empty`, and the `visitDate` message of section 3.
 
-| Status | Message                                                                            | When                                                    |
-| ------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id                                    |
-| `400`  | `Only planned visits can be changed`                                               | The visit is not `planned`                              |
-| `400`  | `A visit whose timer has started cannot be changed`                                | Any timer was started on the visit                      |
-| `404`  | `The selected job was not found. Refresh the job list and select it again`         | A new date was sent and the job no longer exists        |
-| `409`  | `The job visit was changed by another request. Please try again`                   | Changed at the same moment: read it again               |
-| `409`  | `Another visit was added to this gang's day at the same moment. Please try again`  | The next number of the new day was taken: send it again |
+| Status | Message                                                                              | When                                                    |
+| ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `404`  | `The selected job visit was not found. Refresh the visit list and select it again`   | No visit has this id                                    |
+| `400`  | `Only planned visits can be changed`                                                 | The visit is not `planned`                              |
+| `400`  | `A visit whose timer has started cannot be changed`                                  | Any timer was started on the visit                      |
+| `400`  | `A visit was created for a variation of this visit, so this visit cannot be deleted` | Another visit does the work of one of its variations    |
+| `404`  | `The selected job was not found. Refresh the job list and select it again`           | A new date was sent and the job no longer exists        |
+| `409`  | `The job visit was changed by another request. Please try again`                     | Changed at the same moment: read it again               |
+| `409`  | `Another visit was added to this gang's day at the same moment. Please try again`    | The next number of the new day was taken: send it again |
 
 ## 7. Delete
 
@@ -240,11 +244,16 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 | `404`  | `The selected job was not found. Refresh the job list and select it again`                                  | No job has this id                                     |
 | `400`  | `A visit can only be created for a job that is allocated to a gang. Assign a gang to the job first`         | The job is not `allocated`                             |
 | `400`  | `A visit cannot be created in the past. Select today or a future date`                                      | The visit date is before today (UTC)                   |
+| `404`  | `The selected variation was not found. Refresh the variation list and select it again`                      | No variation has this id                               |
+| `400`  | `The selected variation belongs to another job`                                                             | The variation is of a different job                    |
+| `400`  | `Only an approved variation can have its own visit`                                                         | The variation is not `approved`                        |
+| `400`  | `This variation is not marked as needing a new visit`                                                       | `requiresNewVisit` is not `true`                       |
+| `400`  | `This variation already has a visit that is still to be done or has done its work`                          | It already has a visit                                 |
 | `404`  | `The selected gang was not found. Refresh the gang list and select it again`                                | The job's gang no longer exists                        |
 | `400`  | `Gang <gangCode> is inactive and cannot take a visit. Make the gang active or move the job to another gang` | The job's gang is inactive                             |
 | `409`  | `Another visit was added to this gang's day at the same moment. Please try again`                           | Two visits took the same number at once: send it again |
 
-The validation messages for `visitDate` are `Visit date must be a date (YYYY-MM-DD) or a date and time (YYYY-MM-DDTHH:mm:ssZ)`, and for the other fields `Invalid job ID format` and `Notes cannot be empty`.
+The validation messages for `visitDate` are `Visit date must be a date (YYYY-MM-DD) or a date and time (YYYY-MM-DDTHH:mm:ssZ)`, and for the other fields `Invalid job ID format`, `Notes cannot be empty`, `Is variation visit must be true or false`, `Invalid variation ID format` and `Send variationId for a variation visit, and only for one`.
 
 ## 9. Start, Pause and Resume Everyone's Timer
 
@@ -1082,7 +1091,7 @@ A missing visit, gang or job returns the `404` messages of 20.1 and 20.3. Body m
 { "type": "completed", "description": "Tiles replaced and site cleared" }
 ```
 
-With `type: "completed"` the visit must also have material used recorded with an amount above 0 and, on a contract job, a quantity above 0 on at least one SOR line. Record both before calling this API. The other outcome types need neither.
+With `type: "completed"` the visit must also have material used recorded with an amount above 0 and, on a contract job, a quantity above 0 on at least one SOR line. Record both before calling this API. The other outcome types need neither. A variation visit (`variationDetails.isVariationVisit`) needs the material but no SOR quantity, as the variation's price is what the client is charged for it.
 
 The status becomes `completed` for every outcome type, `outcome` is saved, every timer still running or paused is stopped at the same moment, and the labour cost is worked out (section 3; this response does not include it). A completed visit cannot be changed again: its SOR quantities, extra SOR lines and material used are locked. Success is `200 Job visit completed successfully` with `data.jobVisit`. Then upload the branded PDF as described after the errors below.
 
@@ -1748,7 +1757,31 @@ Only for a roofing planner, on an `approved` variation.
 - Sending it again replaces the value. The price is never added twice.
 - No visit is created.
 
-### 31.12 Errors
+### 31.12 List the variations of every visit
+
+Only for a roofing planner. Use it to find the variation for a variation visit (section 3).
+
+`GET /api/v1/job-visit-variations`
+
+| Query         | Notes                                                                    |
+| ------------- | ------------------------------------------------------------------------ |
+| `search`      | Optional. Matches part of the title or description                       |
+| `jobId`       | Optional. Only the variations of this job                                |
+| `variationId` | Optional. Only this variation                                            |
+| `status`      | Optional, one of `draft`, `submittedInConnect`, `approved` or `rejected` |
+| `page`        | Optional, default 1                                                      |
+| `limit`       | Optional, default 10, at most 100                                        |
+
+Filters can be combined. Success is `200 Job visit variations retrieved successfully` with `data.variations`, newest first, and `data.pagination`. Each variation has the fields it has on a visit (section 3), with `totalPriceInPence` and signed file URLs, plus:
+
+- `jobDetails`: `{ _id, code, title }`
+- `visitDetails`: `{ _id, code, title, visitDate }`, the visit it was found on
+
+Either is `null` if that record no longer exists. A variation saved before variations kept their job has no `jobDetails` and is not found by `jobId`. No match is an empty list, not an error.
+
+Errors: `400 Validation failed`, with `data.errors`, for an unknown query parameter or `status` value, `Invalid job ID format`, `Invalid variation ID format` or a wrong `page` or `limit`.
+
+### 31.13 Errors
 
 | Status | Message                                                                                                                                                              | When                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1774,6 +1807,7 @@ Only for a roofing planner, on an `approved` variation.
 | `400`  | `Approve this variation before saying whether it needs a new visit`                                                                                                  | 31.11: the variation is not `approved`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `400`  | `This variation has no price, so it cannot be planned`                                                                                                               | 31.11: an approved variation saved without a price                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `400`  | `The extra work cannot be done in this visit because it is not planned or ongoing. It needs a new visit`                                                             | 31.11: `false` on a completed, cancelled or postponed visit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `400`  | `A new visit was already created for this variation, so it cannot be done in this visit. Cancel that visit first`                                                    | 31.11: `false` for a variation that has its own visit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `400`  | `The images must be the ones uploaded as approval proof for this variation. Request upload URLs, upload the images and send their keys`                              | 31.9: a proof is not a key given for this variation, or is sent twice                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `400`  | `Only a draft variation can be changed`                                                                                                                              | 31.3: it is submitted in Connect, approved or rejected                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `400`  | `Only a draft variation can be deleted`                                                                                                                              | 31.4: it is submitted in Connect, approved or rejected                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
