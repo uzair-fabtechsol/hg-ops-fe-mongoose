@@ -19,7 +19,7 @@ const showPence = (pence: number | undefined) =>
 
 // The SOR lines of the visit, with the quantity done and its value
 // CMP
-const VisitSorLines = ({ visitId }: VisitSorLinesProps) => {
+const VisitSorLines = ({ visitId, totalInPence }: VisitSorLinesProps) => {
   // VARS
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -110,6 +110,10 @@ const VisitSorLines = ({ visitId }: VisitSorLinesProps) => {
           isLoading: isPlaceholderData,
         }}
       />
+      {/* NOTE: the server's total of every line, not only of the lines on this page */}
+      <p className="text-right font-semibold">
+        Total SOR value: {showPence(totalInPence)}
+      </p>
     </div>
   );
 };

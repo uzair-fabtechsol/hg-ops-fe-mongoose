@@ -200,7 +200,15 @@ const JobVisitRecordDetails = ({
         />
       ),
     },
-    { title: "SOR lines", content: <VisitSorLines visitId={visitId} /> },
+    {
+      title: "SOR lines",
+      content: (
+        <VisitSorLines
+          visitId={visitId}
+          totalInPence={visit.totalSorValueInPence}
+        />
+      ),
+    },
     {
       title: "Risk assessment",
       content: <VisitRiskAssessments riskAssessments={visit.riskAssessments} />,

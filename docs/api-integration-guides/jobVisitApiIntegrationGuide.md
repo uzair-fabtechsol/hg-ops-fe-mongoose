@@ -185,7 +185,9 @@ Each item in `data.jobVisits` has the shape in section 3. `data.pagination` is `
 | `400`  | `Validation failed`, message `Invalid job visit ID format`                         | `:id` is not an id   |
 | `404`  | `The selected job visit was not found. Refresh the visit list and select it again` | No visit has this id |
 
-**Material used.** A single visit has `materialsUsed`, the material the gang leader recorded through the [Van Stock APIs](./vanStockApiIntegrationGuide.md): a copy of each material (`materialId`, `title`, `unit`) with `amountUsed`, `vanId`, `recordedByUserDetails` and `recordedAt`. It is `[]` until recorded, and the list API leaves it out. `priceInPence`, the price of one unit at that time, is sent to a `roofingPlanner` by this API only; other responses never have it. The same goes for `totalMaterialCostInPence`, the cost of all the material used, rounded to whole pence (`0` until recorded).
+**Material used.** A single visit has `materialsUsed`, the material the gang leader recorded through the [Van Stock APIs](./vanStockApiIntegrationGuide.md): a copy of each material (`materialId`, `title`, `unit`) with `amountUsed`, `vanId`, `recordedByUserDetails` and `recordedAt`. It is `[]` until recorded, and the list API leaves it out. `priceInPence`, the price of one unit at that time, is sent to a `roofingPlanner` only, by this API and by the variation approval and price responses (31.9, 31.10); other responses never have it. The same goes for `totalMaterialCostInPence`, the cost of all the material used, rounded to whole pence (`0` until recorded).
+
+**SOR value.** `totalSorValueInPence` is what the visit's SOR lines are worth to charge the client: `rateInPence` times `quantity` of every line, added up and rounded to whole pence. It is `0` while no quantity is recorded, and on a visit without SOR lines. The server updates it when a quantity is saved (20.2). It is sent to a `roofingPlanner` only, by the same APIs as `totalMaterialCostInPence`, and is not in the list.
 
 ## 6. Update
 
@@ -1018,7 +1020,7 @@ The lines are in contract order. **A roofing operative gets no `rateInPence`**, 
 | ---------- | -------- | -------------------------------------------------------------------------------------------------- |
 | `quantity` | `number` | Required, from 0 to 1000000, in the line's unit. It replaces the saved value; send `0` to clear it |
 
-Success is `200 Job visit SOR quantity recorded successfully` with `data.sorLine`, in the shape shown in 20.1, without `rateInPence`. Quantities are not needed to complete the visit.
+Success is `200 Job visit SOR quantity recorded successfully` with `data.sorLine`, in the shape shown in 20.1, without `rateInPence`. Saving a quantity also updates the visit's `totalSorValueInPence` (section 3), which this response does not include. Quantities are not needed to complete the visit.
 
 | Status | Message                                                                                              | When                                                                                                                    |
 | ------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |

@@ -642,6 +642,8 @@ export type VisitTimeApproveDialogProps = {
 
 export type VisitSorLinesProps = {
   visitId: string;
+  // What all the SOR lines of the visit are worth, in whole pence
+  totalInPence?: number;
 };
 
 export type VisitVariationsProps = {
