@@ -48,6 +48,8 @@ import type {
   CreateJobVisitVariationApprovalProofUploadUrlsResponse,
   ApproveJobVisitVariationRequestBody,
   ApproveJobVisitVariationResponse,
+  UpdateJobVisitVariationPriceRequestBody,
+  UpdateJobVisitVariationPriceResponse,
   CreateJobVisitVariationPdfUploadUrlResponse,
   SubmitJobVisitVariationPdfRequestBody,
   SubmitJobVisitVariationPdfResponse,
@@ -1090,6 +1092,23 @@ export const submitJobVisitVariationPdf = async ({
   const response = await axiosClient.post<
     Success<SubmitJobVisitVariationPdfResponse>
   >(`/job-visits/${jobVisitId}/variations/${variationId}/pdf`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/variations/:variationId/price. Planner only, on a variation that is not approved or rejected. The price is in whole pence
+// FUNCTION
+export const updateJobVisitVariationPrice = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: UpdateJobVisitVariationPriceRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.patch<
+    Success<UpdateJobVisitVariationPriceResponse>
+  >(`/job-visits/${jobVisitId}/variations/${variationId}/price`, body);
 
   return response.data;
 };

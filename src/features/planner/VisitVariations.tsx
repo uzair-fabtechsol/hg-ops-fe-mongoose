@@ -21,6 +21,7 @@ import type { VisitVariationsProps } from "@/types/planner";
 import ApproveVariationDialog from "./ApproveVariationDialog";
 import RejectVariationDialog from "./RejectVariationDialog";
 import VariationPdfActions from "./VariationPdfActions";
+import VariationPriceDialog from "./VariationPriceDialog";
 import VariationProgress from "./VariationProgress";
 import VariationListItem from "./VariationListItem";
 
@@ -33,6 +34,7 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   const [rejecting, setRejecting] = useState<JobVisitVariation | null>(null);
   const [approving, setApproving] = useState<JobVisitVariation | null>(null);
   const [submitting, setSubmitting] = useState<JobVisitVariation | null>(null);
+  const [pricing, setPricing] = useState<JobVisitVariation | null>(null);
   const { mutate: submitInConnect, isPending: isSubmitting } =
     useSubmitJobVisitVariationInConnect();
   const { data, isPending, isPlaceholderData, refetch } =
@@ -42,9 +44,12 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   // NOTE: with nothing chosen, or after a page change, the first one shows
   const selected =
     variations?.find(({ _id }) => _id === selectedId) ?? variations?.[0];
-  // NOTE: the server saves a PDF, and records the submission in Connect, only on a draft. It approves only a submitted variation, and rejects either
+  // NOTE: the order is price, PDF, submit in Connect, approve. The PDF and the submission are only for a draft. A draft or a submitted variation can be rejected
   const isDraft = selected?.status === "draft";
   const isSubmitted = selected?.status === "submittedInConnect";
+  const hasPrice = typeof selected?.totalPriceInPence === "number";
+  // NOTE: the price is fixed once sent to the client. One submitted without a price still needs it, to be approved
+  const canSetPrice = isDraft || (isSubmitted && !hasPrice);
 
   // FUNCTIONS
   // The PDF link expires after 5 minutes, so the list is read again for a new one
@@ -114,10 +119,11 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
         <VisitVariationCard
           key={selected._id}
           variation={selected}
+          onSetPrice={canSetPrice ? setPricing : undefined}
           onSubmitInConnect={
-            isDraft && selected.pdf ? setSubmitting : undefined
+            isDraft && hasPrice && selected.pdf ? setSubmitting : undefined
           }
-          onApprove={isSubmitted ? setApproving : undefined}
+          onApprove={isSubmitted && hasPrice ? setApproving : undefined}
           onReject={isDraft || isSubmitted ? setRejecting : undefined}
           progress={
             selected.status !== "rejected" && (
@@ -129,7 +135,7 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
               <VariationPdfActions
                 visitId={visitId}
                 variation={selected}
-                canGenerate={isDraft}
+                canGenerate={isDraft && hasPrice}
                 getPdfUrl={getPdfUrl}
               />
             )
@@ -161,6 +167,13 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
         onClose={() => setSubmitting(null)}
         isPending={isSubmitting}
       />
+      {pricing && (
+        <VariationPriceDialog
+          visitId={visitId}
+          variation={pricing}
+          onClose={() => setPricing(null)}
+        />
+      )}
       {approving && (
         <ApproveVariationDialog
           visitId={visitId}

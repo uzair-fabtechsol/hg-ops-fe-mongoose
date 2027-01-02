@@ -546,9 +546,18 @@ export type RejectVariationDialogProps = {
   onClose: () => void;
 };
 
-export type VariationApprovalValues = {
-  // The agreed price in pounds, as typed
+export type VariationPriceValues = {
+  // The price in pounds, as typed
   price: string;
+};
+
+export type VariationPriceDialogProps = {
+  visitId: string;
+  variation: JobVisitVariation;
+  onClose: () => void;
+};
+
+export type VariationApprovalValues = {
   // Images that prove the approval
   proofs: File[];
 };

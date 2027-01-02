@@ -10,7 +10,9 @@ import type { VariationReportDocumentProps } from "@/types/visitReport";
 import {
   camelToTitleCase,
   formatDateTime,
+  formatExactMoney,
   formatUtcDate,
+  penceToPounds,
 } from "@/utils/format";
 import { dateTimeOrEmpty, getPhotoRows, orEmpty } from "@/utils/reportFormat";
 
@@ -19,7 +21,7 @@ import ReportJobSections from "./ReportJobSections";
 import ReportPhotos from "./ReportPhotos";
 import ReportSection from "./ReportSection";
 
-// The PDF of one variation: the variation, then its visit, then the job. It holds no prices
+// The PDF of one variation: the variation with its price, then its visit, then the job
 // CMP
 const VariationReportDocument = ({
   visit,
@@ -29,6 +31,7 @@ const VariationReportDocument = ({
 }: VariationReportDocumentProps) => {
   // VARS
   const photoRows = getPhotoRows(variation.images);
+  const { totalPriceInPence } = variation;
 
   // FUNCTIONS
 
@@ -66,6 +69,17 @@ const VariationReportDocument = ({
                   label: "Submitted",
                   value: formatDateTime(variation.createdAt),
                 },
+                // NOTE: the server saves no PDF for a variation without a price
+                ...(typeof totalPriceInPence === "number"
+                  ? [
+                      {
+                        label: "Total price",
+                        value: formatExactMoney(
+                          penceToPounds(totalPriceInPence),
+                        ),
+                      },
+                    ]
+                  : []),
               ]}
             />
             <View style={REPORT_STYLES.section}>

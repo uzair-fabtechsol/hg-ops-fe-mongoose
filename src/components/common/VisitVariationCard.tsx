@@ -1,5 +1,12 @@
 // IMPORTS
-import { Ban, CircleCheck, FilePlus2, Send, Trash2 } from "lucide-react";
+import {
+  Ban,
+  CircleCheck,
+  FilePlus2,
+  PoundSterling,
+  Send,
+  Trash2,
+} from "lucide-react";
 
 import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
@@ -23,6 +30,7 @@ const VisitVariationCard = ({
   onEdit,
   onDelete,
   onReject,
+  onSetPrice,
   onSubmitInConnect,
   onApprove,
   progress,
@@ -42,7 +50,7 @@ const VisitVariationCard = ({
     updatedAt,
     pdf,
   } = variation;
-  // NOTE: the price is sent to a planner only, once the variation is approved
+  // NOTE: the price is sent to a planner only, once it is set
   const hasPrice = typeof totalPriceInPence === "number";
   const facts = [
     { label: "Raised", value: formatDateTime(createdAt) },
@@ -71,6 +79,7 @@ const VisitVariationCard = ({
         (actions ||
           onEdit ||
           onDelete ||
+          onSetPrice ||
           onSubmitInConnect ||
           onApprove ||
           onReject) && (
@@ -98,6 +107,15 @@ const VisitVariationCard = ({
                   onClick={() => onDelete(variation)}
                 >
                   Delete
+                </AppButton>
+              )}
+              {onSetPrice && (
+                <AppButton
+                  variant={hasPrice ? "outline" : "default"}
+                  leftIcon={<AppIcon icon={PoundSterling} inheritColor />}
+                  onClick={() => onSetPrice(variation)}
+                >
+                  {hasPrice ? "Change price" : "Add price"}
                 </AppButton>
               )}
               {actions}

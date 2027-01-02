@@ -82,7 +82,8 @@ export interface JobVisitVariation {
   // Signed image URLs, empty until approved
   approvedProofs: string[];
   // Whole pence. Sent to a planner only (never to an operative, and not in the
-  // visit list): by APIs 3, 63 and 69. Absent or null until approved
+  // visit list): by APIs 3, 63, 69 and 70. Absent or null until the planner sets
+  // it (API 70). A rejected variation can have one too
   totalPriceInPence?: number | null;
   createdAt: string;
   updatedAt: string;
@@ -1539,8 +1540,9 @@ export type RejectJobVisitVariationResponse =
 // APIS 65 AND 66: the PDF of one variation
 // ============================================================================
 
-// Only a roofing planner, on a "draft" variation of a visit with any status. The
-// PDF can be replaced until the variation is submitted in Connect
+// Only a roofing planner, on a "draft" variation that has a price (API 70), of a
+// visit with any status. The PDF can be replaced until the variation is
+// submitted in Connect
 
 // API 65: POST /api/v1/job-visits/:id/variations/:variationId/pdf/upload-url (200 Variation PDF upload URL created successfully)
 // No request body. PUT the file to uploadUrl with the header
@@ -1618,11 +1620,11 @@ export type SubmitJobVisitVariationInConnectResponse =
   | ApiErrorResponse;
 
 // ============================================================================
-// APIS 68 AND 69: approval of one variation, with its price and proof
+// APIS 68 AND 69: approval of one variation, with its proof
 // ============================================================================
 
-// Only a roofing planner, on a "submittedInConnect" variation of a visit with
-// any status. An approval is final
+// Only a roofing planner, on a "submittedInConnect" variation with a price
+// (API 70), of a visit with any status. An approval is final
 
 // API 68: POST /api/v1/job-visits/:id/variations/:variationId/approval-proofs/image-upload-urls (200 Image upload URLs created successfully)
 export interface CreateJobVisitVariationApprovalProofUploadUrlsRequestBody {
@@ -1640,8 +1642,6 @@ export type CreateJobVisitVariationApprovalProofUploadUrlsResponse =
 
 // API 69: POST /api/v1/job-visits/:id/variations/:variationId/approve (200 Job visit variation approved successfully)
 export interface ApproveJobVisitVariationRequestBody {
-  // Required. The agreed price of the whole variation in whole pence, above 0
-  totalPriceInPence: number;
   // From 1 to 10 keys returned by API 68 for this variation (not URLs), each once
   approvedProofs: string[];
 }
@@ -1650,5 +1650,26 @@ export type ApproveJobVisitVariationResponse =
   | SuccessApiResponse<
       { jobVisit: JobVisitResponseData },
       "Job visit variation approved successfully"
+    >
+  | ApiErrorResponse;
+
+// ============================================================================
+// API 70: the price of one variation
+// ============================================================================
+
+// Only a roofing planner, on a "draft" or "submittedInConnect" variation of a
+// visit with any status. It can be sent again until the variation is approved or
+// rejected
+
+// API 70: PATCH /api/v1/job-visits/:id/variations/:variationId/price (200 Job visit variation price saved successfully)
+export interface UpdateJobVisitVariationPriceRequestBody {
+  // Required. The price of the whole variation in whole pence, above 0
+  totalPriceInPence: number;
+}
+
+export type UpdateJobVisitVariationPriceResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation price saved successfully"
     >
   | ApiErrorResponse;

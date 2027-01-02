@@ -138,6 +138,7 @@ export type VisitVariationCardProps = {
   onEdit?: (variation: JobVisitVariation) => void;
   onDelete?: (variation: JobVisitVariation) => void;
   onReject?: (variation: JobVisitVariation) => void;
+  onSetPrice?: (variation: JobVisitVariation) => void;
   onSubmitInConnect?: (variation: JobVisitVariation) => void;
   onApprove?: (variation: JobVisitVariation) => void;
   // How far the variation has got, shown above its details

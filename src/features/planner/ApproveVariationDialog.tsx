@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 
 import AppButton from "@/components/common/AppButton";
 import AppDialog from "@/components/common/AppDialog";
-import FormInputField from "@/components/common/FormInputField";
 import FormPhotoUploadField from "@/components/common/FormPhotoUploadField";
 import { VARIATION_APPROVE_SCHEMA } from "@/constants/jobVisit";
 import {
@@ -21,7 +20,7 @@ import type {
   VariationApprovalValues,
 } from "@/types/planner";
 
-// Records that the client approved a variation, with the agreed price and proof images
+// Records that the client approved a variation, with proof images. The price is saved before this
 // NOTE: mount it only while it is open, so it always starts empty
 // CMP
 const ApproveVariationDialog = ({
@@ -36,7 +35,7 @@ const ApproveVariationDialog = ({
     formState: { errors },
   } = useForm<VariationApprovalValues>({
     resolver: zodResolver(VARIATION_APPROVE_SCHEMA),
-    defaultValues: { price: "", proofs: [] },
+    defaultValues: { proofs: [] },
   });
   const { mutate: uploadProofs, isPending: isUploading } =
     useUploadJobVisitVariationApprovalProofs();
@@ -46,7 +45,7 @@ const ApproveVariationDialog = ({
 
   // FUNCTIONS
   // After a failure the dialog stays open, with the reason shown in a toast
-  const handleValidSubmit = ({ price, proofs }: VariationApprovalValues) => {
+  const handleValidSubmit = ({ proofs }: VariationApprovalValues) => {
     const ids = { jobVisitId: visitId, variationId: variation._id };
 
     // The approval takes the keys of the uploaded images, never the files
@@ -55,11 +54,7 @@ const ApproveVariationDialog = ({
       {
         onSuccess: (keys) =>
           approveVariation(
-            {
-              ...ids,
-              totalPriceInPence: Math.round(Number(price) * 100),
-              approvedProofs: keys,
-            },
+            { ...ids, approvedProofs: keys },
             { onSuccess: onClose },
           ),
       },
@@ -87,14 +82,6 @@ const ApproveVariationDialog = ({
       <p className="text-muted-foreground wrap-anywhere">
         Record that the client approved “{variation.title}”.
       </p>
-      <FormInputField
-        control={control}
-        name="price"
-        label="Total price in £ *"
-        inputMode="decimal"
-        placeholder="e.g. 1240.00"
-        error={errors.price?.message}
-      />
       <FormPhotoUploadField
         control={control}
         name="proofs"
