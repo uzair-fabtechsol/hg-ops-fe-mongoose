@@ -26,6 +26,7 @@ const VisitCostCards = ({ visit }: VisitCostCardsProps) => {
     (total, { priceInPence }) => total + priceInPence,
     0,
   );
+  const variationCount = variationCosts?.length ?? 0;
   // NOTE: the server works out the labour cost when the visit is completed
   const isCompleted = status === "completed";
 
@@ -67,7 +68,7 @@ const VisitCostCards = ({ visit }: VisitCostCardsProps) => {
         label="Variation value"
         value={showPence(variationValueInPence)}
         icon={FilePlus2}
-        description="Charged for approved variations done in this visit"
+        description={`For ${variationCount} approved ${variationCount === 1 ? "variation" : "variations"} done in this visit`}
       />
     </CardGrid>
   );
