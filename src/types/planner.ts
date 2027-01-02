@@ -643,6 +643,10 @@ export type VisitTimeApproveDialogProps = {
   onClose: () => void;
 };
 
+export type VisitCostCardsProps = {
+  visit: JobVisitResponseData;
+};
+
 export type VisitSorLinesProps = {
   visitId: string;
   // What all the SOR lines of the visit are worth, in whole pence

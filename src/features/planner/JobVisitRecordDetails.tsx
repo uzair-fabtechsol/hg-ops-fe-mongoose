@@ -55,6 +55,7 @@ import {
 
 import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
+import VisitCostCards from "./VisitCostCards";
 import VisitLeaderNotes from "./VisitLeaderNotes";
 import VisitMaterialsUsed from "./VisitMaterialsUsed";
 import VisitMethodStatements from "./VisitMethodStatements";
@@ -375,6 +376,8 @@ const JobVisitRecordDetails = ({
           description="Every timer stops when the visit is completed."
         />
       )}
+
+      <VisitCostCards visit={visit} />
 
       {sections.map(({ title, content }, index) => (
         <FormSection key={title} number={index + 1} title={title}>
