@@ -43,6 +43,7 @@ import type {
   StatusBadgeItem,
   StatusTone,
   TimelineItem,
+  FormSearchSelectOption,
 } from "@/types/ui";
 
 export type PlanningRange = "week" | "day" | "month";
@@ -511,10 +512,22 @@ export type ListAllJobVisitVariationsQuery = {
   limit?: number;
 };
 
+// Sent with the navigation to a job page, to open its new visit dialog for a variation
+export type JobPageState = {
+  newVisitVariation?: FormSearchSelectOption;
+};
+
+export type VariationVisitDetailsProps = {
+  // The variation whose work the visit does
+  variationId: string;
+};
+
 export type JobVisitVariationFieldProps = {
   control: Control<JobVisitValues, unknown, JobVisitBody>;
   // The job the new visit is for
   jobId: string;
+  // The variation already chosen, which names it before the list has loaded
+  initialOption?: FormSearchSelectOption;
   error?: string;
 };
 
@@ -523,6 +536,8 @@ export type JobVisitDialogProps = {
   job?: Job;
   // The visit to edit. Empty to create a new one.
   visit?: JobVisitResponseData;
+  // The variation a new visit is for, already chosen when the dialog opens
+  initialVariation?: FormSearchSelectOption;
   open: boolean;
   onClose: () => void;
 };

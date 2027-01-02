@@ -7,6 +7,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 
 import AppAlert from "@/components/common/AppAlert";
 import AppButton from "@/components/common/AppButton";
@@ -23,7 +24,7 @@ import Timeline from "@/components/common/Timeline";
 import { JOB_STATUS_TONES } from "@/constants/jobColumns";
 import { useGetJobDetails, useUnassignJobGang } from "@/hooks/useJobHook";
 import { useGetJobVisits } from "@/hooks/useJobVisitHook";
-import type { JobRecordDetailsProps } from "@/types/planner";
+import type { JobPageState, JobRecordDetailsProps } from "@/types/planner";
 import { camelToTitleCase } from "@/utils/format";
 import { getClientItems, getCompanyItems } from "@/utils/jobRecords";
 import {
@@ -53,7 +54,13 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [isUnassignOpen, setIsUnassignOpen] = useState(false);
-  const [isVisitDialogOpen, setIsVisitDialogOpen] = useState(false);
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  // NOTE: set when the planner has just said that a variation needs a new visit
+  const newVisitVariation = (state as JobPageState | null)?.newVisitVariation;
+  const [isVisitDialogOpen, setIsVisitDialogOpen] = useState(
+    Boolean(newVisitVariation),
+  );
   const { mutate: unassignGang, isPending: isUnassigning } =
     useUnassignJobGang();
 
@@ -61,6 +68,12 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
   // After a failure the dialog stays open, with the reason shown in a toast
   const handleUnassign = () => {
     unassignGang(jobId, { onSuccess: () => setIsUnassignOpen(false) });
+  };
+
+  const closeVisitDialog = () => {
+    setIsVisitDialogOpen(false);
+    // Forgotten, so a reload or the next visit does not start with the variation
+    if (newVisitVariation) navigate(pathname, { replace: true, state: null });
   };
 
   // JSX
@@ -209,6 +222,14 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
         }
       />
 
+      {newVisitVariation && status !== "allocated" && (
+        <AppAlert
+          variant="warning"
+          title="A new visit cannot be created for this job"
+          description="A visit can only be created while the job is allocated to a gang."
+        />
+      )}
+
       {sections.map(({ title, items }, index) => (
         <FormSection key={title} number={index + 1} title={title}>
           <div className="space-y-4">
@@ -242,11 +263,12 @@ const JobRecordDetails = ({ jobId }: JobRecordDetailsProps) => {
           onClose={() => setIsAssignDialogOpen(false)}
         />
       )}
-      {isVisitDialogOpen && (
+      {isVisitDialogOpen && status === "allocated" && (
         <JobVisitDialog
           job={job}
+          initialVariation={newVisitVariation}
           open={isVisitDialogOpen}
-          onClose={() => setIsVisitDialogOpen(false)}
+          onClose={closeVisitDialog}
         />
       )}
       {/* NOTE: it stays on screen while the request runs */}

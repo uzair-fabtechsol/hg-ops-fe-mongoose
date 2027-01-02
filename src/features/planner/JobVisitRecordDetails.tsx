@@ -57,6 +57,7 @@ import JobVisitDialog from "./JobVisitDialog";
 import RescheduleVisitDialog from "./RescheduleVisitDialog";
 import VisitCostCards from "./VisitCostCards";
 import VisitLeaderNotes from "./VisitLeaderNotes";
+import VariationVisitDetails from "./VariationVisitDetails";
 import VisitMaterialsUsed from "./VisitMaterialsUsed";
 import VisitMethodStatements from "./VisitMethodStatements";
 import VisitRiskAssessments from "./VisitRiskAssessments";
@@ -121,6 +122,8 @@ const JobVisitRecordDetails = ({
   // NOTE: the API changes or deletes only a planned visit
   const isPlanned = visit.status === "planned";
   const isBlocked = isVisitBlocked(visit);
+  // NOTE: null on a normal visit, and absent on an older one
+  const variationId = visit.variationDetails?.variationId;
   // NOTE: the API postpones a planned or ongoing visit, and cancels a postponed one too
   const canPostpone = isPlanned || visit.status === "ongoing";
   const canCancel = canPostpone || visit.status === "postponed";
@@ -274,6 +277,9 @@ const JobVisitRecordDetails = ({
         }`}
         pageHeaderRightSection={
           <div className="flex flex-wrap items-center justify-end gap-2">
+            {variationId && (
+              <StatusBadge label="Variation visit" tone="warning" />
+            )}
             <StatusBadge
               label={camelToTitleCase(visit.jobVisitType)}
               tone="neutral"
@@ -375,6 +381,10 @@ const JobVisitRecordDetails = ({
           title="Times cannot be edited while a timer is running or paused"
           description="Every timer stops when the visit is completed."
         />
+      )}
+
+      {variationId && (
+        <VariationVisitDetails key={variationId} variationId={variationId} />
       )}
 
       <VisitCostCards visit={visit} />

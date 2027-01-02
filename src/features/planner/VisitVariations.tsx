@@ -1,6 +1,7 @@
 // IMPORTS
 import { CalendarPlus, CloudOff, FilePlus2, Send } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 import AppButton from "@/components/common/AppButton";
 import AppLoader from "@/components/common/AppLoader";
@@ -19,6 +20,7 @@ import {
 } from "@/hooks/useJobVisitHook";
 import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
 import type {
+  JobPageState,
   VariationNewVisitChoice,
   VisitVariationsProps,
 } from "@/types/planner";
@@ -43,7 +45,9 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   const [choice, setChoice] = useState<VariationNewVisitChoice | null>(null);
   const { mutate: saveChoice, isPending: isSavingChoice } =
     useUpdateJobVisitVariationRequiresNewVisit();
-  const visitStatus = useGetJobVisitDetails(visitId).data?.data.jobVisit.status;
+  const visit = useGetJobVisitDetails(visitId).data?.data.jobVisit;
+  const visitStatus = visit?.status;
+  const navigate = useNavigate();
   const { mutate: submitInConnect, isPending: isSubmitting } =
     useSubmitJobVisitVariationInConnect();
   const { data, isPending, isPlaceholderData, refetch } =
@@ -92,9 +96,28 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   const handleSaveChoice = () => {
     if (!choice) return;
 
+    const jobId = visit?.jobDetails?._id;
+    const title = variations?.find(
+      ({ _id }) => _id === choice.variationId,
+    )?.title;
+
     saveChoice(
       { jobVisitId: visitId, ...choice },
-      { onSuccess: () => setChoice(null) },
+      {
+        onSuccess: () => {
+          setChoice(null);
+          if (!choice.requiresNewVisit || !jobId) return;
+
+          // On to the job, to create that visit
+          const state: JobPageState = {
+            newVisitVariation: {
+              value: choice.variationId,
+              label: title ?? "Chosen variation",
+            },
+          };
+          navigate(`/planner/jobs/${jobId}`, { state });
+        },
+      },
     );
   };
 
@@ -211,7 +234,7 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
         description="For the approved extra work."
         message={
           choice?.requiresNewVisit
-            ? "No visit is created from here, so create the new visit yourself. Once this visit is no longer planned or ongoing, you cannot change this back."
+            ? "You then create the new visit on the job page. Once this visit is no longer planned or ongoing, you cannot change this back."
             : "The work is done in this visit, and its price counts in the visit's variation value."
         }
         confirmLabel="Confirm"

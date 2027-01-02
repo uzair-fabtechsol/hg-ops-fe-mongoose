@@ -52,7 +52,13 @@ const getUpdateBody = (
 
 // Creates a planned visit for an allocated job (the visit takes the job's gang), or changes a planned visit
 // CMP
-const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
+const JobVisitDialog = ({
+  job,
+  visit,
+  initialVariation,
+  open,
+  onClose,
+}: JobVisitDialogProps) => {
   // VARS
   const isEditing = Boolean(visit);
   const {
@@ -61,7 +67,12 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
     formState: { errors },
   } = useForm<JobVisitValues, unknown, JobVisitBody>({
     resolver: zodResolver(getJobVisitSchema(visit?.visitDate.slice(0, 10))),
-    defaultValues: visit ? getFormValues(visit) : JOB_VISIT_FORM_DEFAULT_VALUES,
+    defaultValues: visit
+      ? getFormValues(visit)
+      : {
+          ...JOB_VISIT_FORM_DEFAULT_VALUES,
+          variationId: initialVariation?.value ?? "",
+        },
   });
   const visitDate = useWatch({ control, name: "visitDate" });
   const dateWarning = getVisitDateWarning(job, visitDate);
@@ -151,6 +162,7 @@ const JobVisitDialog = ({ job, visit, open, onClose }: JobVisitDialogProps) => {
         <JobVisitVariationField
           control={control}
           jobId={job._id}
+          initialOption={initialVariation}
           error={errors.variationId?.message}
         />
       )}

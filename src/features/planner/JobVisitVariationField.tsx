@@ -30,6 +30,7 @@ const toOption = ({
 const JobVisitVariationField = ({
   control,
   jobId,
+  initialOption,
   error,
 }: JobVisitVariationFieldProps) => {
   // VARS
@@ -60,6 +61,7 @@ const JobVisitVariationField = ({
       searchPlaceholder="Search approved variations"
       options={variations.data?.data.variations.map(toOption) ?? []}
       pinnedOption={NO_VARIATION_OPTION}
+      initialOptions={initialOption ? [initialOption] : []}
       onSearchChange={handleSearch}
       page={page}
       pageCount={variations.data?.data.pagination.totalPages ?? 1}
