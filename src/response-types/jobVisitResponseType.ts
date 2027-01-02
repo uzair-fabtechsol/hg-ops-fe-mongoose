@@ -81,8 +81,12 @@ export interface JobVisitVariation {
   pdf: string | null;
   // Signed image URLs, empty until approved
   approvedProofs: string[];
+  // Set by the planner on an approved variation (API 71): true when the extra
+  // work needs a new visit, false when it is done in this one. null, or absent on
+  // an older variation, until decided
+  requiresNewVisit?: boolean | null;
   // Whole pence. Sent to a planner only (never to an operative, and not in the
-  // visit list): by APIs 3, 63, 69 and 70. Absent or null until the planner sets
+  // visit list): by APIs 3, 63, 69, 70 and 71. Absent or null until the planner sets
   // it (API 70). A rejected variation can have one too
   totalPriceInPence?: number | null;
   createdAt: string;
@@ -245,7 +249,7 @@ export interface JobVisitTimeSheet {
   approvalReason: string | null;
   // What the time worked cost at the person's hourly rate on the visit date, in
   // whole pence. Set when the visit is completed. null before that, and when the
-  // person had no rate. Sent to a roofingPlanner only, by APIs 3, 69 and 70
+  // person had no rate. Sent to a roofingPlanner only, by APIs 3, 69, 70 and 71
   labourCostInPence?: number | null;
   events: JobVisitTimerEvent[];
   // Oldest first, empty until the planner changes a time
@@ -337,14 +341,14 @@ export interface JobVisitResponseData {
   // once the visit is completed. Not sent by the visit list
   materialsUsed?: JobVisitMaterialUsed[];
   // What that material cost, in whole pence. Sent to a roofingPlanner only, by
-  // APIs 3, 69 and 70
+  // APIs 3, 69, 70 and 71
   totalMaterialCostInPence?: number;
   // What the SOR lines are worth to charge the client (rate x quantity), in
   // whole pence. 0 when no quantity is recorded or the visit has no SOR lines.
-  // Sent to a roofingPlanner only, by APIs 3, 69 and 70
+  // Sent to a roofingPlanner only, by APIs 3, 69, 70 and 71
   totalSorValueInPence?: number;
   // The labourCostInPence of every time sheet added up, in whole pence. 0 until
-  // the visit is completed. Sent to a roofingPlanner only, by APIs 3, 69 and 70
+  // the visit is completed. Sent to a roofingPlanner only, by APIs 3, 69, 70 and 71
   totalLabourCostInPence?: number;
   // Photographs taken before the work, each a complete presigned URL valid for 5
   // minutes (use it in <img src>, do not store it, read the visit again when it
@@ -354,6 +358,10 @@ export interface JobVisitResponseData {
   // minutes (use it in <img src>, do not store it, read the visit again when it
   // expires). Empty until the gang leader adds one
   afterPhotos: string[];
+  // One entry per approved variation done in this visit (API 71), priceInPence
+  // being what the client is charged for it. Empty when there is none, absent on
+  // an older visit. Sent to a roofingPlanner only, by APIs 3, 69, 70 and 71
+  variationCosts?: { variationId: string; priceInPence: number }[];
   // The summary the gang leader wrote (APIs 36 to 39). null until written
   summary: string | null;
   // The branded PDF of the completed visit, saved through API 48: a complete
@@ -1290,6 +1298,7 @@ export type JobVisitHistoryAction =
   | "variationPdfSaved"
   | "variationSubmittedInConnect"
   | "variationApproved"
+  | "variationRequiresNewVisitSet"
   | "riskAssessmentAnswered"
   | "riskAssessmentAnswerChanged"
   | "riskAssessmentAdded"

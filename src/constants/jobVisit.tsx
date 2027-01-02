@@ -214,6 +214,7 @@ export const VARIATION_STEPS = [
   "PDF",
   "Submitted in Connect",
   "Approved",
+  "New visit",
 ];
 
 // What the planner does next, by the index of the step happening now
@@ -222,6 +223,7 @@ export const VARIATION_NEXT_STEP_HINTS: Record<number, string> = {
   2: "Next: generate the PDF for the client.",
   3: "Next: send the PDF to the client in Connect, then record it here.",
   4: "Waiting for the client. Record their approval or rejection.",
+  5: "Next: say whether the approved work needs a new visit.",
 };
 
 // The images that prove the client's decision, uploaded before it is recorded

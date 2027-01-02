@@ -39,6 +39,10 @@ export const VISIT_HISTORY_ACTIONS: Record<
     tone: "warning",
   },
   variationApproved: { label: "approved a variation", tone: "success" },
+  variationRequiresNewVisitSet: {
+    label: "said whether a variation needs a new visit",
+    tone: "neutral",
+  },
   riskAssessmentAnswered: {
     label: "answered a risk question",
     tone: "neutral",
@@ -93,6 +97,7 @@ export const VISIT_HISTORY_FIELD_LABELS: Record<string, string> = {
   pdf: "PDF",
   approvedProofs: "Approval proof",
   totalPriceInPence: "Total price",
+  requiresNewVisit: "Needs a new visit",
   sorLines: "SOR line",
   materialsUsed: "Material",
   visitTimeSheet: "Time sheet",
@@ -134,6 +139,7 @@ export const VISIT_HISTORY_ITEM_KEYS = [
   "pdf",
   "approvedProofs",
   "totalPriceInPence",
+  "requiresNewVisit",
 ];
 
 export const VISIT_HISTORY_PHOTO_FIELDS = [

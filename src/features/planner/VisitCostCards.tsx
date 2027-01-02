@@ -1,5 +1,5 @@
 // IMPORTS
-import { ClipboardList, Package, Users } from "lucide-react";
+import { ClipboardList, FilePlus2, Package, Users } from "lucide-react";
 
 import CardGrid from "@/components/common/CardGrid";
 import StatCard from "@/components/common/StatCard";
@@ -10,7 +10,7 @@ import { formatExactMoney, penceToPounds } from "@/utils/format";
 const showPence = (pence: number | undefined) =>
   pence === undefined ? "—" : formatExactMoney(penceToPounds(pence));
 
-// What the labour and material of the visit cost, and what its SOR lines are worth
+// What the labour and material of the visit cost, and what its SOR lines and variations are worth
 // CMP
 const VisitCostCards = ({ visit }: VisitCostCardsProps) => {
   // VARS
@@ -19,7 +19,13 @@ const VisitCostCards = ({ visit }: VisitCostCardsProps) => {
     totalLabourCostInPence,
     totalMaterialCostInPence,
     totalSorValueInPence,
+    variationCosts,
   } = visit;
+  // NOTE: absent on an older visit, which has none
+  const variationValueInPence = (variationCosts ?? []).reduce(
+    (total, { priceInPence }) => total + priceInPence,
+    0,
+  );
   // NOTE: the server works out the labour cost when the visit is completed
   const isCompleted = status === "completed";
 
@@ -34,7 +40,7 @@ const VisitCostCards = ({ visit }: VisitCostCardsProps) => {
     return null;
 
   return (
-    <CardGrid columns={3}>
+    <CardGrid columns={4}>
       <StatCard
         label="Labour cost"
         value={showPence(isCompleted ? totalLabourCostInPence : undefined)}
@@ -56,6 +62,12 @@ const VisitCostCards = ({ visit }: VisitCostCardsProps) => {
         value={showPence(totalSorValueInPence)}
         icon={ClipboardList}
         description="What the SOR lines are worth to charge the client"
+      />
+      <StatCard
+        label="Variation value"
+        value={showPence(variationValueInPence)}
+        icon={FilePlus2}
+        description="Charged for approved variations done in this visit"
       />
     </CardGrid>
   );

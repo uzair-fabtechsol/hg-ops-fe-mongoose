@@ -105,6 +105,11 @@ import type {
   RequestJobVisitScaffoldingResponse,
 } from "@/response-types/jobVisitResponseType";
 
+import type {
+  VariationRequiresNewVisitRequestBody,
+  VariationRequiresNewVisitResponse,
+} from "@/types/planner";
+
 // TYPES
 // Axios throws on an error status, so a request that returns always has the success shape
 type Success<Response> = Extract<Response, { status: "success" }>;
@@ -1109,6 +1114,26 @@ export const updateJobVisitVariationPrice = async ({
   const response = await axiosClient.patch<
     Success<UpdateJobVisitVariationPriceResponse>
   >(`/job-visits/${jobVisitId}/variations/${variationId}/price`, body);
+
+  return response.data;
+};
+
+// NOTE: PATCH /job-visits/:id/variations/:variationId/requires-new-visit. Planner only, on an approved variation. false only while the visit is planned or ongoing. No visit is created
+// FUNCTION
+export const updateJobVisitVariationRequiresNewVisit = async ({
+  jobVisitId,
+  variationId,
+  ...body
+}: VariationRequiresNewVisitRequestBody & {
+  jobVisitId: string;
+  variationId: string;
+}) => {
+  const response = await axiosClient.patch<
+    Success<VariationRequiresNewVisitResponse>
+  >(
+    `/job-visits/${jobVisitId}/variations/${variationId}/requires-new-visit`,
+    body,
+  );
 
   return response.data;
 };

@@ -11,14 +11,18 @@ import type { VariationProgressProps } from "@/types/planner";
 // CMP
 const VariationProgress = ({ variation }: VariationProgressProps) => {
   // VARS
-  const { status, pdf, totalPriceInPence } = variation;
+  const { status, pdf, totalPriceInPence, requiresNewVisit } = variation;
   // The leader has raised it, so the first step is always done
   let currentStep = pdf ? 3 : 2;
 
   if (status === "submittedInConnect") currentStep = 4;
   // NOTE: without a price it cannot go further, even when already submitted
   if (typeof totalPriceInPence !== "number") currentStep = 1;
-  if (status === "approved") currentStep = VARIATION_STEPS.length;
+  // NOTE: once approved only the new visit step is left, until the planner has chosen
+  if (status === "approved") {
+    const isDecided = typeof requiresNewVisit === "boolean";
+    currentStep = VARIATION_STEPS.length - (isDecided ? 0 : 1);
+  }
 
   const hint = VARIATION_NEXT_STEP_HINTS[currentStep];
 

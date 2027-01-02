@@ -1,6 +1,8 @@
 // IMPORTS
 import {
   Ban,
+  CalendarCheck,
+  CalendarPlus,
   CircleCheck,
   FilePlus2,
   PoundSterling,
@@ -33,6 +35,8 @@ const VisitVariationCard = ({
   onSetPrice,
   onSubmitInConnect,
   onApprove,
+  onNeedsNewVisit,
+  onDoneInVisit,
   progress,
   actions,
 }: VisitVariationCardProps) => {
@@ -49,6 +53,7 @@ const VisitVariationCard = ({
     createdAt,
     updatedAt,
     pdf,
+    requiresNewVisit,
   } = variation;
   // NOTE: the price is sent to a planner only, once it is set
   const hasPrice = typeof totalPriceInPence === "number";
@@ -68,6 +73,15 @@ const VisitVariationCard = ({
       : { title: "Rejection proof", photos: rejectionProofs };
 
   // FUNCTIONS
+  const getDecisionText = () => {
+    if (status === "rejected") return rejectionReason;
+    // NOTE: null or absent until the planner chooses
+    if (typeof requiresNewVisit !== "boolean") return undefined;
+
+    return requiresNewVisit
+      ? "The extra work needs a new visit."
+      : "The extra work is done in this visit.";
+  };
 
   // JSX
   return (
@@ -82,6 +96,8 @@ const VisitVariationCard = ({
           onSetPrice ||
           onSubmitInConnect ||
           onApprove ||
+          onNeedsNewVisit ||
+          onDoneInVisit ||
           onReject) && (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             {onReject && (
@@ -135,6 +151,23 @@ const VisitVariationCard = ({
                   Approve
                 </AppButton>
               )}
+              {onNeedsNewVisit && (
+                <AppButton
+                  variant="outline"
+                  leftIcon={<AppIcon icon={CalendarPlus} inheritColor />}
+                  onClick={() => onNeedsNewVisit(variation)}
+                >
+                  Needs a new visit
+                </AppButton>
+              )}
+              {onDoneInVisit && (
+                <AppButton
+                  leftIcon={<AppIcon icon={CalendarCheck} inheritColor />}
+                  onClick={() => onDoneInVisit(variation)}
+                >
+                  Done in this visit
+                </AppButton>
+              )}
             </div>
           </div>
         )
@@ -152,7 +185,7 @@ const VisitVariationCard = ({
                   ? "Approved by the client"
                   : "Rejected by the client"
               }
-              description={status === "rejected" ? rejectionReason : undefined}
+              description={getDecisionText()}
             />
             {proof.photos.length > 0 && (
               <div className="flex flex-col gap-2">

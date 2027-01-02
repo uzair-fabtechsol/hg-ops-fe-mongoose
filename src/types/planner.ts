@@ -14,6 +14,8 @@ import type {
   getTimeApprovalSchema,
 } from "@/constants/jobVisit";
 import type {
+  ApiErrorResponse,
+  SuccessApiResponse,
   CreateJobVisitRequestBody,
   JobVisitOutcomeType,
   JobVisitPlannerBlock,
@@ -566,6 +568,24 @@ export type ApproveVariationDialogProps = {
   visitId: string;
   variation: JobVisitVariation;
   onClose: () => void;
+};
+
+// TODO: API 71 has no types in src/response-types/jobVisitResponseType.ts yet. Once they are added, use them and delete these two
+export type VariationRequiresNewVisitRequestBody = {
+  requiresNewVisit: boolean;
+};
+
+export type VariationRequiresNewVisitResponse =
+  | SuccessApiResponse<
+      { jobVisit: JobVisitResponseData },
+      "Job visit variation updated successfully"
+    >
+  | ApiErrorResponse;
+
+// The planner's choice on an approved variation, waiting to be confirmed
+export type VariationNewVisitChoice = {
+  variationId: string;
+  requiresNewVisit: boolean;
 };
 
 export type VisitStatusDialogProps = {

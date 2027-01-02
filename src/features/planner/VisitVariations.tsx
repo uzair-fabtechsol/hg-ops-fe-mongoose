@@ -1,5 +1,5 @@
 // IMPORTS
-import { CloudOff, FilePlus2, Send } from "lucide-react";
+import { CalendarPlus, CloudOff, FilePlus2, Send } from "lucide-react";
 import { useState } from "react";
 
 import AppButton from "@/components/common/AppButton";
@@ -12,11 +12,16 @@ import PageHeader from "@/components/common/PageHeader";
 import VisitVariationCard from "@/components/common/VisitVariationCard";
 import { VARIATIONS_PER_PAGE } from "@/constants/jobVisit";
 import {
+  useGetJobVisitDetails,
   useGetJobVisitVariations,
   useSubmitJobVisitVariationInConnect,
+  useUpdateJobVisitVariationRequiresNewVisit,
 } from "@/hooks/useJobVisitHook";
 import type { JobVisitVariation } from "@/response-types/jobVisitResponseType";
-import type { VisitVariationsProps } from "@/types/planner";
+import type {
+  VariationNewVisitChoice,
+  VisitVariationsProps,
+} from "@/types/planner";
 
 import ApproveVariationDialog from "./ApproveVariationDialog";
 import RejectVariationDialog from "./RejectVariationDialog";
@@ -35,6 +40,10 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   const [approving, setApproving] = useState<JobVisitVariation | null>(null);
   const [submitting, setSubmitting] = useState<JobVisitVariation | null>(null);
   const [pricing, setPricing] = useState<JobVisitVariation | null>(null);
+  const [choice, setChoice] = useState<VariationNewVisitChoice | null>(null);
+  const { mutate: saveChoice, isPending: isSavingChoice } =
+    useUpdateJobVisitVariationRequiresNewVisit();
+  const visitStatus = useGetJobVisitDetails(visitId).data?.data.jobVisit.status;
   const { mutate: submitInConnect, isPending: isSubmitting } =
     useSubmitJobVisitVariationInConnect();
   const { data, isPending, isPlaceholderData, refetch } =
@@ -50,6 +59,9 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
   const hasPrice = typeof selected?.totalPriceInPence === "number";
   // NOTE: the price is fixed once sent to the client. One submitted without a price still needs it, to be approved
   const canSetPrice = isDraft || (isSubmitted && !hasPrice);
+  const isApproved = selected?.status === "approved";
+  // NOTE: the server accepts "done in this visit" only while the visit can still be worked on
+  const isVisitOpen = visitStatus === "planned" || visitStatus === "ongoing";
 
   // FUNCTIONS
   // The PDF link expires after 5 minutes, so the list is read again for a new one
@@ -69,6 +81,20 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
     submitInConnect(
       { jobVisitId: visitId, variationId: submitting._id },
       { onSuccess: () => setSubmitting(null) },
+    );
+  };
+
+  const chooseNewVisit = (
+    { _id }: JobVisitVariation,
+    requiresNewVisit: boolean,
+  ) => setChoice({ variationId: _id, requiresNewVisit });
+
+  const handleSaveChoice = () => {
+    if (!choice) return;
+
+    saveChoice(
+      { jobVisitId: visitId, ...choice },
+      { onSuccess: () => setChoice(null) },
     );
   };
 
@@ -125,6 +151,16 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
           }
           onApprove={isSubmitted && hasPrice ? setApproving : undefined}
           onReject={isDraft || isSubmitted ? setRejecting : undefined}
+          onNeedsNewVisit={
+            isApproved && selected.requiresNewVisit !== true
+              ? (variation) => chooseNewVisit(variation, true)
+              : undefined
+          }
+          onDoneInVisit={
+            isApproved && isVisitOpen && selected.requiresNewVisit !== false
+              ? (variation) => chooseNewVisit(variation, false)
+              : undefined
+          }
           progress={
             selected.status !== "rejected" && (
               <VariationProgress variation={selected} />
@@ -166,6 +202,24 @@ const VisitVariations = ({ visitId }: VisitVariationsProps) => {
         onConfirm={handleSubmitInConnect}
         onClose={() => setSubmitting(null)}
         isPending={isSubmitting}
+      />
+      <ConfirmDialog
+        open={choice !== null}
+        title={
+          choice?.requiresNewVisit ? "Needs a new visit" : "Done in this visit"
+        }
+        description="For the approved extra work."
+        message={
+          choice?.requiresNewVisit
+            ? "No visit is created from here, so create the new visit yourself. Once this visit is no longer planned or ongoing, you cannot change this back."
+            : "The work is done in this visit, and its price counts in the visit's variation value."
+        }
+        confirmLabel="Confirm"
+        variant="info"
+        icon={CalendarPlus}
+        onConfirm={handleSaveChoice}
+        onClose={() => setChoice(null)}
+        isPending={isSavingChoice}
       />
       {pricing && (
         <VariationPriceDialog
